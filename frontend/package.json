@@ -2,14 +2,12 @@
   "name": "dawitm",
   "private": true,
   "version": "0.0.0",
-  "homepage": "https://dawitmulugeta23.github.io/FUTURE_FS_01",
+  "homepage": "https://dawitmulugeta23.github.io/Portifolio",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^1.9.7",

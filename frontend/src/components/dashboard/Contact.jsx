@@ -2,13 +2,11 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   CheckCircle2,
-  LoaderCircle,
   Mail,
   MapPin,
   Send,
 } from "lucide-react";
 import { FaGithub, FaLinkedin, FaTelegramPlane } from "react-icons/fa";
-import { contactAPI } from "../../services/api";
 import { socialLinks } from "../../data";
 import SectionHeading from "./SectionHeading";
 
@@ -38,46 +36,27 @@ const contactSocials = [
 
 export default function Contact() {
   const [form, setForm] = useState(initialForm);
-  const [status, setStatus] = useState({ type: "", message: "", loading: false });
+  const [status, setStatus] = useState({ type: "", message: "" });
 
   const updateForm = (event) => {
     setForm((previous) => ({
       ...previous,
       [event.target.name]: event.target.value,
     }));
-    if (status.message) setStatus({ type: "", message: "", loading: false });
+    if (status.message) setStatus({ type: "", message: "" });
   };
 
-  const submitForm = async (event) => {
+  const submitForm = (event) => {
     event.preventDefault();
-    if (status.loading) return;
-    setStatus({ type: "", message: "", loading: true });
-
-    try {
-      const response = await contactAPI.sendMessage({
-        ...form,
-        subject: "Portfolio contact",
-      });
-      setStatus({
-        type: "success",
-        message:
-          response.data?.message ||
-          "Message sent successfully. I’ll get back to you soon.",
-        loading: false,
-      });
-      setForm(initialForm);
-    } catch (error) {
-      console.error("Could not send contact message:", error);
-      setStatus({
-        type: "error",
-        message:
-          error.response?.data?.error ||
-          (error.request
-            ? "Could not connect to the server. Please try again later."
-            : "Message failed to send. Please try again."),
-        loading: false,
-      });
-    }
+    const subject = encodeURIComponent("Portfolio contact");
+    const body = encodeURIComponent(
+      `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`,
+    );
+    setStatus({
+      type: "success",
+      message: "Your email app should open with your message. If it doesn't, email dawit.mulugeta@gmail.com.",
+    });
+    window.location.href = `mailto:dawit.mulugeta@gmail.com?subject=${subject}&body=${body}`;
   };
 
   return (
@@ -191,15 +170,9 @@ export default function Contact() {
             <button
               className="button-primary contact-submit"
               type="submit"
-              disabled={status.loading}
             >
-              {status.loading ? (
-                <LoaderCircle size={16} className="spin" aria-hidden="true" />
-              ) : (
-                <Send size={15} aria-hidden="true" />
-              )}
-              {status.loading ? "Sending…" : "Send Message"}
-              {!status.loading && <span aria-hidden="true">→</span>}
+              <Send size={15} aria-hidden="true" />
+              Open Email App <span aria-hidden="true">→</span>
             </button>
           </form>
         </div>

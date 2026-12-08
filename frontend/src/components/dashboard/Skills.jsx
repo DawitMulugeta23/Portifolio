@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Code2, Database, Layers3, Zap } from "lucide-react";
-import { skillsAPI } from "../../services/api";
 import { skillGroups } from "../../data";
 import SectionHeading from "./SectionHeading";
 
@@ -65,34 +64,14 @@ function SkillTile({ skill }) {
 }
 
 export default function Skills() {
-  const [skills, setSkills] = useState(seedSkills);
-
-  useEffect(() => {
-    let active = true;
-    skillsAPI
-      .getAll()
-      .then(({ data }) => {
-        if (active && Array.isArray(data)) {
-          setSkills(data.length ? data : seedSkills);
-        }
-      })
-      .catch((error) => {
-        console.error("Could not load skills:", error);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
   const groupedSkills = useMemo(() => {
     const groups = skillGroups.map((group) => ({ ...group, skills: [] }));
-    skills.forEach((skill) => {
+    seedSkills.forEach((skill) => {
       const group = groups.find((item) => item.name === getGroupName(skill));
       group?.skills.push(skill);
     });
     return groups;
-  }, [skills]);
+  }, []);
 
   return (
     <motion.section

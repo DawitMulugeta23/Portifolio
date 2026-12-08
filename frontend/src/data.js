@@ -5,7 +5,7 @@ import javascriptIcon from "./assets/nightbreach_gui_assets/skills/javascript_ic
 import reactIcon from "./assets/nightbreach_gui_assets/skills/react_icon.png";
 import linuxIcon from "./assets/nightbreach_gui_assets/skills/linux_icon.png";
 import cybersecurityIcon from "./assets/nightbreach_gui_assets/skills/cybersecurity_icon.png";
-import cloudServer from "./assets/nightbreach_gui_assets/illustrations/cloud_server.png";
+import nightBreachImage from "./assets/night.png";
 
 export const navigationItems = [
   { id: "home", label: "Home", icon: "home" },
@@ -55,8 +55,8 @@ export const featuredProjects = [
     title: "NightBreach",
     desc: "Advanced cybersecurity platform for learning and practicing ethical hacking.",
     tech: "React, Node.js, MongoDB",
-    bannerType: "cybersecurity",
-    banner: cybersecurityIcon,
+    bannerType: "image",
+    banner: nightBreachImage,
     githubUrl: "https://github.com/DawitMulugeta23/NightBreach",
     liveUrl: "",
   },
@@ -73,8 +73,8 @@ export const featuredProjects = [
     title: "CloudDeploy",
     desc: "Automated deployment & monitoring solution for cloud applications.",
     tech: "Docker, AWS, Linux",
-    bannerType: "cloud",
-    banner: cloudServer,
+    bannerType: "lock",
+    banner: "",
     githubUrl: "",
     liveUrl: "",
   },
@@ -100,16 +100,12 @@ export const experienceTimeline = [
 
 export const featuredCertifications = [
   {
-    title: "CompTIA Security+",
-    description: "Cybersecurity Certification",
+    title: "Fundamental Programming",
+    description: "Udacity",
   },
   {
-    title: "AWS Cloud Practitioner",
-    description: "Cloud Computing",
-  },
-  {
-    title: "Hackathon Winner",
-    description: "Innovation Award",
+    title: "AI Certificate",
+    description: "Udacity",
   },
 ];
 

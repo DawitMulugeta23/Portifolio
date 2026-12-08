@@ -1,12 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, LockKeyhole, FolderOpen } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import { featuredProjects } from "../../data";
-import { projectsAPI } from "../../services/api";
+import ecommerceImage from "../../assets/ecommerce.png";
+import hrmsImage from "../../assets/hrms.jpg";
+import examImage from "../../assets/images.jpg";
+import videoPostImage from "../../assets/images.png";
+import nightBreachImage from "../../assets/night.png";
 import SectionHeading from "./SectionHeading";
 
-const priority = ["nightbreach", "securevault", "clouddeploy"];
+const priority = ["nightbreach"];
 const normalized = (text = "") => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 function getSeedProject(title = "") {
@@ -16,12 +20,25 @@ function getSeedProject(title = "") {
   );
 }
 
+function getLocalProjectBanner(title = "") {
+  const name = normalized(title);
+  if (name.includes("nightbreach")) return nightBreachImage;
+  if (name.includes("ecommerce") || name.includes("ecommerce")) return ecommerceImage;
+  if (name.includes("tkinter") || name.includes("hrms")) return hrmsImage;
+  if (name.includes("exam")) return examImage;
+  if (name.includes("videopost") || name.includes("video")) return videoPostImage;
+  return "";
+}
+
 function ProjectBanner({ project }) {
   const customImage = project.image && project.image !== "#" ? project.image : null;
-  const banner = customImage || project.banner;
+  const fallbackImage =
+    getLocalProjectBanner(project.title) ||
+    (project.banner && project.banner !== "#" ? project.banner : "");
+  const banner = fallbackImage || customImage;
   const bannerType = project.bannerType || getSeedProject(project.title)?.bannerType;
 
-  if (bannerType === "lock" && !customImage) {
+  if (bannerType === "lock" && !banner) {
     return (
       <div className="project-banner project-banner-lock">
         <div className="code-pattern" aria-hidden="true">
@@ -60,6 +77,14 @@ function ProjectBanner({ project }) {
           alt={`${project.title} project banner`}
           loading="lazy"
           className="project-banner-image"
+          onError={(event) => {
+            if (fallbackImage && !event.currentTarget.dataset.fallbackApplied) {
+              event.currentTarget.dataset.fallbackApplied = "true";
+              event.currentTarget.src = fallbackImage;
+            } else {
+              event.currentTarget.hidden = true;
+            }
+          }}
         />
         {bannerType === "cloud" && (
           <span className="project-banner-glow" aria-hidden="true" />
@@ -128,50 +153,16 @@ function ProjectCard({ project }) {
 }
 
 export default function Projects() {
-  const [projects, setProjects] = useState(featuredProjects);
-  const [apiUnavailable, setApiUnavailable] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    projectsAPI
-      .getAll()
-      .then(({ data }) => {
-        if (!active) return;
-        const apiProjects = Array.isArray(data) ? data : [];
-        setProjects(
-          apiProjects.map((project) => {
-            const seed = getSeedProject(project.title);
-            return {
-              ...seed,
-              ...project,
-              desc: project.desc || seed?.desc || "",
-              tech: project.tech || seed?.tech || "",
-              banner: seed?.banner || "",
-              bannerType: seed?.bannerType || "image",
-            };
-          }),
-        );
-      })
-      .catch((error) => {
-        console.error("Could not load projects:", error);
-        if (active) setApiUnavailable(true);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
   const orderedProjects = useMemo(
     () =>
-      [...projects].sort((a, b) => {
+      [...featuredProjects].sort((a, b) => {
         const getPriority = (title) => {
           const index = priority.findIndex((key) => normalized(title).includes(key));
           return index < 0 ? priority.length : index;
         };
         return getPriority(a.title) - getPriority(b.title);
       }),
-    [projects],
+    [],
   );
 
   return (
@@ -198,11 +189,6 @@ export default function Projects() {
           </a>
         }
       />
-      {apiUnavailable && (
-        <p className="api-fallback-note" role="status">
-          Showing the featured projects while the portfolio API is unavailable.
-        </p>
-      )}
       <div className="featured-project-grid">
         {orderedProjects.length ? (
           orderedProjects.map((project, index) => (

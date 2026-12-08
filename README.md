@@ -1,122 +1,42 @@
-# Dawit Mulugeta - Portfolio Website
+# Dawit Mulugeta Portfolio
 
-A modern, full-stack portfolio website showcasing my skills, projects, and professional journey as a Computer Science student at Debre Berhan University.
+A React and Vite portfolio deployed to GitHub Pages.
 
-## 🌟 Live Demo
+## Live site
 
--Portfolio Website:https://dawitmulugeta23.github.io/FUTURE_FS_01/
+https://dawitmulugeta23.github.io/Portifolio/
 
-## ✨ Features
+## Frontend and admin panel
 
-Frontend Features
-- 🎨 Modern UI/UX** - Clean, responsive design with smooth animations
-- 🌓 Dark/Light Mode** - Toggle between themes for comfortable viewing
-- 📱 Fully Responsive** - Optimized for all devices (mobile, tablet, desktop)
-- ⚡ Fast Performance** - Built with Vite for optimal loading speeds
-- 🔄 Dynamic Content** - All content managed through admin panel
-- 📧 Contact Form** - Visitors can send messages directly
-- 🏆 Skills Showcase** - Visual progress bars for technical skills
-- 📜 Certificates Display** - Showcase achievements and certifications
-- 🚀 Projects Gallery** - Display projects with live links and tech stacks
+The public portfolio is a static site: its projects, skills, certifications,
+and other display content are bundled with the frontend. It does not need the
+backend to load. The contact form opens the visitor's default email application.
 
-Backend Features
-- 🔐 Secure Admin Panel** - Hidden URL path for admin access
-- 📁 File Upload** - Upload CV, profile images, project/certificate images via Cloudinary
-- 💾 Database Management** - MongoDB Atlas for data persistence
-- 📊 CRUD Operations** - Full Create, Read, Update, Delete for all content
-- 🔄 Real-time Updates** - Changes reflect immediately on frontend
-- 📝 Contact Management** - Store and manage contact form submissions via hiden URL
+The admin panel is available at `/#/admin` and uses the Express API for login
+and data management. Admin edits are stored by the backend and do not update
+the public static portfolio automatically; update the frontend content and push
+the change to `main` to publish it.
 
-### Admin Features
-- Add/Edit/Delete Projects
-- Add/Edit/Delete Skills (with level: Beginner/Intermediate/Advanced/Expert)
-- Add/Edit/Delete Certificates
-- 🔘 Update Work Status (Open to Work)
-- 🖼️ Upload CV and Profile Image
-- 🔒 Change Admin URL Path (Security feature)
-- 📊 View Contact Messages
-
-## 🛠️ Tech Stack
-
-### Frontend
-- React 18 - UI library
-- Redux Toolkit - State management
-- React Router DOM - Client-side routing
-- Tailwind CSS - Styling framework
-- Vite - Build tool and dev server
-- Axios - HTTP client
-- React Redux** - React bindings for Redux
-
-### Backend
-- Node.js - Runtime environment
-- Express.js - Web framework
-- MongoDB Atlas - Cloud database
-- Mongoose - ODM for MongoDB
-- Cloudinary - Image upload and optimization
-- Nodemailer - Email sending (optional)
-- Multer - File upload handling
-- CORS - Cross-origin resource sharing
-
-### Deployment
-- Frontend: GitHub Pages
-- Backend: Render.com
-- Database: MongoDB Atlas
-
-## 📁 Project Structure
-FUTURE_FS_01/
-├── frontend/
-│ ├── public/
-│ │ ├── assets/
-│ │ └── 404.html
-│ ├── src/
-│ │ ├── app/
-│ │ │ └── store.js
-│ │ ├── assets/
-│ │ │ ├── github.png
-│ │ │ ├── linkedin.png
-│ │ │ ├── telegram.jpg
-│ │ │ └── Untitled.jpg
-│ │ ├── components/
-│ │ │ ├── About.jsx
-│ │ │ ├── AdminPanel.jsx
-│ │ │ ├── Contact.jsx
-│ │ │ ├── Hero.jsx
-│ │ │ ├── Navbar.jsx
-│ │ │ ├── Projects.jsx
-│ │ │ └── Skills.jsx
-│ │ ├── features/
-│ │ │ └── navSlice.js
-│ │ ├── services/
-│ │ │ └── api.js
-│ │ ├── App.jsx
-│ │ ├── App.css
-│ │ ├── index.css
-│ │ └── main.jsx
-│ ├── .env
-│ ├── index.html
-│ ├── package.json
-│ ├── vite.config.js
-│ ├── tailwind.config.js
-│ └── postcss.config.js
-├── backend/
-│ ├── server.js
-│ ├── .env
-│ ├── package.json
-│ └── package-lock.json
-└── README.md
-
-
-## 🚀 Installation
-
-### Prerequisites
-- Node.js 
-- npm
-- MongoDB Atlas account (or local MongoDB)
-- Cloudinary account
-
-### Clone the Repository
+## Local development
 
 ```bash
-git clone https://github.com/DawitMulugeta23/FUTURE_FS_01.git
+cd frontend
+npm ci
+npm run dev
+```
 
-Developed with ❤️ by Dawit Mulugeta | CS Student at Debre Berhan University# Portifolio
+To use the admin panel locally, create `frontend/.env.local` and set
+`VITE_API_URL` to the backend API root, for example `http://localhost:5000/api`.
+The backend has its own environment variables; configure them separately in
+`backend/.env`.
+
+## Automatic deployment
+
+The GitHub Actions workflow builds `frontend/` and deploys it to GitHub Pages
+whenever frontend files are pushed to `main`. It can also be started manually
+from the Actions tab. In the repository settings, configure Pages to use
+**GitHub Actions** as its build and deployment source.
+
+To enable the deployed admin panel, add the backend API root as a repository
+Actions variable named `VITE_API_URL`. The public portfolio build and display
+do not require this variable.

@@ -1,7 +1,5 @@
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Award, Trophy } from "lucide-react";
-import { certificatesAPI } from "../../services/api";
 import { featuredCertifications } from "../../data";
 import funprogImage from "../../assets/funprog.png";
 import aiCertificateImage from "../../assets/aicetify.png";
@@ -17,42 +15,12 @@ function getLocalCertificateImage(title = "") {
   return "";
 }
 
+const certifications = featuredCertifications.map((certificate) => ({
+  ...certificate,
+  image: getLocalCertificateImage(certificate.title),
+}));
+
 export default function Certifications() {
-  const [certifications, setCertifications] = useState(
-    featuredCertifications.map((certificate) => ({
-      ...certificate,
-      image: getLocalCertificateImage(certificate.title),
-    })),
-  );
-
-  useEffect(() => {
-    let active = true;
-    certificatesAPI
-      .getAll()
-      .then(({ data }) => {
-        if (active && Array.isArray(data) && data.length) {
-          setCertifications(
-            data.map((item) => ({
-              title: item.title || "Certificate",
-              description: item.provider || item.description || "Professional recognition",
-              image:
-                item.img && item.img !== "#"
-                  ? item.img
-                  : getLocalCertificateImage(item.title),
-              link: item.link && item.link !== "#" ? item.link : "",
-            })),
-          );
-        }
-      })
-      .catch((error) => {
-        console.error("Could not load certifications:", error);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
   return (
     <motion.section
       className="portfolio-section certifications-section"

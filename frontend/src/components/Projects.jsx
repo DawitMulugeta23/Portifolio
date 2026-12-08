@@ -177,12 +177,12 @@ const Projects = () => {
     const databaseImage =
       project.image && project.image !== "#" ? project.image : null;
 
-    if (databaseImage && !imageStatus.database) {
-      return databaseImage;
-    }
-
     if (localImage && !imageStatus.local) {
       return localImage;
+    }
+
+    if (databaseImage && !imageStatus.database) {
+      return databaseImage;
     }
 
     return null;

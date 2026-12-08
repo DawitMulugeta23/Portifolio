@@ -1,13 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
-  ArrowDownToLine,
   Code2,
   Rocket,
   Trophy,
 } from "lucide-react";
 import profilePhoto from "../../assets/download.png";
-import { settingsAPI } from "../../services/api";
 import TopBar from "./TopBar";
 
 const statistics = [
@@ -16,37 +14,7 @@ const statistics = [
 ];
 
 export default function Hero() {
-  const [cvUrl, setCvUrl] = useState("");
   const [portraitUrl, setPortraitUrl] = useState(profilePhoto);
-
-  useEffect(() => {
-    let active = true;
-    const loadSettings = async () => {
-      const results = await Promise.allSettled([
-        settingsAPI.getCV(),
-        settingsAPI.getProfileImage(),
-      ]);
-      if (!active) return;
-
-      if (results[0].status === "fulfilled") {
-        setCvUrl(results[0].value.data?.cvUrl || "");
-      } else {
-        console.error("Could not load CV:", results[0].reason);
-      }
-
-      if (results[1].status === "fulfilled") {
-        const configuredImage = results[1].value.data?.profileImage;
-        if (configuredImage) setPortraitUrl(configuredImage);
-      } else {
-        console.error("Could not load profile image:", results[1].reason);
-      }
-    };
-
-    loadSettings();
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const handlePortraitError = () => {
     if (portraitUrl !== profilePhoto) {
@@ -90,18 +58,6 @@ export default function Hero() {
               <Rocket size={17} aria-hidden="true" />
               View My Projects <span aria-hidden="true">→</span>
             </button>
-            {cvUrl && (
-              <a
-                className="button-outline"
-                href={cvUrl}
-                target="_blank"
-                rel="noreferrer"
-                download="Dawit_Mulugeta_CV"
-              >
-                <ArrowDownToLine size={17} aria-hidden="true" />
-                Download CV
-              </a>
-            )}
           </div>
 
           <div className="hero-statistics" aria-label="Portfolio statistics">

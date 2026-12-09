@@ -78,7 +78,7 @@ export const featuredProjects = [
   {
     title: "NightBreach",
     desc: "Advanced cybersecurity platform for learning and practicing ethical hacking.",
-    tech: "React, Node.js, MongoDB",
+    tech: "React, Node.js, MongoDB, Python, FastAPI",
     bannerType: "image",
     banner: nightBreachImage,
     githubUrl: "https://github.com/DawitMulugeta23/NightBreach",
@@ -95,8 +95,8 @@ export const featuredProjects = [
   },
   {
     title: "Cafe Website",
-    desc: "Cafe website created as part of an online internship project.",
-    tech: "Online Internship Project",
+    desc: "Cafe website created as part of my remote internship.",
+    tech: "MongoDB, Express.js, React, Node.js, Cloudinary",
     bannerType: "image",
     banner: [cafeWebsiteImage, cafeWebsiteSecondImage],
     githubUrl: "https://github.com/DawitMulugeta23/FUTURE_FS_03",

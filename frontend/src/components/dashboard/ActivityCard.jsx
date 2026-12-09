@@ -20,7 +20,7 @@ export default function ActivityCard() {
   return (
     <motion.article
       className="dashboard-card activity-card"
-      id="blog"
+      id="activity"
       initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.18 }}

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-  BookOpenText,
   BriefcaseBusiness,
   Code2,
   FileBadge,
@@ -28,7 +27,6 @@ const navigationIcons = {
   projects: FolderKanban,
   experience: BriefcaseBusiness,
   certifications: FileBadge,
-  blog: BookOpenText,
   contact: Mail,
 };
 

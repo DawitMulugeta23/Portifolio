@@ -1,4 +1,15 @@
-import { SiExpress, SiMongodb, SiNodedotjs, SiPhp, SiPostgresql, SiSharp } from "react-icons/si";
+import {
+  SiDocker,
+  SiExpress,
+  SiGit,
+  SiMongodb,
+  SiMysql,
+  SiNodedotjs,
+  SiPhp,
+  SiPostgresql,
+  SiPrisma,
+  SiSharp,
+} from "react-icons/si";
 import pythonIcon from "./assets/nightbreach_gui_assets/skills/python_icon.png";
 import javaIcon from "./assets/nightbreach_gui_assets/skills/java_icon.png";
 import javascriptIcon from "./assets/nightbreach_gui_assets/skills/javascript_icon.png";
@@ -14,7 +25,6 @@ export const navigationItems = [
   { id: "projects", label: "Projects", icon: "projects" },
   { id: "experience", label: "Experience", icon: "experience" },
   { id: "certifications", label: "Certifications", icon: "certifications" },
-  { id: "blog", label: "Blog", icon: "blog" },
   { id: "contact", label: "Contact", icon: "contact" },
 ];
 
@@ -45,6 +55,10 @@ export const skillGroups = [
     skills: [
       { name: "MongoDB", Icon: SiMongodb, color: "#47A248" },
       { name: "PostgreSQL", Icon: SiPostgresql, color: "#4169E1" },
+      { name: "MySQL", Icon: SiMysql, color: "#4479A1" },
+      { name: "Prisma ORM", Icon: SiPrisma, color: "#2D3748" },
+      { name: "Docker", Icon: SiDocker, color: "#2496ED" },
+      { name: "Git", Icon: SiGit, color: "#F05032" },
       { name: "Linux", image: linuxIcon, color: "#FCC624" },
     ],
   },
@@ -61,21 +75,30 @@ export const featuredProjects = [
     liveUrl: "",
   },
   {
-    title: "SecureVault",
-    desc: "Secure file encryption and sharing system with advanced security features.",
-    tech: "Python, Flask, SQLite",
-    bannerType: "lock",
+    title: "Ecommerce Web App",
+    desc: "Full-stack e-commerce platform with product management and secure user authentication.",
+    tech: "MongoDB, Express.js, React, Node.js, Cloudinary",
+    bannerType: "image",
     banner: "",
-    githubUrl: "",
+    githubUrl: "https://github.com/DawitMulugeta23/Ecommerce-web-app",
     liveUrl: "",
   },
   {
-    title: "CloudDeploy",
-    desc: "Automated deployment & monitoring solution for cloud applications.",
-    tech: "Docker, AWS, Linux",
-    bannerType: "lock",
+    title: "Cafe Website",
+    desc: "Cafe website created as part of an online internship project.",
+    tech: "Online Internship Project",
+    bannerType: "image",
     banner: "",
-    githubUrl: "",
+    githubUrl: "https://github.com/DawitMulugeta23/FUTURE_FS_03",
+    liveUrl: "",
+  },
+  {
+    title: "Online Exam System",
+    desc: "Online system for managing and taking academic exams.",
+    tech: "Java, MySQL",
+    bannerType: "image",
+    banner: "",
+    githubUrl: "https://github.com/DawitMulugeta23/Exam-System",
     liveUrl: "",
   },
 ];

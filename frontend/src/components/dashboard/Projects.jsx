@@ -96,9 +96,9 @@ function ProjectBanner({ project }) {
   return (
     <div className="project-banner project-banner-lock">
       <div className="code-pattern" aria-hidden="true">
-        &lt;secure systems /&gt; 010101
+        {project.title || "Project"}
       </div>
-      <LockKeyhole size={57} strokeWidth={1.3} aria-hidden="true" />
+      <FolderOpen size={57} strokeWidth={1.3} aria-hidden="true" />
     </div>
   );
 }

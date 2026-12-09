@@ -5,7 +5,6 @@ import { Route, HashRouter as Router, Routes } from "react-router-dom";
 
 import AdminPanel from "./components/AdminPanel";
 import About from "./components/dashboard/About";
-import Activity from "./components/dashboard/Activity";
 import Certifications from "./components/dashboard/Certifications";
 import Contact from "./components/dashboard/Contact";
 import Experience from "./components/dashboard/Experience";
@@ -37,7 +36,6 @@ const MainApp = () => {
             <Experience />
             <Certifications />
           </div>
-          <Activity />
           <Contact />
         </main>
         <Footer />

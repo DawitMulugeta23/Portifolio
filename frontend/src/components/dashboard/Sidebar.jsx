@@ -5,6 +5,7 @@ import {
   FileBadge,
   FolderKanban,
   Home,
+  Lightbulb,
   Mail,
   Menu,
   Moon,
@@ -27,6 +28,7 @@ const navigationIcons = {
   projects: FolderKanban,
   experience: BriefcaseBusiness,
   certifications: FileBadge,
+  interests: Lightbulb,
   contact: Mail,
 };
 

@@ -28,6 +28,7 @@ export const navigationItems = [
   { id: "projects", label: "Projects", icon: "projects" },
   { id: "experience", label: "Experience", icon: "experience" },
   { id: "certifications", label: "Certifications", icon: "certifications" },
+  { id: "interests", label: "Interests", icon: "interests" },
   { id: "contact", label: "Contact", icon: "contact" },
 ];
 
@@ -117,19 +118,14 @@ export const featuredProjects = [
 
 export const experienceTimeline = [
   {
-    period: "2023 – Present",
-    title: "Full Stack Developer & Cybersecurity Enthusiast",
-    description: "Building secure and scalable web applications.",
-  },
-  {
-    period: "2021 – 2023",
+    period: "2024 – Present",
     title: "Computer Science Student",
-    description: "Focused on software development and security.",
+    description: "Started my university studies in Computer Science in 2024.",
   },
   {
-    period: "2019 – 2021",
-    title: "High School Diploma",
-    description: "Developed a strong interest in technology.",
+    period: "Internship Experience",
+    title: "Cybersecurity Intern",
+    description: "Gained hands-on experience through a cybersecurity internship.",
   },
 ];
 

@@ -2527,6 +2527,56 @@
     var(--card);
 }
 
+.interests-section {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.023), transparent 65%),
+    var(--card);
+}
+
+.interest-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.interest-card {
+  display: flex;
+  min-width: 0;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.022);
+}
+
+.interest-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 10px;
+  color: #bda6ff;
+  background: rgba(139, 92, 246, 0.13);
+}
+
+.interest-card h3 {
+  margin: 1px 0 5px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 740;
+}
+
+.interest-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.65;
+}
+
 .experience-list {
   position: relative;
   display: grid;
@@ -2895,6 +2945,10 @@ a.certification-card:hover {
   background: rgba(255, 255, 255, 0.87);
 }
 
+.theme-light .interests-section {
+  background: rgba(255, 255, 255, 0.87);
+}
+
 .theme-light .contact-panel {
   background:
     radial-gradient(ellipse at 10% 70%, rgba(37, 99, 235, 0.09), transparent 22rem),
@@ -3080,6 +3134,14 @@ a.certification-card:hover {
   .certifications-section,
   .activity-section {
     padding: 17px;
+  }
+
+  .interests-section {
+    padding: 17px;
+  }
+
+  .interest-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .experience-certifications-grid {

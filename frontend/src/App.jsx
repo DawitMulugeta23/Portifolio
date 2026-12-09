@@ -10,6 +10,7 @@ import Contact from "./components/dashboard/Contact";
 import Experience from "./components/dashboard/Experience";
 import Footer from "./components/dashboard/Footer";
 import Hero from "./components/dashboard/Hero";
+import Interests from "./components/dashboard/Interests";
 import Projects from "./components/dashboard/Projects";
 import Sidebar from "./components/dashboard/Sidebar";
 import Skills from "./components/dashboard/Skills";
@@ -36,6 +37,7 @@ const MainApp = () => {
             <Experience />
             <Certifications />
           </div>
+          <Interests />
           <Contact />
         </main>
         <Footer />

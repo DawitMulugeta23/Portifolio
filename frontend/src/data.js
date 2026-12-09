@@ -1,5 +1,6 @@
 import {
   SiDocker,
+  SiDotnet,
   SiExpress,
   SiGit,
   SiMongodb,
@@ -52,6 +53,11 @@ export const skillGroups = [
       { name: "Express.js", Icon: SiExpress, color: "#E5E7EB" },
       { name: "Node.js", Icon: SiNodedotjs, color: "#5FA04E" },
     ],
+  },
+  {
+    name: "Frameworks",
+    icon: "layers",
+    skills: [{ name: ".NET Framework", Icon: SiDotnet, color: "#512BD4" }],
   },
   {
     name: "Databases & Tools",

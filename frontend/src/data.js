@@ -102,7 +102,7 @@ export const featuredProjects = [
     bannerType: "image",
     banner: crmImage,
     githubUrl: "https://github.com/DawitMulugeta23/FUTURE_FS_02",
-    liveUrl: "https://future-fs-02-nine-gamma.vercel.app/",
+    liveUrl: "",
   },
   {
     title: "Online Exam System",
@@ -158,6 +158,5 @@ export const socialLinks = [
     href: "https://www.linkedin.com/in/dawit-mulugeta-219a89364",
     icon: "linkedin",
   },
-  { name: "YouTube", href: "https://youtube.com", icon: "youtube" },
   { name: "Telegram", href: "https://t.me/Ye_23_C", icon: "telegram" },
 ];

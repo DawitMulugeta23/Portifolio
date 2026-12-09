@@ -145,14 +145,10 @@ function ProjectCard({ project }) {
           ))}
         </div>
         <div className="project-actions">
-          {liveUrl ? (
+          {liveUrl && (
             <a className="project-live-link" href={liveUrl} target="_blank" rel="noreferrer">
               Live Demo <ArrowUpRight size={14} aria-hidden="true" />
             </a>
-          ) : (
-            <span className="project-live-link is-disabled" aria-disabled="true">
-              Live Demo <ArrowUpRight size={14} aria-hidden="true" />
-            </span>
           )}
           {githubUrl ? (
             <a className="project-github-link" href={githubUrl} target="_blank" rel="noreferrer">

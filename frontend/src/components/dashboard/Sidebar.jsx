@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { FaGithub, FaLinkedin, FaTelegramPlane, FaYoutube } from "react-icons/fa";
+import { FaGithub, FaLinkedin, FaTelegramPlane } from "react-icons/fa";
 import demLogo from "../../assets/nightbreach_gui_assets/branding/dem_logo.png";
 import sidebarMountains from "../../assets/nightbreach_gui_assets/decorative/sidebar_mountains.png";
 import cybersecurityIcon from "../../assets/nightbreach_gui_assets/skills/cybersecurity_icon.png";
@@ -33,7 +33,6 @@ const navigationIcons = {
 const socialIcons = {
   github: FaGithub,
   linkedin: FaLinkedin,
-  youtube: FaYoutube,
   telegram: FaTelegramPlane,
 };
 

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, LockKeyhole, FolderOpen } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
@@ -31,12 +31,29 @@ function getLocalProjectBanner(title = "") {
 }
 
 function ProjectBanner({ project }) {
+  const [currentBannerIndex, setCurrentBannerIndex] = useState(0);
+  const bannerImages = Array.isArray(project.banner) ? project.banner : null;
   const customImage = project.image && project.image !== "#" ? project.image : null;
   const fallbackImage =
     getLocalProjectBanner(project.title) ||
-    (project.banner && project.banner !== "#" ? project.banner : "");
-  const banner = fallbackImage || customImage;
+    (typeof project.banner === "string" && project.banner !== "#"
+      ? project.banner
+      : "");
+  const banner = bannerImages?.[currentBannerIndex] || fallbackImage || customImage;
   const bannerType = project.bannerType || getSeedProject(project.title)?.bannerType;
+
+  useEffect(() => {
+    if (!bannerImages || bannerImages.length < 2) {
+      setCurrentBannerIndex(0);
+      return undefined;
+    }
+
+    const intervalId = window.setInterval(() => {
+      setCurrentBannerIndex((index) => (index + 1) % bannerImages.length);
+    }, 20_000);
+
+    return () => window.clearInterval(intervalId);
+  }, [bannerImages]);
 
   if (bannerType === "lock" && !banner) {
     return (

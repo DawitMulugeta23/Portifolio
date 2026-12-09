@@ -17,6 +17,9 @@ import reactIcon from "./assets/nightbreach_gui_assets/skills/react_icon.png";
 import linuxIcon from "./assets/nightbreach_gui_assets/skills/linux_icon.png";
 import cybersecurityIcon from "./assets/nightbreach_gui_assets/skills/cybersecurity_icon.png";
 import nightBreachImage from "./assets/night.png";
+import cafeWebsiteImage from "./assets/Screenshot_2026-12-09_02-44-18.png";
+import cafeWebsiteSecondImage from "./assets/photo_2026-12-09_03-02-18.jpg";
+import crmImage from "./assets/photo_2026-12-09_03-00-19.jpg";
 
 export const navigationItems = [
   { id: "home", label: "Home", icon: "home" },
@@ -88,9 +91,18 @@ export const featuredProjects = [
     desc: "Cafe website created as part of an online internship project.",
     tech: "Online Internship Project",
     bannerType: "image",
-    banner: "",
+    banner: [cafeWebsiteImage, cafeWebsiteSecondImage],
     githubUrl: "https://github.com/DawitMulugeta23/FUTURE_FS_03",
-    liveUrl: "",
+    liveUrl: "https://future-fs-03-wine-chi.vercel.app/",
+  },
+  {
+    title: "CRM System",
+    desc: "CRM dashboard for managing leads and tracking sales performance.",
+    tech: "Lead Management, Analytics, Dashboard",
+    bannerType: "image",
+    banner: crmImage,
+    githubUrl: "https://github.com/DawitMulugeta23/FUTURE_FS_02",
+    liveUrl: "https://future-fs-02-nine-gamma.vercel.app/",
   },
   {
     title: "Online Exam System",

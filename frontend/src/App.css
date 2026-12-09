@@ -216,7 +216,7 @@
   transition: transform 180ms ease;
 }
 
-.theme-light .theme-toggle-thumb {
+.theme-dark .theme-toggle-thumb {
   transform: translateX(8px);
 }
 

@@ -71,8 +71,10 @@ function ThemeButton() {
       className="theme-toggle"
       type="button"
       onClick={() => dispatch(toggleDarkMode())}
-      aria-label={`Switch to ${darkMode ? "light" : "dark"} theme`}
-      title={`Switch to ${darkMode ? "light" : "dark"} theme`}
+      role="switch"
+      aria-checked={darkMode}
+      aria-label="Dark mode"
+      title={`Turn ${darkMode ? "off" : "on"} dark mode`}
     >
       <Sun size={16} aria-hidden="true" />
       <span className="theme-toggle-track">

@@ -10,7 +10,15 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color-scheme: dark;
+  --scrollbar-track: #070b1a;
+  --scrollbar-thumb: #37315a;
   scroll-behavior: smooth;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --scrollbar-track: #e9edff;
+  --scrollbar-thumb: #aab3d0;
 }
 
 * {
@@ -28,6 +36,11 @@ body {
   min-height: 100vh;
   background: #070b1a;
   color: #f5f6ff;
+}
+
+:root[data-theme="light"] body {
+  background: #f3f5ff;
+  color: #161a31;
 }
 
 body,
@@ -72,13 +85,13 @@ img {
 }
 
 ::-webkit-scrollbar-track {
-  background: #070b1a;
+  background: var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  border: 2px solid #070b1a;
+  border: 2px solid var(--scrollbar-track);
   border-radius: 999px;
-  background: #37315a;
+  background: var(--scrollbar-thumb);
 }
 
 @media (prefers-reduced-motion: reduce) {

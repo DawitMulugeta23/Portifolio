@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { FaGithub, FaLinkedin, FaTelegramPlane } from "react-icons/fa";
 import { socialLinks } from "../../data";
+import { contactAPI } from "../../services/api";
 import SectionHeading from "./SectionHeading";
 
 const initialForm = { name: "", email: "", message: "" };
@@ -36,27 +37,67 @@ const contactSocials = [
 
 export default function Contact() {
   const [form, setForm] = useState(initialForm);
-  const [status, setStatus] = useState({ type: "", message: "" });
+  const [status, setStatus] = useState({
+    type: "",
+    message: "",
+    loading: false,
+  });
 
   const updateForm = (event) => {
     setForm((previous) => ({
       ...previous,
       [event.target.name]: event.target.value,
     }));
-    if (status.message) setStatus({ type: "", message: "" });
+    if (status.message) {
+      setStatus((previous) => ({ ...previous, type: "", message: "" }));
+    }
   };
 
-  const submitForm = (event) => {
+  const submitForm = async (event) => {
     event.preventDefault();
-    const subject = encodeURIComponent("Portfolio contact");
-    const body = encodeURIComponent(
-      `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`,
-    );
-    setStatus({
-      type: "success",
-      message: "Your email app should open with your message. If it doesn't, email dawit.mulugeta@gmail.com.",
-    });
-    window.location.href = `mailto:dawit.mulugeta@gmail.com?subject=${subject}&body=${body}`;
+    if (status.loading) return;
+
+    setStatus({ type: "", message: "", loading: true });
+
+    try {
+      const response = await contactAPI.sendMessage({
+        ...form,
+        subject: "Portfolio contact",
+      });
+
+      if (response.data.emailSent !== true) {
+        setStatus({
+          type: "error",
+          message:
+            response.data.message ||
+            "Your message was received, but email delivery failed. Please try again or email me directly.",
+          loading: false,
+        });
+        return;
+      }
+
+      setForm(initialForm);
+      setStatus({
+        type: "success",
+        message:
+          response.data.message ||
+          "Message sent successfully! I will get back to you soon.",
+        loading: false,
+      });
+    } catch (error) {
+      console.error("Error sending contact message:", error);
+      const serverMessage =
+        error.response?.data?.message || error.response?.data?.error;
+      setStatus({
+        type: "error",
+        message:
+          serverMessage ||
+          (error.request
+            ? "Unable to reach the email service. Please try again later or email me directly."
+            : "Unable to send your message. Please try again."),
+        loading: false,
+      });
+    }
   };
 
   return (
@@ -170,9 +211,12 @@ export default function Contact() {
             <button
               className="button-primary contact-submit"
               type="submit"
+              disabled={status.loading}
+              aria-busy={status.loading}
             >
               <Send size={15} aria-hidden="true" />
-              Open Email App <span aria-hidden="true">→</span>
+              {status.loading ? "Sending..." : "Send Message"}
+              {!status.loading && <span aria-hidden="true">→</span>}
             </button>
           </form>
         </div>

@@ -2922,6 +2922,11 @@ a.certification-card:hover {
   font-size: 10px;
 }
 
+.contact-form-full .contact-submit:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .contact-form-status {
   display: flex;
   align-items: center;

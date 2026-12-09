@@ -1,7 +1,8 @@
 import axios from "axios";
 
 const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+  import.meta.env.VITE_API_URL ||
+  "https://future-fs-01-2-bfg2.onrender.com/api"
 ).replace(/\/+$/, "");
 
 const api = axios.create({

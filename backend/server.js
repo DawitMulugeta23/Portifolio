@@ -327,9 +327,21 @@ app.delete("/api/upload/:publicId", requireAdmin, async (req, res) => {
 
 // ==================== CONTACT ROUTES ====================
 
+const escapeHtml = (value) =>
+  String(value).replace(/[&<>"']/g, (character) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+    return entities[character];
+  });
+
 app.post("/api/contact", async (req, res) => {
   try {
-    const { name, email, subject, message } = req.body;
+    const { name, email, subject, message } = req.body || {};
 
     console.log("📧 Contact form submission received:", {
       name,
@@ -352,6 +364,11 @@ app.post("/api/contact", async (req, res) => {
     const newMessage = new Contact({ name, email, subject, message });
     await newMessage.save();
     console.log("✅ Message saved to database");
+
+    const safeName = escapeHtml(name);
+    const safeEmail = escapeHtml(email);
+    const safeSubject = escapeHtml(subject);
+    const safeMessage = escapeHtml(message).replace(/\r?\n/g, "<br>");
 
     // Prepare email content
     const emailSubject = `📬 Portfolio Contact: ${subject}`;
@@ -376,24 +393,24 @@ app.post("/api/contact", async (req, res) => {
             <h2>✨ New Portfolio Message ✨</h2>
           </div>
           <div class="field">
-            <span class="label">👤 From:</span> ${name}
+            <span class="label">👤 From:</span> ${safeName}
           </div>
           <div class="field">
-            <span class="label">📧 Email:</span> <a href="mailto:${email}">${email}</a>
+            <span class="label">📧 Email:</span> <a href="mailto:${safeEmail}">${safeEmail}</a>
           </div>
           <div class="field">
-            <span class="label">📋 Subject:</span> ${subject}
+            <span class="label">📋 Subject:</span> ${safeSubject}
           </div>
           <div class="field">
             <span class="label">💬 Message:</span>
             <div class="message-box">
-              ${message.replace(/\n/g, "<br>")}
+              ${safeMessage}
             </div>
           </div>
           <div class="footer">
             <p>Sent from your portfolio website contact form</p>
             <p>📅 ${new Date().toLocaleString()}</p>
-            <p>💡 Reply directly to: <a href="mailto:${email}">${email}</a></p>
+            <p>💡 Reply directly to: <a href="mailto:${safeEmail}">${safeEmail}</a></p>
           </div>
         </div>
       </body>
@@ -412,10 +429,6 @@ app.post("/api/contact", async (req, res) => {
       Reply to: ${email}
     `;
 
-    // Try to send email
-    let emailSent = false;
-    let emailError = null;
-
     try {
       // Check if SMTP_PASS is configured
       if (!process.env.SMTP_PASS) {
@@ -425,11 +438,13 @@ app.post("/api/contact", async (req, res) => {
       }
 
       const mailOptions = {
-        from: `"Portfolio Contact" <${process.env.SMTP_USER}>`,
+        from: `"Portfolio Contact" <${
+          process.env.SMTP_USER || "dawitmulugetas23@gmail.com"
+        }>`,
         to:
           process.env.EMAIL_TO ||
           process.env.EMAIL_FROM ||
-          "dawitmulugetas23@gmail.com",
+          "dawit.mulugeta@gmail.com",
         replyTo: email,
         subject: emailSubject,
         html: emailHtml,
@@ -438,29 +453,21 @@ app.post("/api/contact", async (req, res) => {
 
       const info = await emailTransporter.sendMail(mailOptions);
       console.log("✅ Email sent successfully:", info.messageId);
-      emailSent = true;
     } catch (error) {
       console.error("❌ Email sending error:", error.message);
-      emailError = error.message;
-      // Don't return error - message is already saved to database
+      return res.status(502).json({
+        success: false,
+        message:
+          "Your message was saved, but email delivery failed. Please email me directly.",
+        emailSent: false,
+      });
     }
 
-    // Return response
-    if (emailSent) {
-      res.status(200).json({
-        success: true,
-        message: "Message sent successfully! I will get back to you soon.",
-        emailSent: true,
-      });
-    } else {
-      res.status(200).json({
-        success: true,
-        message:
-          "Message saved! (Email notification pending - I'll check manually)",
-        emailSent: false,
-        emailError: emailError,
-      });
-    }
+    res.status(200).json({
+      success: true,
+      message: "Message sent successfully! I will get back to you soon.",
+      emailSent: true,
+    });
   } catch (error) {
     console.error("Contact form error:", error);
     res

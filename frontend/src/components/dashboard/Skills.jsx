@@ -7,7 +7,6 @@ import SectionHeading from "./SectionHeading";
 const groupIcons = {
   "Programming Languages": Code2,
   "Frontend & Backend": Layers3,
-  Frameworks: Layers3,
   "Databases & Tools": Database,
 };
 

@@ -1,9 +1,7 @@
 import "./App.css";
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
-import { Route, HashRouter as Router, Routes } from "react-router-dom";
 
-import AdminPanel from "./components/AdminPanel";
 import About from "./components/dashboard/About";
 import Certifications from "./components/dashboard/Certifications";
 import Contact from "./components/dashboard/Contact";
@@ -47,15 +45,7 @@ const MainApp = () => {
 };
 
 function App() {
-  return (
-    <Router>
-      <Routes>
-        <Route path="/love" element={<AdminPanel />} />
-        <Route path="/admin" element={<AdminPanel />} />
-        <Route path="/*" element={<MainApp />} />
-      </Routes>
-    </Router>
-  );
+  return <MainApp />;
 }
 
 export default App;

@@ -8,9 +8,9 @@ import {
 } from "lucide-react";
 import { FaGithub, FaLinkedin, FaTelegramPlane } from "react-icons/fa";
 import { socialLinks } from "../../data";
-import { contactAPI } from "../../services/api";
 import SectionHeading from "./SectionHeading";
 
+const CONTACT_EMAIL = "dawit.mulugeta@gmail.com";
 const initialForm = { name: "", email: "", message: "" };
 const contactSocials = [
   {
@@ -25,7 +25,7 @@ const contactSocials = [
   },
   {
     name: "Email",
-    href: "mailto:dawit.mulugeta@gmail.com",
+    href: `mailto:${CONTACT_EMAIL}`,
     Icon: Mail,
   },
   {
@@ -37,11 +37,7 @@ const contactSocials = [
 
 export default function Contact() {
   const [form, setForm] = useState(initialForm);
-  const [status, setStatus] = useState({
-    type: "",
-    message: "",
-    loading: false,
-  });
+  const [status, setStatus] = useState({ type: "", message: "" });
 
   const updateForm = (event) => {
     setForm((previous) => ({
@@ -53,51 +49,21 @@ export default function Contact() {
     }
   };
 
-  const submitForm = async (event) => {
+  const submitForm = (event) => {
     event.preventDefault();
-    if (status.loading) return;
 
-    setStatus({ type: "", message: "", loading: true });
+    const name = form.name.trim();
+    const email = form.email.trim();
+    const subject = encodeURIComponent(`Portfolio contact from ${name}`);
+    const body = encodeURIComponent(`${form.message.trim()}\n\n— ${name} (${email})`);
 
-    try {
-      const response = await contactAPI.sendMessage({
-        ...form,
-        subject: "Portfolio contact",
-      });
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
 
-      if (response.data.emailSent !== true) {
-        setStatus({
-          type: "error",
-          message:
-            response.data.message ||
-            "Your message was received, but email delivery failed. Please try again or email me directly.",
-          loading: false,
-        });
-        return;
-      }
-
-      setForm(initialForm);
-      setStatus({
-        type: "success",
-        message:
-          response.data.message ||
-          "Message sent successfully! I will get back to you soon.",
-        loading: false,
-      });
-    } catch (error) {
-      console.error("Error sending contact message:", error);
-      const serverMessage =
-        error.response?.data?.message || error.response?.data?.error;
-      setStatus({
-        type: "error",
-        message:
-          serverMessage ||
-          (error.request
-            ? "Unable to reach the email service. Please try again later or email me directly."
-            : "Unable to send your message. Please try again."),
-        loading: false,
-      });
-    }
+    setForm(initialForm);
+    setStatus({
+      type: "success",
+      message: `Your email app should open with the message ready to send. If it doesn’t, email me directly at ${CONTACT_EMAIL}.`,
+    });
   };
 
   return (
@@ -128,9 +94,9 @@ export default function Contact() {
               Let’s work together! Feel free to reach out for collaboration,
               opportunities, or just a chat.
             </p>
-            <a href="mailto:dawit.mulugeta@gmail.com" className="contact-info-row">
+            <a href={`mailto:${CONTACT_EMAIL}`} className="contact-info-row">
               <span className="contact-info-icon"><Mail size={16} aria-hidden="true" /></span>
-              <span>dawit.mulugeta@gmail.com</span>
+              <span>{CONTACT_EMAIL}</span>
             </a>
             <div className="contact-info-row">
               <span className="contact-info-icon"><MapPin size={16} aria-hidden="true" /></span>
@@ -208,15 +174,10 @@ export default function Contact() {
                 {status.message}
               </p>
             )}
-            <button
-              className="button-primary contact-submit"
-              type="submit"
-              disabled={status.loading}
-              aria-busy={status.loading}
-            >
+            <button className="button-primary contact-submit" type="submit">
               <Send size={15} aria-hidden="true" />
-              {status.loading ? "Sending..." : "Send Message"}
-              {!status.loading && <span aria-hidden="true">→</span>}
+              Send Message
+              <span aria-hidden="true">→</span>
             </button>
           </form>
         </div>

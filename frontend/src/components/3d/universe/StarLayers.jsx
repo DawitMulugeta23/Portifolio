@@ -217,6 +217,7 @@ function StarLayer({
   pointerRef,
   scrollRef,
   globalOpacity,
+  isDark,
   reducedMotion,
   dpr,
 }) {
@@ -248,7 +249,7 @@ function StarLayer({
         fragmentShader: STAR_FRAGMENT_SHADER,
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        blending: isDark ? THREE.AdditiveBlending : THREE.NormalBlending,
       }),
     [config],
   );
@@ -257,7 +258,12 @@ function StarLayer({
     material.uniforms.uPixelRatio.value = dpr;
     material.uniforms.uGlobalOpacity.value = globalOpacity;
     material.uniforms.uHaloWeight.value = haloWeight;
-  }, [dpr, globalOpacity, haloWeight, material]);
+    const targetBlending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
+    if (material.blending !== targetBlending) {
+      material.blending = targetBlending;
+      material.needsUpdate = true;
+    }
+  }, [dpr, globalOpacity, haloWeight, isDark, material]);
 
   useEffect(() => {
     return () => {
@@ -312,17 +318,19 @@ export default function StarLayers({
       spreadY: 112,
       zMin: -66,
       zMax: -28,
-      sizeMin: 1.35,
-      sizeMax: 2.6,
+      sizeMin: isDark ? 1.35 : 1.65,
+      sizeMax: isDark ? 2.6 : 3.1,
       alphaMin: 0.22,
       alphaMax: 0.56,
       twinkleMin: 0.32,
       twinkleMax: 0.9,
       baseDrift: { x: 0.035, y: 0.012 },
       driftVariance: 0.03,
-      palette: ["#e2e8f0", "#cbd5e1", "#bfdbfe", "#ddd6fe", "#fef3c7"],
+      palette: isDark
+        ? ["#e2e8f0", "#cbd5e1", "#bfdbfe", "#ddd6fe", "#fef3c7"]
+        : ["#475569", "#64748b", "#3b82f6", "#6366f1", "#334155"],
     }),
-    [counts.distant],
+    [counts.distant, isDark],
   );
 
   const mediumConfig = useMemo(
@@ -333,17 +341,19 @@ export default function StarLayers({
       spreadY: 76,
       zMin: -28,
       zMax: -8,
-      sizeMin: 1.65,
-      sizeMax: 3.4,
+      sizeMin: isDark ? 1.65 : 1.9,
+      sizeMax: isDark ? 3.4 : 3.8,
       alphaMin: 0.36,
       alphaMax: 0.78,
       twinkleMin: 0.55,
       twinkleMax: 1.4,
       baseDrift: { x: -0.055, y: 0.024 },
       driftVariance: 0.065,
-      palette: ["#f8fafc", "#93c5fd", "#bae6fd", "#c4b5fd", "#e0e7ff"],
+      palette: isDark
+        ? ["#f8fafc", "#93c5fd", "#bae6fd", "#c4b5fd", "#e0e7ff"]
+        : ["#1d4ed8", "#4f46e5", "#6d28d9", "#0284c7", "#334155"],
     }),
-    [counts.medium],
+    [counts.medium, isDark],
   );
 
   const foregroundConfig = useMemo(
@@ -354,17 +364,19 @@ export default function StarLayers({
       spreadY: 32,
       zMin: -8,
       zMax: 4.0,
-      sizeMin: 1.9,
-      sizeMax: 3.9,
+      sizeMin: isDark ? 1.9 : 2.1,
+      sizeMax: isDark ? 3.9 : 4.2,
       alphaMin: 0.45,
       alphaMax: 0.86,
       twinkleMin: 0.72,
       twinkleMax: 1.75,
       baseDrift: { x: 0.085, y: -0.038 },
       driftVariance: 0.11,
-      palette: ["#ffffff", "#7dd3fc", "#93c5fd", "#c4b5fd"],
+      palette: isDark
+        ? ["#ffffff", "#7dd3fc", "#93c5fd", "#c4b5fd"]
+        : ["#1e40af", "#2563eb", "#5b21b6", "#0369a1"],
     }),
-    [counts.foreground],
+    [counts.foreground, isDark],
   );
 
   const dustConfig = useMemo(
@@ -375,67 +387,72 @@ export default function StarLayers({
       spreadY: 52,
       zMin: -32,
       zMax: 2.5,
-      sizeMin: 4.5,
-      sizeMax: 10.5,
+      sizeMin: isDark ? 4.5 : 5.8,
+      sizeMax: isDark ? 10.5 : 13.5,
       alphaMin: 0.045,
       alphaMax: 0.13,
       twinkleMin: 0.2,
       twinkleMax: 0.4,
       baseDrift: { x: 0.11, y: 0.04 },
       driftVariance: 0.09,
-      palette: ["#1e3a8a", "#312e81", "#1d4ed8", "#4c1d95", "#0e7490"],
+      palette: isDark
+        ? ["#1e3a8a", "#312e81", "#1d4ed8", "#4c1d95", "#0e7490"]
+        : ["#3b82f6", "#6366f1", "#7c3aed", "#0284c7", "#475569"],
       isDust: true,
     }),
-    [counts.dust],
+    [counts.dust, isDark],
   );
 
-  const opacityFactor = isDark ? 0.88 : 0.18;
   const parallaxScale =
     tier === "mobile" || tier === "low" ? 0.15 : tier === "tablet" ? 0.55 : 1.0;
 
   return (
     <group>
-      {/* Layer 1: Distant deep-space stars */}
+      {/* Layer 1: Distant deep-space stars / particles */}
       <StarLayer
         config={distantConfig}
         parallaxFactor={0.22 * parallaxScale}
-        haloWeight={0.08}
+        haloWeight={isDark ? 0.08 : 0.14}
         pointerRef={pointerRef}
         scrollRef={scrollRef}
-        globalOpacity={0.92 * opacityFactor}
+        globalOpacity={isDark ? 0.81 : 0.56}
+        isDark={isDark}
         reducedMotion={reducedMotion}
         dpr={dpr}
       />
-      {/* Layer 2: Medium-distance stars */}
+      {/* Layer 2: Medium-distance stars / particles */}
       <StarLayer
         config={mediumConfig}
         parallaxFactor={0.58 * parallaxScale}
-        haloWeight={0.22}
+        haloWeight={isDark ? 0.22 : 0.28}
         pointerRef={pointerRef}
         scrollRef={scrollRef}
-        globalOpacity={0.95 * opacityFactor}
+        globalOpacity={isDark ? 0.84 : 0.65}
+        isDark={isDark}
         reducedMotion={reducedMotion}
         dpr={dpr}
       />
-      {/* Layer 3: Gentle cosmic dust */}
+      {/* Layer 3: Gentle movable cosmic dust */}
       <StarLayer
         config={dustConfig}
         parallaxFactor={0.72 * parallaxScale}
         haloWeight={0}
         pointerRef={pointerRef}
         scrollRef={scrollRef}
-        globalOpacity={isDark ? 0.85 : 0.1}
+        globalOpacity={isDark ? 0.85 : 2.35}
+        isDark={isDark}
         reducedMotion={reducedMotion}
         dpr={dpr}
       />
-      {/* Layer 4: Foreground star particles */}
+      {/* Layer 4: Foreground star / dust particles */}
       <StarLayer
         config={foregroundConfig}
         parallaxFactor={1.15 * parallaxScale}
-        haloWeight={0.42}
+        haloWeight={isDark ? 0.42 : 0.36}
         pointerRef={pointerRef}
         scrollRef={scrollRef}
-        globalOpacity={0.96 * opacityFactor}
+        globalOpacity={isDark ? 0.85 : 0.72}
+        isDark={isDark}
         reducedMotion={reducedMotion}
         dpr={dpr}
       />

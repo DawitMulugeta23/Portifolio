@@ -32,7 +32,7 @@
 }
 
 .theme-light .universe-bg-layer {
-  background: radial-gradient(ellipse 85% 70% at 50% 35%, #f4f6fc 0%, #eef1fa 100%);
+  background: radial-gradient(ellipse 85% 70% at 50% 35%, #f8faff 0%, #eef2fb 72%, #e5ecf9 100%);
 }
 
 .universe-canvas {
@@ -54,7 +54,7 @@
 
 .universe-vignette.is-light {
   background:
-    radial-gradient(ellipse 90% 80% at 50% 40%, rgba(246, 247, 251, 0.72), rgba(246, 247, 251, 0.92));
+    radial-gradient(ellipse 88% 76% at 50% 45%, transparent 54%, rgba(219, 228, 246, 0.42) 100%);
 }
 
 .universe-static-fallback {
@@ -67,6 +67,13 @@
     radial-gradient(ellipse 48% 36% at 18% 24%, rgba(30, 58, 138, 0.22), transparent 70%),
     radial-gradient(ellipse 42% 34% at 84% 72%, rgba(91, 33, 182, 0.16), transparent 72%),
     radial-gradient(ellipse 34% 26% at 78% 18%, rgba(14, 116, 144, 0.12), transparent 68%);
+}
+
+.universe-static-fallback.is-light {
+  background:
+    radial-gradient(ellipse 48% 36% at 18% 24%, rgba(59, 130, 246, 0.1), transparent 70%),
+    radial-gradient(ellipse 42% 34% at 84% 72%, rgba(124, 58, 237, 0.08), transparent 72%),
+    radial-gradient(ellipse 34% 26% at 78% 18%, rgba(14, 165, 233, 0.07), transparent 68%);
 }
 
 .universe-fallback-stars {

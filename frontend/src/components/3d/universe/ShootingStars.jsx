@@ -13,6 +13,7 @@ const SHOOTING_VERTEX = `
 const SHOOTING_FRAGMENT = `
   uniform float uOpacity;
   uniform vec3 uColor;
+  uniform vec3 uHeadColor;
   varying vec2 vUv;
 
   void main() {
@@ -34,14 +35,15 @@ const SHOOTING_FRAGMENT = `
     // Fade tail smoothly before x=1.0 boundary
     float tipMask = 1.0 - smoothstep(0.95, 1.0, vUv.x);
 
-    vec3 color = mix(uColor, vec3(0.96, 0.98, 1.0), clamp(headCore + pow(tailProgress, 4.0) * 0.75, 0.0, 1.0));
+    vec3 color = mix(uColor, uHeadColor, clamp(headCore + pow(tailProgress, 4.0) * 0.75, 0.0, 1.0));
     float alpha = (tailBody * 0.72 + headCore + headHalo) * tipMask * uOpacity;
 
     gl_FragColor = vec4(color, clamp(alpha, 0.0, 1.0));
   }
 `;
 
-const TINTS = ["#93c5fd", "#bae6fd", "#c4b5fd", "#e0f2fe"];
+const DARK_TINTS = ["#93c5fd", "#bae6fd", "#c4b5fd", "#e0f2fe"];
+const LIGHT_TINTS = ["#2563eb", "#4f46e5", "#0284c7", "#6d28d9"];
 
 function getCooldown(tier) {
   if (tier === "low") return 18 + Math.random() * 10;
@@ -73,15 +75,25 @@ function ShootingStarSlot({ initialDelay, tier, isDark, reducedMotion, coordinat
         uniforms: {
           uOpacity: { value: 0 },
           uColor: { value: new THREE.Color("#93c5fd") },
+          uHeadColor: { value: new THREE.Color(isDark ? "#f5f9ff" : "#1e3a8a") },
         },
         vertexShader: SHOOTING_VERTEX,
         fragmentShader: SHOOTING_FRAGMENT,
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        blending: isDark ? THREE.AdditiveBlending : THREE.NormalBlending,
       }),
     [],
   );
+
+  useEffect(() => {
+    material.uniforms.uHeadColor.value.set(isDark ? "#f5f9ff" : "#1e3a8a");
+    const targetBlending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
+    if (material.blending !== targetBlending) {
+      material.blending = targetBlending;
+      material.needsUpdate = true;
+    }
+  }, [isDark, material]);
 
   useEffect(() => {
     return () => {
@@ -94,7 +106,7 @@ function ShootingStarSlot({ initialDelay, tier, isDark, reducedMotion, coordinat
     const mesh = meshRef.current;
     if (!mesh) return;
 
-    if (reducedMotion || !isDark) {
+    if (reducedMotion) {
       if (stateRef.current.active) {
         stateRef.current.active = false;
         coordinatorRef.current.activeCount = Math.max(0, coordinatorRef.current.activeCount - 1);
@@ -119,6 +131,7 @@ function ShootingStarSlot({ initialDelay, tier, isDark, reducedMotion, coordinat
 
       if (canSpawn) {
         const fromLeft = Math.random() > 0.45;
+        const palette = isDark ? DARK_TINTS : LIGHT_TINTS;
         s.active = true;
         s.elapsed = 0;
         s.duration = 0.95 + Math.random() * 0.45;
@@ -132,7 +145,7 @@ function ShootingStarSlot({ initialDelay, tier, isDark, reducedMotion, coordinat
         const scaleLen = 0.85 + Math.random() * 0.4;
         mesh.scale.set(scaleLen, 1, 1);
         mesh.rotation.z = Math.atan2(s.dirY, s.dirX);
-        material.uniforms.uColor.value.set(TINTS[Math.floor(Math.random() * TINTS.length)]);
+        material.uniforms.uColor.value.set(palette[Math.floor(Math.random() * palette.length)]);
 
         coordinatorRef.current.activeCount += 1;
         coordinatorRef.current.lastSpawnAt = now;
@@ -166,7 +179,8 @@ function ShootingStarSlot({ initialDelay, tier, isDark, reducedMotion, coordinat
 
     const fadeIn = Math.min(progress / 0.16, 1);
     const fadeOut = 1 - Math.max((progress - 0.52) / 0.48, 0);
-    material.uniforms.uOpacity.value = fadeIn * fadeOut * 0.85;
+    const maxOpacity = isDark ? 0.85 : 0.48;
+    material.uniforms.uOpacity.value = fadeIn * fadeOut * maxOpacity;
   });
 
   return <mesh ref={meshRef} visible={false} geometry={geometry} material={material} />;

@@ -16,6 +16,7 @@ const NEBULA_FRAGMENT_SHADER = `
   uniform float uIntensity;
   uniform float uLayer;
   uniform float uComplexity;
+  uniform float uIsDark;
   varying vec2 vUv;
 
   float hash(vec2 p) {
@@ -78,10 +79,10 @@ const NEBULA_FRAGMENT_SHADER = `
     // Keep central content axis calm so text contrast remains crisp
     float centerMask = 1.0 - 0.38 * exp(-pow((uv.x - 0.5) * 2.4, 2.0));
 
-    vec3 deepNavy = vec3(0.016, 0.038, 0.11);
-    vec3 darkBlue = vec3(0.055, 0.16, 0.44);
-    vec3 cosmicViolet = vec3(0.22, 0.10, 0.44);
-    vec3 restrainedCyan = vec3(0.045, 0.28, 0.42);
+    vec3 deepNavy = uIsDark > 0.5 ? vec3(0.016, 0.038, 0.11) : vec3(0.84, 0.89, 0.98);
+    vec3 darkBlue = uIsDark > 0.5 ? vec3(0.055, 0.16, 0.44) : vec3(0.56, 0.72, 0.96);
+    vec3 cosmicViolet = uIsDark > 0.5 ? vec3(0.22, 0.10, 0.44) : vec3(0.67, 0.60, 0.94);
+    vec3 restrainedCyan = uIsDark > 0.5 ? vec3(0.045, 0.28, 0.42) : vec3(0.48, 0.79, 0.93);
 
     vec3 color = mix(deepNavy, darkBlue, cloud * 0.92);
     color = mix(color, cosmicViolet, smoothstep(0.45, 0.88, n2) * 0.72);
@@ -96,9 +97,9 @@ const NEBULA_FRAGMENT_SHADER = `
       vec2 g2 = distantGalaxy(galUv, vec2(0.84, 0.26), -0.44, 2.6, 4.4);
       vec2 g3 = distantGalaxy(galUv, vec2(0.88, 0.79), 0.92, 2.1, 5.4);
 
-      vec3 galBlue = vec3(0.26, 0.44, 0.82);
-      vec3 galViolet = vec3(0.42, 0.30, 0.74);
-      vec3 galCore = vec3(0.74, 0.84, 0.98);
+      vec3 galBlue = uIsDark > 0.5 ? vec3(0.26, 0.44, 0.82) : vec3(0.32, 0.48, 0.86);
+      vec3 galViolet = uIsDark > 0.5 ? vec3(0.42, 0.30, 0.74) : vec3(0.48, 0.36, 0.82);
+      vec3 galCore = uIsDark > 0.5 ? vec3(0.74, 0.84, 0.98) : vec3(0.26, 0.40, 0.78);
 
       color += galBlue * g1.x * 0.24 + galCore * g1.y * 0.16;
       color += galViolet * g2.x * 0.22 + galCore * g2.y * 0.14;
@@ -124,6 +125,7 @@ function NebulaPlane({ zPos, size, layerIndex, tier, isDark, reducedMotion, scro
           uIntensity: { value: 0.65 },
           uLayer: { value: layerIndex },
           uComplexity: { value: tier === "mobile" || tier === "low" ? 0.0 : 1.0 },
+          uIsDark: { value: isDark ? 1.0 : 0.0 },
         },
         vertexShader: NEBULA_VERTEX_SHADER,
         fragmentShader: NEBULA_FRAGMENT_SHADER,
@@ -134,7 +136,7 @@ function NebulaPlane({ zPos, size, layerIndex, tier, isDark, reducedMotion, scro
   );
 
   useEffect(() => {
-    const base =
+    const baseDark =
       tier === "low"
         ? 0.35
         : tier === "mobile"
@@ -142,8 +144,15 @@ function NebulaPlane({ zPos, size, layerIndex, tier, isDark, reducedMotion, scro
           : layerIndex > 0.5
             ? 0.42
             : 0.68;
-    material.uniforms.uIntensity.value = isDark ? base : 0.07;
+    const baseLight =
+      tier === "low" || tier === "mobile"
+        ? 0.22
+        : layerIndex > 0.5
+          ? 0.22
+          : 0.34;
+    material.uniforms.uIntensity.value = isDark ? baseDark : baseLight;
     material.uniforms.uComplexity.value = tier === "mobile" || tier === "low" ? 0.0 : 1.0;
+    material.uniforms.uIsDark.value = isDark ? 1.0 : 0.0;
   }, [tier, isDark, layerIndex, material]);
 
   useEffect(() => {

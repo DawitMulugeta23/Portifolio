@@ -3,6 +3,11 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 
+function isPdfSource(url = "") {
+  if (typeof url !== "string") return false;
+  return /\.pdf(?:[?#]|$)/i.test(url) || url.startsWith("data:application/pdf");
+}
+
 export default function CvPreviewModal({ open, onClose, cvUrl }) {
   useEffect(() => {
     if (!open) return undefined;
@@ -21,6 +26,9 @@ export default function CvPreviewModal({ open, onClose, cvUrl }) {
   }, [open, onClose]);
 
   if (typeof document === "undefined") return null;
+
+  const pdfMode = isPdfSource(cvUrl);
+  const viewerSrc = pdfMode ? `${cvUrl}#toolbar=0&navpanes=0&view=FitH` : cvUrl;
 
   return createPortal(
     <AnimatePresence>
@@ -58,13 +66,21 @@ export default function CvPreviewModal({ open, onClose, cvUrl }) {
               </button>
             </div>
 
-            <div className="cv-modal-image-wrap">
-              <img
-                src={cvUrl}
-                alt="Dawit Mulugeta Curriculum Vitae"
-                className="cv-modal-image"
-                draggable={false}
-              />
+            <div className={pdfMode ? "cv-modal-pdf-wrap" : "cv-modal-image-wrap"}>
+              {pdfMode ? (
+                <iframe
+                  src={viewerSrc}
+                  title="Dawit Mulugeta Curriculum Vitae"
+                  className="cv-modal-pdf"
+                />
+              ) : (
+                <img
+                  src={cvUrl}
+                  alt="Dawit Mulugeta Curriculum Vitae"
+                  className="cv-modal-image"
+                  draggable={false}
+                />
+              )}
             </div>
           </motion.div>
         </motion.div>

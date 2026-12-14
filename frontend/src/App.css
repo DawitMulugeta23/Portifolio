@@ -1614,8 +1614,8 @@
 }
 
 .cv-modal-card {
-  width: min(860px, 100%);
-  max-height: 92vh;
+  width: min(940px, 100%);
+  max-height: 94vh;
 }
 
 .cv-modal-header {
@@ -1639,11 +1639,20 @@
   flex-shrink: 0;
 }
 
-.cv-modal-image-wrap {
-  padding: clamp(14px, 2.5vw, 24px);
+.cv-modal-image-wrap,
+.cv-modal-pdf-wrap {
+  padding: clamp(12px, 2vw, 20px);
   display: flex;
   justify-content: center;
   background: rgba(255, 255, 255, 0.02);
+}
+
+.cv-modal-pdf {
+  width: 100%;
+  height: min(78vh, 860px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #ffffff;
 }
 
 .cv-modal-image {

@@ -20,6 +20,32 @@ export default function Hero({
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const handleGlobePointerMove = (event) => {
+    const el = event.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const centerX = rect.left + rect.width * 0.5;
+    const centerY = rect.top + rect.height * 0.5;
+    const rootFontSize =
+      parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16;
+    const radiusPx = 26 * rootFontSize;
+    const dist = Math.hypot(event.clientX - centerX, event.clientY - centerY);
+
+    if (dist <= radiusPx) {
+      if (el.getAttribute("data-cursor") !== "globe") {
+        el.setAttribute("data-cursor", "globe");
+        el.setAttribute("data-cursor-label", "D🌷E");
+      }
+    } else if (el.hasAttribute("data-cursor")) {
+      el.removeAttribute("data-cursor");
+      el.removeAttribute("data-cursor-label");
+    }
+  };
+
+  const handleGlobePointerLeave = (event) => {
+    event.currentTarget.removeAttribute("data-cursor");
+    event.currentTarget.removeAttribute("data-cursor-label");
+  };
+
   return (
     <section className="hero-section" id="home" aria-label="Introduction">
       <div className="hero-ambient-a" aria-hidden="true" />
@@ -117,8 +143,8 @@ export default function Hero({
           <div className="hero-stage" aria-label="Interactive 3D digital sculpture">
             <div
               className="hero-stage-frame"
-              data-cursor="globe"
-              data-cursor-label="D🌷E"
+              onPointerMove={handleGlobePointerMove}
+              onPointerLeave={handleGlobePointerLeave}
             >
               <Suspense fallback={<HeroSceneFallback />}>
                 <HeroScene

@@ -146,10 +146,10 @@ function NebulaPlane({ zPos, size, layerIndex, tier, isDark, reducedMotion, scro
             : 0.68;
     const baseLight =
       tier === "low" || tier === "mobile"
-        ? 0.22
+        ? 0.12
         : layerIndex > 0.5
-          ? 0.22
-          : 0.34;
+          ? 0.12
+          : 0.2;
     material.uniforms.uIntensity.value = isDark ? baseDark : baseLight;
     material.uniforms.uComplexity.value = tier === "mobile" || tier === "low" ? 0.0 : 1.0;
     material.uniforms.uIsDark.value = isDark ? 1.0 : 0.0;

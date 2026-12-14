@@ -2,48 +2,84 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
+const LIGHT_JEWEL_PALETTE = [
+  "#12A878", // Emerald green
+  "#2878E8", // Sapphire blue
+  "#13BFC0", // Turquoise
+  "#D94B69", // Ruby red
+  "#D6A12B", // Golden yellow
+  "#8856D8", // Violet
+  "#4056C8", // Deep royal blue
+];
+
+const DARK_JEWEL_PALETTE = [
+  "#34D399", // Luminous emerald
+  "#60A5FA", // Luminous sapphire
+  "#22D3EE", // Luminous turquoise
+  "#FB7185", // Luminous ruby
+  "#FBBF24", // Luminous gold
+  "#A78BFA", // Luminous violet
+  "#818CF8", // Luminous royal blue
+];
+
+const DARK_DISTANT_PALETTE = [
+  "#E2E8F0",
+  "#CBD5E1",
+  "#93C5FD",
+  "#67E8F9",
+  "#A7F3D0",
+  "#DDD6FE",
+  "#FDE68A",
+];
+
 const STAR_VERTEX_SHADER = `
   attribute float aSize;
   attribute float aPhase;
   attribute float aSpeed;
   attribute float aTwinkleAmp;
   attribute float aBaseAlpha;
-  attribute vec3 aColor;
+  attribute float aShape;
+  attribute vec3 aColorDark;
+  attribute vec3 aColorLight;
   attribute vec3 aVelocity;
 
   uniform float uTime;
   uniform float uPixelRatio;
+  uniform float uThemeMix;
   uniform vec3 uBoundsMin;
   uniform vec3 uBoundsSpan;
-  uniform float uIsDust;
 
   varying vec3 vColor;
   varying float vAlpha;
+  varying float vShape;
+  varying float vTwinkle;
 
   void main() {
-    vColor = aColor;
+    vec3 baseCol = mix(aColorLight, aColorDark, uThemeMix);
+    // Subtle jewel shimmer in color intensity without harsh flashing
+    float hueWave = sin(uTime * (aSpeed * 0.45) + aPhase * 1.3);
+    vColor = clamp(baseCol * (1.0 + hueWave * 0.06), 0.0, 1.0);
+    vShape = aShape;
 
-    // Independent GPU-wrapped 3D drift so stars move at varied speeds/directions
-    // without ever leaving empty edges in the viewport
+    // Independent GPU-wrapped 3D drift across depth
     vec3 drifted = position + aVelocity * uTime;
-    if (uIsDust > 0.5) {
-      drifted.x += sin(uTime * 0.18 + aPhase) * 0.55;
-      drifted.y += cos(uTime * 0.14 + aPhase * 1.3) * 0.45;
-    }
     vec3 wrapped = mod(drifted - uBoundsMin, uBoundsSpan) + uBoundsMin;
 
-    // Subtle multi-harmonic twinkling per star
+    // Gentle multi-harmonic twinkling
     float waveA = sin(uTime * aSpeed + aPhase);
     float waveB = cos(uTime * (aSpeed * 0.61) + aPhase * 1.73);
     float combined = 0.62 * waveA + 0.38 * waveB;
     float twinkle = 1.0 - aTwinkleAmp * 0.5 + aTwinkleAmp * 0.5 * combined;
-    vAlpha = clamp(aBaseAlpha * twinkle, 0.03, 1.0);
+    vTwinkle = twinkle;
+    vAlpha = clamp(aBaseAlpha * twinkle, 0.08, 1.0);
 
     vec4 mvPosition = modelViewMatrix * vec4(wrapped, 1.0);
     float distScale = 28.0 / max(-mvPosition.z, 1.5);
-    float projected = aSize * uPixelRatio * distScale;
-    float minSize = (uIsDust > 0.5 ? 2.2 : 1.25) * uPixelRatio;
-    float maxSize = (uIsDust > 0.5 ? 16.0 : 12.0) * uPixelRatio;
+    float shapeBoost = aShape > 0.5 ? 1.45 : 1.0;
+    float themeScale = mix(1.06, 1.0, uThemeMix);
+    float projected = aSize * shapeBoost * themeScale * uPixelRatio * distScale;
+    float minSize = (aShape > 0.5 ? 4.5 : 1.45) * uPixelRatio;
+    float maxSize = (aShape > 0.5 ? 13.5 : 8.5) * uPixelRatio;
     gl_PointSize = clamp(projected, minSize, maxSize);
     gl_Position = projectionMatrix * mvPosition;
   }
@@ -52,32 +88,58 @@ const STAR_VERTEX_SHADER = `
 const STAR_FRAGMENT_SHADER = `
   uniform float uGlobalOpacity;
   uniform float uHaloWeight;
-  uniform float uIsDust;
+  uniform float uThemeMix;
 
   varying vec3 vColor;
   varying float vAlpha;
+  varying float vShape;
+  varying float vTwinkle;
 
   void main() {
     vec2 centered = (gl_PointCoord - vec2(0.5)) * 2.0;
     float d2 = dot(centered, centered);
     if (d2 > 1.0) discard;
 
-    float shape;
-    if (uIsDust > 0.5) {
-      float d = sqrt(d2);
-      shape = pow(max(0.0001, 1.0 - d), 2.4) * exp(-d2 * 1.35);
+    vec3 finalColor = vColor;
+    float shape = 0.0;
+
+    if (vShape > 0.5) {
+      // Crisp 4-point diamond star
+      vec2 uv = abs(centered);
+      float diamond = smoothstep(0.42, 0.08, uv.x + uv.y);
+      float armX = exp(-uv.y * 13.5) * smoothstep(0.95, 0.06, uv.x);
+      float armY = exp(-uv.x * 13.5) * smoothstep(0.95, 0.06, uv.y);
+      shape = clamp(diamond * 0.92 + (armX + armY) * 0.78, 0.0, 1.0);
+
+      // Subtle jewel center specular highlight
+      float glint = exp(-d2 * 18.0) * 0.35;
+      finalColor = mix(finalColor, vec3(1.0), glint * (0.45 + 0.55 * uThemeMix));
     } else {
-      float core = exp(-d2 * 7.8);
-      float halo = exp(-d2 * 2.1) * uHaloWeight;
-      shape = core + halo;
+      float r = sqrt(d2);
+      // Light mode: crisp, clean jewel pinpoint without blurry bacterial halos
+      float lightCore = smoothstep(0.62, 0.16, r);
+      float lightRim = exp(-d2 * 4.5) * 0.12;
+      float lightShape = clamp(lightCore + lightRim, 0.0, 1.0);
+
+      // Dark mode: luminous pinpoint with controlled cosmic glow
+      float darkCore = exp(-d2 * 8.2);
+      float darkHalo = exp(-d2 * 2.3) * uHaloWeight;
+      float darkShape = clamp(darkCore + darkHalo, 0.0, 1.0);
+
+      shape = mix(lightShape, darkShape, uThemeMix);
+
+      // Tiny crisp jewel highlight at star center
+      float spec = exp(-d2 * 20.0) * mix(0.22, 0.35, uThemeMix);
+      finalColor = mix(finalColor, vec3(1.0), spec);
     }
 
     float alpha = clamp(shape * vAlpha * uGlobalOpacity, 0.0, 1.0);
-    gl_FragColor = vec4(vColor, alpha);
+    if (alpha < 0.01) discard;
+    gl_FragColor = vec4(finalColor, alpha);
   }
 `;
 
-// SplitMix32 deterministic PRNG for organic, artifact-free cosmic distribution
+// SplitMix32 deterministic PRNG
 function createRng(seed) {
   let state = seed >>> 0;
   return () => {
@@ -106,102 +168,84 @@ function createStarLayerData({
   twinkleMax,
   baseDrift,
   driftVariance,
-  palette,
-  isDust = false,
+  diamondRatio,
+  darkPalette,
+  lightPalette,
 }) {
   const positions = new Float32Array(count * 3);
-  const colors = new Float32Array(count * 3);
+  const colorsDark = new Float32Array(count * 3);
+  const colorsLight = new Float32Array(count * 3);
   const velocities = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
   const phases = new Float32Array(count);
   const speeds = new Float32Array(count);
   const twinkleAmps = new Float32Array(count);
   const baseAlphas = new Float32Array(count);
+  const shapes = new Float32Array(count);
 
   const rand = createRng(seedOffset);
-  const parsedPalette = palette.map((hex) => new THREE.Color(hex));
-
-  // Subtle organic cluster centers so stars form natural sky density variations
-  const clusterCount = isDust ? 3 : 5;
-  const clusters = Array.from({ length: clusterCount }, () => ({
-    x: (rand() - 0.5) * spreadX * 0.72,
-    y: (rand() - 0.5) * spreadY * 0.72,
-    radiusX: spreadX * (0.14 + rand() * 0.16),
-    radiusY: spreadY * (0.14 + rand() * 0.16),
-  }));
+  const parsedDark = darkPalette.map((hex) => new THREE.Color(hex));
+  const parsedLight = lightPalette.map((hex) => new THREE.Color(hex));
 
   for (let i = 0; i < count; i += 1) {
-    let x;
-    let y;
-    // ~24% gently biased toward loose galactic filaments/clusters, ~76% uniform organic sky
-    if (rand() < 0.24) {
-      const c = clusters[Math.floor(rand() * clusters.length)];
-      const angle = rand() * Math.PI * 2;
-      const dist = Math.pow(rand(), 0.75);
-      x = c.x + Math.cos(angle) * c.radiusX * dist;
-      y = c.y + Math.sin(angle) * c.radiusY * dist;
-      // Wrap inside bounds
-      x = ((((x + spreadX * 0.5) % spreadX) + spreadX) % spreadX) - spreadX * 0.5;
-      y = ((((y + spreadY * 0.5) % spreadY) + spreadY) % spreadY) - spreadY * 0.5;
-    } else {
-      x = (rand() - 0.5) * spreadX;
-      y = (rand() - 0.5) * spreadY;
-    }
+    // Organic uniform distribution without dense bacterial clumping
+    positions[i * 3] = (rand() - 0.5) * spreadX;
+    positions[i * 3 + 1] = (rand() - 0.5) * spreadY;
+    positions[i * 3 + 2] = zMin + rand() * (zMax - zMin);
 
-    const z = zMin + rand() * (zMax - zMin);
-    positions[i * 3] = x;
-    positions[i * 3 + 1] = y;
-    positions[i * 3 + 2] = z;
-
-    // Individual velocity vectors (varied angle & speed per star)
     const dirAngle = rand() * Math.PI * 2;
-    const speedMag = driftVariance * (0.35 + rand() * 0.95);
+    const speedMag = driftVariance * (0.35 + rand() * 0.9);
     velocities[i * 3] = baseDrift.x + Math.cos(dirAngle) * speedMag;
     velocities[i * 3 + 1] = baseDrift.y + Math.sin(dirAngle) * speedMag * 0.75;
-    velocities[i * 3 + 2] = (rand() - 0.5) * driftVariance * 0.25;
+    velocities[i * 3 + 2] = (rand() - 0.5) * driftVariance * 0.22;
 
-    // Power-law size distribution (many small stars, fewer prominent ones)
-    const sizeWeight = Math.pow(rand(), 2.15);
+    const sizeWeight = Math.pow(rand(), 2.0);
     sizes[i] = sizeMin + sizeWeight * (sizeMax - sizeMin);
     phases[i] = rand() * Math.PI * 2;
 
+    // Assign occasional 4-point diamond stars
+    shapes[i] = rand() < diamondRatio ? 1.0 : 0.0;
+
     const twinkleRoll = rand();
-    if (isDust) {
-      speeds[i] = 0.18 + rand() * 0.25;
-      twinkleAmps[i] = 0.14;
-    } else if (twinkleRoll < 0.35) {
-      // ~35% remain almost constant
-      speeds[i] = 0.15 + rand() * 0.2;
-      twinkleAmps[i] = 0.04;
-    } else if (twinkleRoll < 0.88) {
-      // ~53% subtle atmospheric twinkle
+    if (twinkleRoll < 0.35) {
+      speeds[i] = 0.16 + rand() * 0.18;
+      twinkleAmps[i] = 0.05;
+    } else if (twinkleRoll < 0.86) {
       speeds[i] = twinkleMin + rand() * (twinkleMax - twinkleMin);
-      twinkleAmps[i] = 0.15 + rand() * 0.14;
+      twinkleAmps[i] = 0.16 + rand() * 0.14;
     } else {
-      // ~12% brighter stars with more noticeable shimmer
       speeds[i] = twinkleMin * 1.15 + rand() * (twinkleMax - twinkleMin);
-      twinkleAmps[i] = 0.30 + rand() * 0.14;
+      twinkleAmps[i] = 0.28 + rand() * 0.14;
     }
 
-    baseAlphas[i] = alphaMin + Math.pow(rand(), 1.2) * (alphaMax - alphaMin);
+    baseAlphas[i] = alphaMin + Math.pow(rand(), 1.15) * (alphaMax - alphaMin);
 
-    const color = parsedPalette[Math.floor(rand() * parsedPalette.length) % parsedPalette.length];
-    colors[i * 3] = color.r;
-    colors[i * 3 + 1] = color.g;
-    colors[i * 3 + 2] = color.b;
+    // Balanced jewel palette distribution across every star
+    const colorIdx = (i + Math.floor(rand() * 3)) % parsedLight.length;
+    const cDark = parsedDark[colorIdx % parsedDark.length];
+    const cLight = parsedLight[colorIdx];
+
+    colorsDark[i * 3] = cDark.r;
+    colorsDark[i * 3 + 1] = cDark.g;
+    colorsDark[i * 3 + 2] = cDark.b;
+
+    colorsLight[i * 3] = cLight.r;
+    colorsLight[i * 3 + 1] = cLight.g;
+    colorsLight[i * 3 + 2] = cLight.b;
   }
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geometry.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
+  geometry.setAttribute("aColorDark", new THREE.BufferAttribute(colorsDark, 3));
+  geometry.setAttribute("aColorLight", new THREE.BufferAttribute(colorsLight, 3));
   geometry.setAttribute("aVelocity", new THREE.BufferAttribute(velocities, 3));
   geometry.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
   geometry.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
   geometry.setAttribute("aSpeed", new THREE.BufferAttribute(speeds, 1));
   geometry.setAttribute("aTwinkleAmp", new THREE.BufferAttribute(twinkleAmps, 1));
   geometry.setAttribute("aBaseAlpha", new THREE.BufferAttribute(baseAlphas, 1));
+  geometry.setAttribute("aShape", new THREE.BufferAttribute(shapes, 1));
 
-  // Set generous bounding sphere so frustum culling never clips wrapped points
   geometry.boundingSphere = new THREE.Sphere(
     new THREE.Vector3(0, 0, (zMin + zMax) * 0.5),
     Math.hypot(spreadX, spreadY, zMax - zMin),
@@ -216,12 +260,14 @@ function StarLayer({
   haloWeight,
   pointerRef,
   scrollRef,
-  globalOpacity,
+  darkOpacity,
+  lightOpacity,
   isDark,
   reducedMotion,
   dpr,
 }) {
   const pointsRef = useRef(null);
+  const themeMixRef = useRef(isDark ? 1.0 : 0.0);
 
   const geometry = useMemo(() => createStarLayerData(config), [config]);
 
@@ -231,9 +277,9 @@ function StarLayer({
         uniforms: {
           uTime: { value: 0 },
           uPixelRatio: { value: dpr },
-          uGlobalOpacity: { value: globalOpacity },
+          uGlobalOpacity: { value: isDark ? darkOpacity : lightOpacity },
           uHaloWeight: { value: haloWeight },
-          uIsDust: { value: config.isDust ? 1.0 : 0.0 },
+          uThemeMix: { value: isDark ? 1.0 : 0.0 },
           uBoundsMin: {
             value: new THREE.Vector3(-config.spreadX * 0.5, -config.spreadY * 0.5, config.zMin),
           },
@@ -256,29 +302,35 @@ function StarLayer({
 
   useEffect(() => {
     material.uniforms.uPixelRatio.value = dpr;
-    material.uniforms.uGlobalOpacity.value = globalOpacity;
     material.uniforms.uHaloWeight.value = haloWeight;
+    if (reducedMotion) {
+      themeMixRef.current = isDark ? 1.0 : 0.0;
+      material.uniforms.uThemeMix.value = themeMixRef.current;
+      material.uniforms.uGlobalOpacity.value = isDark ? darkOpacity : lightOpacity;
+    }
     const targetBlending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
     if (material.blending !== targetBlending) {
       material.blending = targetBlending;
       material.needsUpdate = true;
     }
-  }, [dpr, globalOpacity, haloWeight, isDark, material]);
+  }, [dpr, darkOpacity, lightOpacity, haloWeight, isDark, reducedMotion, material]);
 
-  useEffect(() => {
-    return () => {
-      geometry.dispose();
-    };
-  }, [geometry]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  useEffect(() => () => material.dispose(), [material]);
 
-  useEffect(() => {
-    return () => {
-      material.dispose();
-    };
-  }, [material]);
-
-  useFrame((state) => {
+  useFrame((state, delta) => {
     if (!pointsRef.current) return;
+
+    const targetMix = isDark ? 1.0 : 0.0;
+    const mixEase = 1 - Math.exp(-6.5 * Math.min(delta, 0.1));
+    themeMixRef.current += (targetMix - themeMixRef.current) * mixEase;
+    material.uniforms.uThemeMix.value = themeMixRef.current;
+    material.uniforms.uGlobalOpacity.value = THREE.MathUtils.lerp(
+      lightOpacity,
+      darkOpacity,
+      themeMixRef.current,
+    );
+
     if (!reducedMotion) {
       material.uniforms.uTime.value = state.clock.elapsedTime;
     }
@@ -294,6 +346,193 @@ function StarLayer({
   return <points ref={pointsRef} geometry={geometry} material={material} frustumCulled={false} />;
 }
 
+// Small, tasteful Enqawerqit jewel-colored constellation connections in selected sky regions
+function JewelConstellations({ tier, isDark, reducedMotion, pointerRef, scrollRef }) {
+  const groupRef = useRef(null);
+  const clusterCount = tier === "low" || tier === "mobile" ? 3 : tier === "tablet" ? 5 : 7;
+
+  const { lineGeo, nodeGeo } = useMemo(() => {
+    const rand = createRng(912873);
+    const parsedLight = LIGHT_JEWEL_PALETTE.map((h) => new THREE.Color(h));
+    const parsedDark = DARK_JEWEL_PALETTE.map((h) => new THREE.Color(h));
+
+    const linePositions = [];
+    const lineColorsLight = [];
+    const lineColorsDark = [];
+    const nodePositions = [];
+    const nodeColorsLight = [];
+    const nodeColorsDark = [];
+
+    for (let c = 0; c < clusterCount; c += 1) {
+      // Place constellations in outer sky bands so center headlines stay calm
+      const side = c % 2 === 0 ? -1 : 1;
+      const cx = side * (9 + rand() * 14);
+      const cy = (rand() - 0.5) * 17;
+      const cz = -24 + rand() * 14;
+      const pts = [];
+
+      const starsInCluster = 4;
+      for (let s = 0; s < starsInCluster; s += 1) {
+        const pt = new THREE.Vector3(
+          cx + (rand() - 0.5) * 5.2,
+          cy + (rand() - 0.5) * 4.2,
+          cz + (rand() - 0.5) * 2.4,
+        );
+        pts.push(pt);
+        const idx = (c + s) % parsedLight.length;
+        nodePositions.push(pt.x, pt.y, pt.z);
+        nodeColorsLight.push(parsedLight[idx].r, parsedLight[idx].g, parsedLight[idx].b);
+        nodeColorsDark.push(parsedDark[idx].r, parsedDark[idx].g, parsedDark[idx].b);
+      }
+
+      for (let s = 0; s < pts.length - 1; s += 1) {
+        const a = pts[s];
+        const b = pts[s + 1];
+        const idxA = (c + s) % parsedLight.length;
+        const idxB = (c + s + 1) % parsedLight.length;
+
+        linePositions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+        lineColorsLight.push(
+          parsedLight[idxA].r,
+          parsedLight[idxA].g,
+          parsedLight[idxA].b,
+          parsedLight[idxB].r,
+          parsedLight[idxB].g,
+          parsedLight[idxB].b,
+        );
+        lineColorsDark.push(
+          parsedDark[idxA].r,
+          parsedDark[idxA].g,
+          parsedDark[idxA].b,
+          parsedDark[idxB].r,
+          parsedDark[idxB].g,
+          parsedDark[idxB].b,
+        );
+      }
+    }
+
+    const lGeo = new THREE.BufferGeometry();
+    lGeo.setAttribute("position", new THREE.Float32BufferAttribute(linePositions, 3));
+    lGeo.setAttribute("aColorLight", new THREE.Float32BufferAttribute(lineColorsLight, 3));
+    lGeo.setAttribute("aColorDark", new THREE.Float32BufferAttribute(lineColorsDark, 3));
+
+    const nGeo = new THREE.BufferGeometry();
+    nGeo.setAttribute("position", new THREE.Float32BufferAttribute(nodePositions, 3));
+    nGeo.setAttribute("aColorLight", new THREE.Float32BufferAttribute(nodeColorsLight, 3));
+    nGeo.setAttribute("aColorDark", new THREE.Float32BufferAttribute(nodeColorsDark, 3));
+
+    return { lineGeo: lGeo, nodeGeo: nGeo };
+  }, [clusterCount]);
+
+  const lineMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uThemeMix: { value: isDark ? 1.0 : 0.0 },
+          uOpacity: { value: isDark ? 0.22 : 0.26 },
+        },
+        vertexShader: `
+          attribute vec3 aColorDark;
+          attribute vec3 aColorLight;
+          uniform float uThemeMix;
+          varying vec3 vColor;
+          void main() {
+            vColor = mix(aColorLight, aColorDark, uThemeMix);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uOpacity;
+          varying vec3 vColor;
+          void main() {
+            gl_FragColor = vec4(vColor, uOpacity);
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+      }),
+    [],
+  );
+
+  const nodeMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uThemeMix: { value: isDark ? 1.0 : 0.0 },
+          uOpacity: { value: isDark ? 0.72 : 0.78 },
+        },
+        vertexShader: `
+          attribute vec3 aColorDark;
+          attribute vec3 aColorLight;
+          uniform float uThemeMix;
+          varying vec3 vColor;
+          void main() {
+            vColor = mix(aColorLight, aColorDark, uThemeMix);
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            gl_PointSize = clamp(125.0 / max(-mv.z, 2.0), 3.0, 6.5);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform float uOpacity;
+          varying vec3 vColor;
+          void main() {
+            vec2 c = (gl_PointCoord - 0.5) * 2.0;
+            float r = length(c);
+            if (r > 1.0) discard;
+            float alpha = smoothstep(0.85, 0.25, r) * uOpacity;
+            gl_FragColor = vec4(vColor, alpha);
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+      }),
+    [],
+  );
+
+  const mixRef = useRef(isDark ? 1.0 : 0.0);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      mixRef.current = isDark ? 1.0 : 0.0;
+      lineMat.uniforms.uThemeMix.value = mixRef.current;
+      nodeMat.uniforms.uThemeMix.value = mixRef.current;
+      lineMat.uniforms.uOpacity.value = isDark ? 0.2 : 0.28;
+      nodeMat.uniforms.uOpacity.value = isDark ? 0.7 : 0.82;
+    }
+  }, [isDark, reducedMotion, lineMat, nodeMat]);
+
+  useEffect(() => () => lineGeo.dispose(), [lineGeo]);
+  useEffect(() => () => nodeGeo.dispose(), [nodeGeo]);
+  useEffect(() => () => lineMat.dispose(), [lineMat]);
+  useEffect(() => () => nodeMat.dispose(), [nodeMat]);
+
+  useFrame((_, delta) => {
+    const targetMix = isDark ? 1.0 : 0.0;
+    const ease = 1 - Math.exp(-6.5 * Math.min(delta, 0.1));
+    mixRef.current += (targetMix - mixRef.current) * ease;
+    lineMat.uniforms.uThemeMix.value = mixRef.current;
+    nodeMat.uniforms.uThemeMix.value = mixRef.current;
+    lineMat.uniforms.uOpacity.value = THREE.MathUtils.lerp(0.28, 0.2, mixRef.current);
+    nodeMat.uniforms.uOpacity.value = THREE.MathUtils.lerp(0.82, 0.7, mixRef.current);
+
+    if (groupRef.current) {
+      const pScale = reducedMotion || tier === "mobile" || tier === "low" ? 0.12 : 0.52;
+      const px = reducedMotion ? 0 : pointerRef.current.x * pScale;
+      const py = reducedMotion ? 0 : -pointerRef.current.y * pScale + scrollRef.current * 1.3;
+      groupRef.current.position.x += (px - groupRef.current.position.x) * 0.04;
+      groupRef.current.position.y += (py - groupRef.current.position.y) * 0.04;
+    }
+  });
+
+  return (
+    <group ref={groupRef}>
+      <lineSegments geometry={lineGeo} material={lineMat} />
+      <points geometry={nodeGeo} material={nodeMat} />
+    </group>
+  );
+}
+
 export default function StarLayers({
   tier,
   isDark,
@@ -303,11 +542,11 @@ export default function StarLayers({
   dpr,
 }) {
   const counts = useMemo(() => {
-    if (tier === "low") return { distant: 700, medium: 180, foreground: 45, dust: 60 };
-    if (tier === "mobile") return { distant: 900, medium: 240, foreground: 60, dust: 90 };
-    if (tier === "tablet") return { distant: 1550, medium: 420, foreground: 105, dust: 180 };
-    if (tier === "laptop") return { distant: 2400, medium: 640, foreground: 165, dust: 300 };
-    return { distant: 3400, medium: 880, foreground: 230, dust: 440 };
+    if (tier === "low") return { distant: 520, medium: 160, foreground: 48 };
+    if (tier === "mobile") return { distant: 720, medium: 220, foreground: 64 };
+    if (tier === "tablet") return { distant: 1250, medium: 360, foreground: 100 };
+    if (tier === "laptop") return { distant: 1950, medium: 520, foreground: 145 };
+    return { distant: 2700, medium: 700, foreground: 195 };
   }, [tier]);
 
   const distantConfig = useMemo(
@@ -317,20 +556,20 @@ export default function StarLayers({
       spreadX: 148,
       spreadY: 112,
       zMin: -66,
-      zMax: -28,
-      sizeMin: isDark ? 1.35 : 1.65,
-      sizeMax: isDark ? 2.6 : 3.1,
-      alphaMin: 0.22,
-      alphaMax: 0.56,
-      twinkleMin: 0.32,
+      zMax: -26,
+      sizeMin: 1.25,
+      sizeMax: 2.35,
+      alphaMin: 0.34,
+      alphaMax: 0.72,
+      twinkleMin: 0.35,
       twinkleMax: 0.9,
-      baseDrift: { x: 0.035, y: 0.012 },
-      driftVariance: 0.03,
-      palette: isDark
-        ? ["#e2e8f0", "#cbd5e1", "#bfdbfe", "#ddd6fe", "#fef3c7"]
-        : ["#475569", "#64748b", "#3b82f6", "#6366f1", "#334155"],
+      baseDrift: { x: 0.032, y: 0.012 },
+      driftVariance: 0.028,
+      diamondRatio: 0.0,
+      darkPalette: DARK_DISTANT_PALETTE,
+      lightPalette: LIGHT_JEWEL_PALETTE,
     }),
-    [counts.distant, isDark],
+    [counts.distant],
   );
 
   const mediumConfig = useMemo(
@@ -339,122 +578,97 @@ export default function StarLayers({
       seedOffset: 224737,
       spreadX: 98,
       spreadY: 76,
-      zMin: -28,
-      zMax: -8,
-      sizeMin: isDark ? 1.65 : 1.9,
-      sizeMax: isDark ? 3.4 : 3.8,
-      alphaMin: 0.36,
-      alphaMax: 0.78,
+      zMin: -26,
+      zMax: -7,
+      sizeMin: 1.55,
+      sizeMax: 3.1,
+      alphaMin: 0.52,
+      alphaMax: 0.9,
       twinkleMin: 0.55,
-      twinkleMax: 1.4,
-      baseDrift: { x: -0.055, y: 0.024 },
-      driftVariance: 0.065,
-      palette: isDark
-        ? ["#f8fafc", "#93c5fd", "#bae6fd", "#c4b5fd", "#e0e7ff"]
-        : ["#1d4ed8", "#4f46e5", "#6d28d9", "#0284c7", "#334155"],
+      twinkleMax: 1.35,
+      baseDrift: { x: -0.048, y: 0.02 },
+      driftVariance: 0.055,
+      diamondRatio: 0.18,
+      darkPalette: DARK_JEWEL_PALETTE,
+      lightPalette: LIGHT_JEWEL_PALETTE,
     }),
-    [counts.medium, isDark],
+    [counts.medium],
   );
 
   const foregroundConfig = useMemo(
     () => ({
       count: counts.foreground,
       seedOffset: 350377,
-      spreadX: 42,
-      spreadY: 32,
-      zMin: -8,
+      spreadX: 44,
+      spreadY: 34,
+      zMin: -7,
       zMax: 4.0,
-      sizeMin: isDark ? 1.9 : 2.1,
-      sizeMax: isDark ? 3.9 : 4.2,
-      alphaMin: 0.45,
-      alphaMax: 0.86,
-      twinkleMin: 0.72,
-      twinkleMax: 1.75,
-      baseDrift: { x: 0.085, y: -0.038 },
-      driftVariance: 0.11,
-      palette: isDark
-        ? ["#ffffff", "#7dd3fc", "#93c5fd", "#c4b5fd"]
-        : ["#1e40af", "#2563eb", "#5b21b6", "#0369a1"],
+      sizeMin: 1.75,
+      sizeMax: 3.4,
+      alphaMin: 0.64,
+      alphaMax: 0.96,
+      twinkleMin: 0.7,
+      twinkleMax: 1.65,
+      baseDrift: { x: 0.072, y: -0.032 },
+      driftVariance: 0.085,
+      diamondRatio: 0.34,
+      darkPalette: DARK_JEWEL_PALETTE,
+      lightPalette: LIGHT_JEWEL_PALETTE,
     }),
-    [counts.foreground, isDark],
-  );
-
-  const dustConfig = useMemo(
-    () => ({
-      count: counts.dust,
-      seedOffset: 479001,
-      spreadX: 68,
-      spreadY: 52,
-      zMin: -32,
-      zMax: 2.5,
-      sizeMin: isDark ? 4.5 : 5.8,
-      sizeMax: isDark ? 10.5 : 13.5,
-      alphaMin: 0.045,
-      alphaMax: 0.13,
-      twinkleMin: 0.2,
-      twinkleMax: 0.4,
-      baseDrift: { x: 0.11, y: 0.04 },
-      driftVariance: 0.09,
-      palette: isDark
-        ? ["#1e3a8a", "#312e81", "#1d4ed8", "#4c1d95", "#0e7490"]
-        : ["#3b82f6", "#6366f1", "#7c3aed", "#0284c7", "#475569"],
-      isDust: true,
-    }),
-    [counts.dust, isDark],
+    [counts.foreground],
   );
 
   const parallaxScale =
-    tier === "mobile" || tier === "low" ? 0.15 : tier === "tablet" ? 0.55 : 1.0;
+    tier === "mobile" || tier === "low" ? 0.16 : tier === "tablet" ? 0.55 : 1.0;
 
   return (
     <group>
-      {/* Layer 1: Distant deep-space stars / particles */}
+      {/* Layer 1: Distant miniature jewel & cosmic stars */}
       <StarLayer
         config={distantConfig}
         parallaxFactor={0.22 * parallaxScale}
-        haloWeight={isDark ? 0.08 : 0.14}
+        haloWeight={0.08}
         pointerRef={pointerRef}
         scrollRef={scrollRef}
-        globalOpacity={isDark ? 0.81 : 0.56}
+        darkOpacity={0.82}
+        lightOpacity={0.58}
         isDark={isDark}
         reducedMotion={reducedMotion}
         dpr={dpr}
       />
-      {/* Layer 2: Medium-distance stars / particles */}
+      {/* Layer 2: Medium-distance jewel stars + diamond accents */}
       <StarLayer
         config={mediumConfig}
-        parallaxFactor={0.58 * parallaxScale}
-        haloWeight={isDark ? 0.22 : 0.28}
+        parallaxFactor={0.56 * parallaxScale}
+        haloWeight={0.2}
         pointerRef={pointerRef}
         scrollRef={scrollRef}
-        globalOpacity={isDark ? 0.84 : 0.65}
+        darkOpacity={0.88}
+        lightOpacity={0.8}
         isDark={isDark}
         reducedMotion={reducedMotion}
         dpr={dpr}
       />
-      {/* Layer 3: Gentle movable cosmic dust */}
-      <StarLayer
-        config={dustConfig}
-        parallaxFactor={0.72 * parallaxScale}
-        haloWeight={0}
-        pointerRef={pointerRef}
-        scrollRef={scrollRef}
-        globalOpacity={isDark ? 0.85 : 2.35}
-        isDark={isDark}
-        reducedMotion={reducedMotion}
-        dpr={dpr}
-      />
-      {/* Layer 4: Foreground star / dust particles */}
+      {/* Layer 3: Foreground crisp jewel stars + 4-point diamond stars */}
       <StarLayer
         config={foregroundConfig}
-        parallaxFactor={1.15 * parallaxScale}
-        haloWeight={isDark ? 0.42 : 0.36}
+        parallaxFactor={1.08 * parallaxScale}
+        haloWeight={0.34}
         pointerRef={pointerRef}
         scrollRef={scrollRef}
-        globalOpacity={isDark ? 0.85 : 0.72}
+        darkOpacity={0.92}
+        lightOpacity={0.88}
         isDark={isDark}
         reducedMotion={reducedMotion}
         dpr={dpr}
+      />
+      {/* Layer 4: Subtle colorful constellation connections */}
+      <JewelConstellations
+        tier={tier}
+        isDark={isDark}
+        reducedMotion={reducedMotion}
+        pointerRef={pointerRef}
+        scrollRef={scrollRef}
       />
     </group>
   );

@@ -42,8 +42,16 @@ const SHOOTING_FRAGMENT = `
   }
 `;
 
-const DARK_TINTS = ["#93c5fd", "#bae6fd", "#c4b5fd", "#e0f2fe"];
-const LIGHT_TINTS = ["#2563eb", "#4f46e5", "#0284c7", "#6d28d9"];
+const DARK_TINTS = ["#60A5FA", "#22D3EE", "#34D399", "#A78BFA", "#FBBF24"];
+const LIGHT_TINTS = [
+  "#2878E8",
+  "#12A878",
+  "#13BFC0",
+  "#D94B69",
+  "#D6A12B",
+  "#8856D8",
+  "#4056C8",
+];
 
 function getCooldown(tier) {
   if (tier === "low") return 18 + Math.random() * 10;
@@ -67,7 +75,7 @@ function ShootingStarSlot({ initialDelay, tier, isDark, reducedMotion, coordinat
     distance: 24,
   });
 
-  const geometry = useMemo(() => new THREE.PlaneGeometry(5.8, 0.28), []);
+  const geometry = useMemo(() => new THREE.PlaneGeometry(4.8, 0.22), []);
 
   const material = useMemo(
     () =>

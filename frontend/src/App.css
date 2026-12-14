@@ -282,7 +282,7 @@
   top: 50%;
   transform: translate(-50%, -50%);
   z-index: 0;
-  width: min(80cqw, 80cqh, 390px);
+  width: min(88cqw, 88cqh, 25.5rem);
   height: auto;
   aspect-ratio: 1 / 1;
   border-radius: 999px;
@@ -1317,7 +1317,7 @@
   top: 50%;
   transform: translate(-50%, -50%);
   z-index: 3;
-  width: min(29.5vw, 48vh, 442px);
+  width: min(33vw, 54vh, 28rem);
   min-width: 0;
   max-width: calc(100% - 32px);
   display: flex;
@@ -3462,7 +3462,7 @@
   }
 
   .hero-stage-frame {
-    width: min(100%, clamp(270px, 50vw, 375px));
+    width: min(100%, clamp(285px, 54vw, 25rem));
     aspect-ratio: 1 / 1;
   }
 
@@ -3492,7 +3492,7 @@
   }
 
   .hero-stage-frame {
-    width: min(100%, clamp(235px, 60vw, 295px));
+    width: min(100%, clamp(245px, 64vw, 310px));
   }
 
   .about-metrics-strip {

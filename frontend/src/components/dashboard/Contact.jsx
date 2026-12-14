@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
+  AlertCircle,
   Check,
   CheckCircle2,
   Copy,
+  Loader2,
   Mail,
   MapPin,
   Send,
@@ -13,10 +15,12 @@ import MagneticButton from "../ui/MagneticButton";
 import SocialLinks from "../ui/SocialLinks";
 import SectionHeading from "./SectionHeading";
 
-const initialForm = { name: "", email: "", subject: "", message: "" };
+const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
+const initialForm = { name: "", email: "", subject: "", message: "", honey: "" };
 
 export default function Contact({ workStatus = true }) {
   const [form, setForm] = useState(initialForm);
+  const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState({ type: "", message: "" });
 
@@ -40,22 +44,63 @@ export default function Contact({ workStatus = true }) {
     }
   };
 
-  const submitForm = (event) => {
+  const submitForm = async (event) => {
     event.preventDefault();
+    if (submitting || form.honey) return;
 
     const name = form.name.trim();
     const email = form.email.trim();
     const subject = form.subject.trim() || `Portfolio contact from ${name}`;
-    const body = `${form.message.trim()}\n\n— ${name}${email ? ` (${email})` : ""}`;
+    const message = form.message.trim();
 
-    const mailtoUrl = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = mailtoUrl;
+    setSubmitting(true);
+    setStatus({ type: "", message: "" });
 
-    setForm(initialForm);
-    setStatus({
-      type: "success",
-      message: `Your email app should open with your message ready to send. If it doesn't, email me directly at ${CONTACT_EMAIL}.`,
-    });
+    try {
+      const response = await fetch(FORMSUBMIT_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          _replyto: email,
+          _subject: subject,
+          message,
+          _template: "table",
+          _captcha: "false",
+          _honey: form.honey,
+        }),
+      });
+
+      const result = await response.json().catch(() => ({}));
+      const succeeded =
+        response.ok && (result.success === true || result.success === "true");
+
+      if (!succeeded) {
+        throw new Error(
+          result?.message || "Unable to send your message right now. Please try again shortly.",
+        );
+      }
+
+      setForm(initialForm);
+      setStatus({
+        type: "success",
+        message: "Message sent successfully! Thank you for reaching out — I will get back to you soon.",
+      });
+    } catch (err) {
+      setStatus({
+        type: "error",
+        message:
+          err?.message && !err.message.toLowerCase().includes("failed to fetch")
+            ? err.message
+            : "Unable to send your message right now. Please check your connection and try again.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -148,6 +193,17 @@ export default function Contact({ workStatus = true }) {
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.4, delay: 0.06 }}
           >
+            <input
+              type="text"
+              name="honey"
+              value={form.honey}
+              onChange={updateForm}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={{ display: "none" }}
+            />
+
             <div className="contact-form-row">
               <label className="contact-field">
                 <span>Your Name</span>
@@ -205,8 +261,15 @@ export default function Contact({ workStatus = true }) {
             </label>
 
             {status.message && (
-              <div className={`contact-status-banner is-${status.type}`} role="status">
-                <CheckCircle2 size={16} aria-hidden="true" />
+              <div
+                className={`contact-status-banner is-${status.type}`}
+                role={status.type === "error" ? "alert" : "status"}
+              >
+                {status.type === "success" ? (
+                  <CheckCircle2 size={16} aria-hidden="true" />
+                ) : (
+                  <AlertCircle size={16} aria-hidden="true" />
+                )}
                 <span>{status.message}</span>
               </div>
             )}
@@ -215,11 +278,21 @@ export default function Contact({ workStatus = true }) {
               <MagneticButton
                 type="submit"
                 className="btn-editorial-primary"
+                disabled={submitting}
                 data-cursor="interactive"
                 data-cursor-label="SEND"
               >
-                <Send size={15} aria-hidden="true" />
-                <span>Send Message</span>
+                {submitting ? (
+                  <>
+                    <Loader2 size={16} className="spin" aria-hidden="true" />
+                    <span>Sending...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send size={15} aria-hidden="true" />
+                    <span>Send Message</span>
+                  </>
+                )}
               </MagneticButton>
             </div>
           </motion.form>

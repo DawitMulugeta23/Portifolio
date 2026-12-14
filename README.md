@@ -10,8 +10,8 @@ https://dawitmulugeta23.github.io/Portifolio/
 
 The portfolio is a fully static site. All content (projects, skills,
 certifications, experience, and interests) is bundled from
-`frontend/src/data.js`, and the contact form opens the visitor's email app with
-the message pre-filled — no backend, API, or database is required.
+`frontend/src/data.js`, and the contact form sends messages directly via FormSubmit
+without a custom backend, API, or database.
 
 To change content, edit `frontend/src/data.js` (or the relevant component in
 `frontend/src/components/dashboard/`) and push the change to `main`.

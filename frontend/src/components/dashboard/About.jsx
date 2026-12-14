@@ -80,14 +80,14 @@ export default function About({
     { label: "Projects", value: projectsCount },
     { label: "Technologies", value: skillsCount },
     { label: "Certifications", value: certificatesCount },
-    { label: "CS Cohort", value: 2024 },
+    { label: "CS Cohort", value: 2016, suffix: " E.C" },
   ];
 
   const pillars = [
     {
       label: "Who I Am",
       title: "Computer Science Student",
-      detail: `${UNIVERSITY} · 2024 – Present`,
+      detail: `${UNIVERSITY} · 2016 E.C – Present`,
       icon: GraduationCap,
     },
     {
@@ -134,7 +134,7 @@ export default function About({
           </p>
 
           <p className="about-prose">
-            Since starting my Computer Science studies in 2024, I have combined
+            Since starting my Computer Science studies in 2016 E.C, I have combined
             foundational computer science principles with hands-on full-stack
             engineering and cybersecurity internship experience — building
             applications with clean API contracts, structured databases, and
@@ -162,7 +162,7 @@ export default function About({
           <div className="about-facts-bar">
             <div className="about-fact-item">
               <GraduationCap size={16} aria-hidden="true" />
-              <span>{UNIVERSITY} · 2024 – Present</span>
+              <span>{UNIVERSITY} · 2016 E.C – Present</span>
             </div>
             <div className="about-fact-item">
               <MapPin size={16} aria-hidden="true" />
@@ -175,6 +175,11 @@ export default function About({
               <div className="about-metric-item" key={metric.label}>
                 <strong className="about-metric-value">
                   <AnimatedCounter value={metric.value} />
+                  {metric.suffix && (
+                    <span className="text-[0.55em] font-semibold text-ink-muted">
+                      {metric.suffix}
+                    </span>
+                  )}
                 </strong>
                 <span className="about-metric-label">{metric.label}</span>
               </div>

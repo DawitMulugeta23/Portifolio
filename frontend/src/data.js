@@ -225,12 +225,12 @@ export const featuredProjects = [
 export const experienceTimeline = [
   {
     id: "cs-student",
-    period: "2024 – Present",
+    period: "2016 E.C – Present",
     type: "Education",
     title: "Computer Science Student",
     organization: "Debre Berhan University",
     description:
-      "Pursuing a B.Sc. in Computer Science at Debre Berhan University since 2024.",
+      "Pursuing a B.Sc. in Computer Science at Debre Berhan University since 2016 E.C.",
     details: [
       "Building core foundations in algorithms, data structures, databases, and operating systems.",
       "Applying coursework directly into full-stack web applications and backend APIs.",

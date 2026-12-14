@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 // Pure isometric projection helper for historically accurate Bete Giyorgis blueprint geometry
 function isoPoint(x, z, y, cx = 228, cy = 505) {
@@ -199,6 +199,10 @@ export function HeroTerminalFrame() {
       <div className="terminal-top-bar">
         <span className="terminal-sensor" />
       </div>
+      <div className="terminal-lalibela-dock">
+        <span className="dock-node" />
+        <span className="dock-rail" />
+      </div>
       <div className="terminal-bottom-chin">
         <span className="terminal-led is-cyan" />
         <span className="terminal-led is-blue" />
@@ -265,14 +269,96 @@ export function HeroGlobeRadar() {
 
 export default function HeroHeritageSocBg() {
   const lalibela = useMemo(() => buildBeteGiyorgisBlueprint(), []);
+  const axumWrapRef = useRef(null);
+  const axumSvgRef = useRef(null);
+  const lalibelaWrapRef = useRef(null);
+  const lalibelaSvgRef = useRef(null);
+  const activeSideRef = useRef(null);
+
+  useEffect(() => {
+    const applyRevealedSide = (side) => {
+      if (activeSideRef.current === side) return;
+      activeSideRef.current = side;
+      axumWrapRef.current?.classList.toggle("is-revealed", side === "left");
+      lalibelaWrapRef.current?.classList.toggle("is-revealed", side === "right");
+    };
+
+    const detectSide = (clientX, clientY) => {
+      const vw = window.innerWidth || 1;
+      const axSvg = axumSvgRef.current;
+      if (axSvg && clientX < vw * 0.5) {
+        const rect = axSvg.getBoundingClientRect();
+        const drawnW = Math.min(rect.width, rect.height * (303 / 614));
+        if (
+          clientX >= rect.left &&
+          clientX <= rect.left + drawnW * 1.05 &&
+          clientY >= rect.top &&
+          clientY <= rect.bottom
+        ) {
+          return "left";
+        }
+      }
+
+      const laSvg = lalibelaSvgRef.current;
+      if (laSvg && clientX >= vw * 0.45) {
+        const rect = laSvg.getBoundingClientRect();
+        if (
+          clientX >= rect.left + rect.width * 0.12 &&
+          clientX <= rect.right &&
+          clientY >= rect.top &&
+          clientY <= rect.bottom
+        ) {
+          return "right";
+        }
+      }
+
+      return null;
+    };
+
+    const onPointerMove = (event) => {
+      if (event.pointerType === "touch") return;
+      if (event.target?.closest?.("header, nav, .navbar, .hero-stage-frame")) {
+        applyRevealedSide(null);
+        return;
+      }
+      applyRevealedSide(detectSide(event.clientX, event.clientY));
+    };
+
+    const onPointerDown = (event) => {
+      if (event.pointerType !== "touch") return;
+      if (
+        event.target?.closest?.(
+          "a, button, input, textarea, select, [role='button'], header, nav, .navbar, .hero-stage-frame, .tilt-card, .project-card",
+        )
+      ) {
+        applyRevealedSide(null);
+        return;
+      }
+      const tappedSide = detectSide(event.clientX, event.clientY);
+      applyRevealedSide(activeSideRef.current === tappedSide ? null : tappedSide);
+    };
+
+    const onMouseLeave = () => applyRevealedSide(null);
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    document.documentElement.addEventListener("mouseleave", onMouseLeave);
+
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
+      document.documentElement.removeEventListener("mouseleave", onMouseLeave);
+    };
+  }, []);
 
   return (
     <div className="hero-heritage-bg" aria-hidden="true">
       {/* ===================================================================
           LEFT HALF (50%): Full-Height Axum Hawult Architectural Line Art
           =================================================================== */}
-      <div className="hero-heritage-left">
+      <div ref={axumWrapRef} className="hero-heritage-left">
         <svg
+          ref={axumSvgRef}
           className="hero-axum-svg"
           viewBox="17 38 303 614"
           fill="none"
@@ -376,8 +462,9 @@ export default function HeroHeritageSocBg() {
       {/* ===================================================================
           RIGHT SIDE: Full-Height Lalibela Bete Giyorgis Architectural Line Art
           =================================================================== */}
-      <div className="hero-heritage-right">
+      <div ref={lalibelaWrapRef} className="hero-heritage-right">
         <svg
+          ref={lalibelaSvgRef}
           className="hero-lalibela-svg"
           viewBox="24 -2 408 616"
           fill="none"

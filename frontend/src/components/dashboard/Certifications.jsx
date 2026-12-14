@@ -1,51 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Award, Eye, X } from "lucide-react";
 import { featuredCertifications } from "../../data";
-import funprogImage from "../../assets/funprog.png";
-import aiCertificateImage from "../../assets/aicetify.png";
 import SectionHeading from "./SectionHeading";
 
-function getLocalImage(title = "") {
-  const t = title.toLowerCase();
-  if (t.includes("fundamental programming")) return funprogImage;
-  if (t.includes("ai certificate") || t.includes("artificial intelligence")) {
-    return aiCertificateImage;
-  }
-  return "";
-}
-
-export default function Certifications({ apiCertificates = [] }) {
+export default function Certifications() {
   const [previewCert, setPreviewCert] = useState(null);
-
-  const certifications = useMemo(() => {
-    const byKey = new Map();
-
-    featuredCertifications.forEach((cert) => {
-      byKey.set(cert.title.toLowerCase().trim(), cert);
-    });
-
-    if (Array.isArray(apiCertificates) && apiCertificates.length > 0) {
-      apiCertificates.forEach((cert) => {
-        if (!cert?.title) return;
-        const key = cert.title.toLowerCase().trim();
-        const existing = byKey.get(key);
-        byKey.set(key, {
-          ...(existing || {}),
-          ...cert,
-          description: cert.provider || existing?.description || "",
-          image: existing?.image || cert.img || getLocalImage(cert.title),
-          link:
-            (cert.link && cert.link !== "#" ? cert.link : "") ||
-            existing?.link ||
-            "",
-        });
-      });
-    }
-
-    return Array.from(byKey.values());
-  }, [apiCertificates]);
+  const certifications = featuredCertifications;
 
   useEffect(() => {
     if (!previewCert) return undefined;
@@ -73,7 +35,7 @@ export default function Certifications({ apiCertificates = [] }) {
       <div className="certifications-grid">
         {certifications.map((cert, index) => (
           <motion.article
-            key={cert._id || cert.id || `${cert.title}-${index}`}
+            key={cert.id || `${cert.title}-${index}`}
             className="cert-card"
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}

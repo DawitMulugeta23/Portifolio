@@ -1,17 +1,14 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
-  AlertCircle,
   Check,
   CheckCircle2,
   Copy,
-  Loader2,
   Mail,
   MapPin,
   Send,
 } from "lucide-react";
 import { CONTACT_EMAIL, LOCATION } from "../../data";
-import { contactAPI } from "../../services/api";
 import MagneticButton from "../ui/MagneticButton";
 import SocialLinks from "../ui/SocialLinks";
 import SectionHeading from "./SectionHeading";
@@ -20,7 +17,6 @@ const initialForm = { name: "", email: "", subject: "", message: "" };
 
 export default function Contact({ workStatus = true }) {
   const [form, setForm] = useState(initialForm);
-  const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState({ type: "", message: "" });
 
@@ -44,40 +40,22 @@ export default function Contact({ workStatus = true }) {
     }
   };
 
-  const submitForm = async (event) => {
+  const submitForm = (event) => {
     event.preventDefault();
-    if (submitting) return;
 
-    const payload = {
-      name: form.name.trim(),
-      email: form.email.trim(),
-      subject: form.subject.trim() || `Portfolio contact from ${form.name.trim()}`,
-      message: form.message.trim(),
-    };
+    const name = form.name.trim();
+    const email = form.email.trim();
+    const subject = form.subject.trim() || `Portfolio contact from ${name}`;
+    const body = `${form.message.trim()}\n\n— ${name}${email ? ` (${email})` : ""}`;
 
-    setSubmitting(true);
-    setStatus({ type: "", message: "" });
+    const mailtoUrl = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailtoUrl;
 
-    try {
-      const result = await contactAPI.sendMessage(payload);
-      setForm(initialForm);
-      setStatus({
-        type: "success",
-        message:
-          result?.message ||
-          "Message sent successfully! I will get back to you soon.",
-      });
-    } catch (err) {
-      setStatus({
-        type: "error",
-        message:
-          err?.message && !err.message.toLowerCase().includes("failed to fetch")
-            ? err.message
-            : `Unable to reach the messaging service right now. Please try again shortly.`,
-      });
-    } finally {
-      setSubmitting(false);
-    }
+    setForm(initialForm);
+    setStatus({
+      type: "success",
+      message: `Your email app should open with your message ready to send. If it doesn't, email me directly at ${CONTACT_EMAIL}.`,
+    });
   };
 
   return (
@@ -227,15 +205,8 @@ export default function Contact({ workStatus = true }) {
             </label>
 
             {status.message && (
-              <div
-                className={`contact-status-banner is-${status.type}`}
-                role={status.type === "error" ? "alert" : "status"}
-              >
-                {status.type === "success" ? (
-                  <CheckCircle2 size={16} aria-hidden="true" />
-                ) : (
-                  <AlertCircle size={16} aria-hidden="true" />
-                )}
+              <div className={`contact-status-banner is-${status.type}`} role="status">
+                <CheckCircle2 size={16} aria-hidden="true" />
                 <span>{status.message}</span>
               </div>
             )}
@@ -244,21 +215,11 @@ export default function Contact({ workStatus = true }) {
               <MagneticButton
                 type="submit"
                 className="btn-editorial-primary"
-                disabled={submitting}
                 data-cursor="interactive"
                 data-cursor-label="SEND"
               >
-                {submitting ? (
-                  <>
-                    <Loader2 size={16} className="spin" aria-hidden="true" />
-                    <span>Sending...</span>
-                  </>
-                ) : (
-                  <>
-                    <Send size={15} aria-hidden="true" />
-                    <span>Send Message</span>
-                  </>
-                )}
+                <Send size={15} aria-hidden="true" />
+                <span>Send Message</span>
               </MagneticButton>
             </div>
           </motion.form>

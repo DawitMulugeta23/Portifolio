@@ -54,7 +54,7 @@ const NEBULA_FRAGMENT_SHADER = `
     float s = sin(angle);
     vec2 rotD = vec2(d.x * c - d.y * s, (d.x * s + d.y * c) * tilt);
     float r = length(rotD);
-    float theta = atan(rotD.y, rotD.x);
+    float theta = atan(rotD.y, rotD.x + 0.00001);
     float spiral = 0.72 + 0.28 * cos(2.0 * theta - log(r + 0.04) * 3.6);
     float disk = exp(-r * 4.4) * spiral;
     float core = exp(-r * 13.5);
@@ -130,7 +130,7 @@ function NebulaPlane({ zPos, size, layerIndex, tier, isDark, reducedMotion, scro
         transparent: true,
         depthWrite: false,
       }),
-    [layerIndex, tier],
+    [layerIndex],
   );
 
   useEffect(() => {

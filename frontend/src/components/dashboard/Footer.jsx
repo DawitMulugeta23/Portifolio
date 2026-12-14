@@ -1,9 +1,9 @@
-import { ArrowUp, Lock, Zap } from "lucide-react";
+import { ArrowUp, Zap } from "lucide-react";
 import demLogo from "../../assets/nightbreach_gui_assets/branding/dem_logo.png";
 import { navigationItems } from "../../data";
 import SocialLinks from "../ui/SocialLinks";
 
-export default function Footer({ adminPath = "love" }) {
+export default function Footer() {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -51,14 +51,6 @@ export default function Footer({ adminPath = "love" }) {
 
         <div className="footer-right">
           <SocialLinks size={16} />
-          <a
-            href={`#/${adminPath || "love"}`}
-            className="footer-admin-link"
-            title="Admin Dashboard"
-            aria-label="Admin Dashboard"
-          >
-            <Lock size={13} aria-hidden="true" />
-          </a>
           <button
             type="button"
             className="footer-top-btn"

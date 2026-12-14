@@ -12,24 +12,7 @@ import {
 } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import { featuredProjects } from "../../data";
-import ecommerceImage from "../../assets/ecommerce.png";
-import hrmsImage from "../../assets/hrms.jpg";
-import examImage from "../../assets/images.jpg";
-import videoPostImage from "../../assets/images.png";
-import nightBreachImage from "../../assets/night.png";
 import SectionHeading from "./SectionHeading";
-
-const normalized = (text = "") => text.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-function getFallbackAsset(title = "") {
-  const key = normalized(title);
-  if (key.includes("nightbreach")) return { banner: nightBreachImage, bannerType: "emblem" };
-  if (key.includes("ecommerce")) return { banner: ecommerceImage, bannerType: "screenshot" };
-  if (key.includes("tkinter") || key.includes("hrms")) return { banner: hrmsImage, bannerType: "emblem" };
-  if (key.includes("exam")) return { banner: examImage, bannerType: "emblem" };
-  if (key.includes("video")) return { banner: videoPostImage, bannerType: "emblem" };
-  return { banner: "", bannerType: "emblem" };
-}
 
 function getFilterGroup(category = "") {
   const c = category.toLowerCase();
@@ -42,16 +25,14 @@ function ProjectPreview({ project, interactive = true }) {
   const [slideIndex, setSlideIndex] = useState(0);
   const slides = useMemo(() => {
     if (Array.isArray(project.banner)) return project.banner.filter(Boolean);
-    if (project.image && project.image !== "#") return [project.image];
     if (typeof project.banner === "string" && project.banner && project.banner !== "#") {
       return [project.banner];
     }
-    const fallback = getFallbackAsset(project.title);
-    return fallback.banner ? [fallback.banner] : [];
+    if (project.image && project.image !== "#") return [project.image];
+    return [];
   }, [project]);
 
-  const bannerType =
-    project.bannerType || getFallbackAsset(project.title).bannerType || "screenshot";
+  const bannerType = project.bannerType || "screenshot";
 
   useEffect(() => {
     if (slides.length < 2) {
@@ -148,37 +129,11 @@ function ProjectPreview({ project, interactive = true }) {
 
 const FILTER_OPTIONS = ["All", "Full-Stack", "Security", "Systems", "Live Demo"];
 
-export default function Projects({ apiProjects = [] }) {
+export default function Projects() {
   const [filter, setFilter] = useState("All");
   const [selectedProject, setSelectedProject] = useState(null);
 
-  const projects = useMemo(() => {
-    const byKey = new Map();
-
-    featuredProjects.forEach((proj) => {
-      byKey.set(normalized(proj.title), proj);
-    });
-
-    if (Array.isArray(apiProjects) && apiProjects.length > 0) {
-      apiProjects.forEach((proj) => {
-        if (!proj?.title) return;
-        const key = normalized(proj.title);
-        const existing = byKey.get(key);
-        byKey.set(key, {
-          ...(existing || {}),
-          ...proj,
-          githubUrl:
-            existing?.githubUrl ||
-            (proj.link && proj.link !== "#" ? proj.link : ""),
-          liveUrl: existing?.liveUrl || proj.liveUrl || "",
-          category: existing?.category || "Software System",
-          index: existing?.index || String(byKey.size + 1).padStart(2, "0"),
-        });
-      });
-    }
-
-    return Array.from(byKey.values());
-  }, [apiProjects]);
+  const projects = featuredProjects;
 
   const filteredProjects = useMemo(() => {
     if (filter === "All") return projects;
@@ -206,7 +161,7 @@ export default function Projects({ apiProjects = [] }) {
         index="03"
         eyebrow="Selected Works"
         title="Projects & engineering case studies."
-        subtitle="Production-oriented applications built with Node.js, FastAPI, React, MongoDB, Java, and MySQL."
+        subtitle="Production-oriented applications built with Node.js, FastAPI, React.js, MongoDB, Java, and MySQL."
         action={
           <a
             href="https://github.com/DawitMulugeta23"

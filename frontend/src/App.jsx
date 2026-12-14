@@ -1,5 +1,5 @@
 import "./App.css";
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useSelector } from "react-redux";
 import Lenis from "lenis";
 import gsap from "gsap";
@@ -20,47 +20,27 @@ import CustomCursor from "./components/ui/CustomCursor";
 import {
   CV_FALLBACK_URL,
   PROFILE_FALLBACK_URL,
-  REMOVED_VISIBLE_SKILLS,
   featuredCertifications,
   featuredProjects,
   skillGroups,
 } from "./data";
 import useMediaCapabilities from "./hooks/useMediaCapabilities";
-import {
-  certificatesAPI,
-  projectsAPI,
-  settingsAPI,
-  skillsAPI,
-} from "./services/api";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const AdminPanel = lazy(() => import("./components/AdminPanel"));
-
-function getNormalizedRoute() {
-  if (typeof window === "undefined") return "/";
-  const hash = window.location.hash || "";
-  if (hash.startsWith("#/")) {
-    return hash.slice(1).split("?")[0].replace(/\/+$/, "") || "/";
-  }
-  const path = window.location.pathname || "/";
-  if (path.endsWith("/love") || path.endsWith("/admin")) {
-    return path.slice(path.lastIndexOf("/"));
-  }
-  return "/";
-}
-
-function MainApp({
-  isDark,
-  workStatus,
-  cvUrl,
-  profileImage,
-  adminPath,
-  apiProjects,
-  apiSkills,
-  apiCertificates,
-}) {
+export default function App() {
+  const isDark = useSelector((state) => state.nav.darkMode);
   const { isFinePointer, prefersReducedMotion } = useMediaCapabilities();
+
+  useEffect(() => {
+    const theme = isDark ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem("portfolio-theme", theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [isDark]);
 
   useEffect(() => {
     if (prefersReducedMotion) return undefined;
@@ -119,24 +99,9 @@ function MainApp({
     return () => ctx.revert();
   }, [prefersReducedMotion]);
 
-  const totalSkillsCount = useMemo(() => {
-    const normalize = (v = "") => v.toLowerCase().replace(/[^a-z0-9]/g, "");
-    const names = new Set();
-    skillGroups.forEach((g) => g.skills.forEach((s) => names.add(normalize(s.name))));
-    if (Array.isArray(apiSkills)) {
-      apiSkills.forEach((s) => {
-        if (!s?.name) return;
-        const key = normalize(s.name);
-        if (!REMOVED_VISIBLE_SKILLS.has(key)) names.add(key);
-      });
-    }
-    return names.size;
-  }, [apiSkills]);
-
-  const totalProjectsCount = Math.max(featuredProjects.length, apiProjects.length || 0);
-  const totalCertsCount = Math.max(
-    featuredCertifications.length,
-    apiCertificates.length || 0,
+  const totalSkillsCount = useMemo(
+    () => skillGroups.reduce((sum, group) => sum + group.skills.length, 0),
+    [],
   );
 
   return (
@@ -144,136 +109,29 @@ function MainApp({
       <UniverseBackground isDark={isDark} />
       <CustomCursor enabled={isFinePointer && !prefersReducedMotion} />
       <ScrollProgress />
-      <Navbar cvUrl={cvUrl} />
+      <Navbar cvUrl={CV_FALLBACK_URL} />
 
       <div className="page-frame">
-        <Hero isDark={isDark} workStatus={workStatus} cvUrl={cvUrl} />
+        <Hero isDark={isDark} workStatus cvUrl={CV_FALLBACK_URL} />
 
         <main className="portfolio-main" aria-label="Portfolio content">
           <About
-            profileImage={profileImage}
-            projectsCount={totalProjectsCount}
+            profileImage={PROFILE_FALLBACK_URL}
+            projectsCount={featuredProjects.length}
             skillsCount={totalSkillsCount}
-            certificatesCount={totalCertsCount}
+            certificatesCount={featuredCertifications.length}
           />
-          <Skills apiSkills={apiSkills} />
-          <Projects apiProjects={apiProjects} />
+          <Skills />
+          <Projects />
           <div className="dual-section-band">
             <Experience />
-            <Certifications apiCertificates={apiCertificates} />
+            <Certifications />
           </div>
-          <Contact workStatus={workStatus} />
+          <Contact workStatus />
         </main>
 
-        <Footer adminPath={adminPath} />
+        <Footer />
       </div>
     </div>
-  );
-}
-
-export default function App() {
-  const isDark = useSelector((state) => state.nav.darkMode);
-  const [route, setRoute] = useState(getNormalizedRoute);
-  const [adminPath, setAdminPath] = useState("love");
-  const [workStatus, setWorkStatus] = useState(true);
-  const [cvUrl, setCvUrl] = useState(CV_FALLBACK_URL);
-  const [profileImage, setProfileImage] = useState(PROFILE_FALLBACK_URL);
-  const [apiProjects, setApiProjects] = useState([]);
-  const [apiSkills, setApiSkills] = useState([]);
-  const [apiCertificates, setApiCertificates] = useState([]);
-
-  useEffect(() => {
-    const theme = isDark ? "dark" : "light";
-    document.documentElement.dataset.theme = theme;
-    try {
-      window.localStorage.setItem("portfolio-theme", theme);
-    } catch {
-      // Ignore storage errors
-    }
-  }, [isDark]);
-
-  useEffect(() => {
-    const syncRoute = () => setRoute(getNormalizedRoute());
-    window.addEventListener("hashchange", syncRoute);
-    window.addEventListener("popstate", syncRoute);
-    return () => {
-      window.removeEventListener("hashchange", syncRoute);
-      window.removeEventListener("popstate", syncRoute);
-    };
-  }, []);
-
-  const loadRemoteData = useCallback(async () => {
-    const [statusRes, cvRes, profRes, pathRes, projRes, skillRes, certRes] =
-      await Promise.allSettled([
-        settingsAPI.getWorkStatus(),
-        settingsAPI.getCV(),
-        settingsAPI.getProfileImage(),
-        settingsAPI.getAdminPath(),
-        projectsAPI.getAll(),
-        skillsAPI.getAll(),
-        certificatesAPI.getAll(),
-      ]);
-
-    if (statusRes.status === "fulfilled" && statusRes.value) {
-      setWorkStatus(Boolean(statusRes.value.workStatus));
-    }
-    if (cvRes.status === "fulfilled" && cvRes.value?.cvUrl) {
-      const val = cvRes.value.cvUrl;
-      if (val.startsWith("http")) setCvUrl(val);
-    }
-    if (profRes.status === "fulfilled" && profRes.value?.profileImage) {
-      const val = profRes.value.profileImage;
-      if (val.startsWith("http")) setProfileImage(val);
-    }
-    if (pathRes.status === "fulfilled" && pathRes.value?.adminPath) {
-      setAdminPath(pathRes.value.adminPath);
-    }
-    if (projRes.status === "fulfilled" && Array.isArray(projRes.value)) {
-      setApiProjects(projRes.value);
-    }
-    if (skillRes.status === "fulfilled" && Array.isArray(skillRes.value)) {
-      setApiSkills(skillRes.value);
-    }
-    if (certRes.status === "fulfilled" && Array.isArray(certRes.value)) {
-      setApiCertificates(certRes.value);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadRemoteData();
-  }, [loadRemoteData]);
-
-  const isAdminRoute =
-    route === "/love" ||
-    route === "/admin" ||
-    (adminPath && route === `/${adminPath}`);
-
-  if (isAdminRoute) {
-    return (
-      <div className={`app-shell ${isDark ? "theme-dark" : "theme-light"}`}>
-        <Suspense
-          fallback={
-            <div className="admin-loading-screen">
-              <p>Loading Admin Console...</p>
-            </div>
-          }
-        >
-          <AdminPanel onDataChanged={loadRemoteData} />
-        </Suspense>
-      </div>
-    );
-  }
-
-  return (
-    <MainApp
-      isDark={isDark}
-      workStatus={workStatus}
-      cvUrl={cvUrl}
-      profileImage={profileImage}
-      adminPath={adminPath}
-      apiProjects={apiProjects}
-      apiSkills={apiSkills}
-      apiCertificates={apiCertificates}
-    />
   );
 }

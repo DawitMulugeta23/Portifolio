@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Code2, CodeXml, Database, Monitor, Server, Workflow } from "lucide-react";
-import { REMOVED_VISIBLE_SKILLS, skillGroups } from "../../data";
+import { skillGroups } from "../../data";
 import SectionHeading from "./SectionHeading";
 
 const groupIcons = {
@@ -12,73 +12,27 @@ const groupIcons = {
   tools: Workflow,
 };
 
-const normalize = (value = "") => value.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-function classifyCategory(skill, seedIndex) {
-  const matched = seedIndex.get(normalize(skill.name));
-  if (matched) return matched;
-
-  const cat = (skill.category || "").toLowerCase();
-  if (cat.includes("language") || cat.includes("program")) return "languages";
-  if (cat.includes("front") || cat.includes("css") || cat.includes("html")) return "frontend";
-  if (cat.includes("back") || cat.includes("api") || cat.includes("net")) return "backend";
-  if (cat.includes("data") || cat.includes("sql") || cat.includes("mongo")) return "databases";
-  return "tools";
-}
-
-export default function Skills({ apiSkills = [] }) {
+export default function Skills() {
   const [selectedCategory, setSelectedCategory] = useState("all");
 
   const { categories, flattenedSkills } = useMemo(() => {
-    const seedIndex = new Map();
-    const seedMeta = new Map();
-
-    skillGroups.forEach((group) => {
-      group.skills.forEach((skill) => {
-        const key = normalize(skill.name);
-        seedIndex.set(key, group.id);
-        seedMeta.set(key, {
-          ...skill,
-          groupId: group.id,
-          groupName: group.name,
-          accent: group.accent,
-        });
-      });
+    const list = [];
+    const cats = skillGroups.map((group) => {
+      const enriched = group.skills.map((skill) => ({
+        ...skill,
+        groupId: group.id,
+        groupName: group.name,
+        accent: group.accent,
+      }));
+      list.push(...enriched);
+      return {
+        ...group,
+        count: enriched.length,
+      };
     });
 
-    const merged = new Map(seedMeta);
-
-    if (Array.isArray(apiSkills) && apiSkills.length > 0) {
-      apiSkills.forEach((item) => {
-        if (!item?.name) return;
-        const key = normalize(item.name);
-        if (REMOVED_VISIBLE_SKILLS.has(key)) return;
-
-        const existing = merged.get(key);
-        const groupId = classifyCategory(item, seedIndex);
-        const groupObj = skillGroups.find((g) => g.id === groupId) || skillGroups[0];
-        merged.set(key, {
-          ...(existing || {}),
-          _id: item._id,
-          name: existing?.name || item.name,
-          groupId,
-          groupName: groupObj.name,
-          accent: groupObj.accent,
-        });
-      });
-    }
-
-    const list = Array.from(merged.values()).filter(
-      (item) => !REMOVED_VISIBLE_SKILLS.has(normalize(item.name)),
-    );
-
-    const cats = skillGroups.map((group) => ({
-      ...group,
-      count: list.filter((s) => s.groupId === group.id).length,
-    }));
-
     return { categories: cats, flattenedSkills: list };
-  }, [apiSkills]);
+  }, []);
 
   const visibleSkills = useMemo(() => {
     if (selectedCategory === "all") return flattenedSkills;
@@ -134,7 +88,7 @@ export default function Skills({ apiSkills = [] }) {
             const Icon = skill.Icon;
             return (
               <motion.article
-                key={skill._id || skill.name}
+                key={skill.name}
                 layout
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}

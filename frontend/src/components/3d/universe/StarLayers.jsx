@@ -65,7 +65,7 @@ const STAR_FRAGMENT_SHADER = `
     float shape;
     if (uIsDust > 0.5) {
       float d = sqrt(d2);
-      shape = pow(max(0.0, 1.0 - d), 2.4) * exp(-d2 * 1.35);
+      shape = pow(max(0.0001, 1.0 - d), 2.4) * exp(-d2 * 1.35);
     } else {
       float core = exp(-d2 * 7.8);
       float halo = exp(-d2 * 2.1) * uHaloWeight;
@@ -250,7 +250,7 @@ function StarLayer({
         depthWrite: false,
         blending: THREE.AdditiveBlending,
       }),
-    [config, dpr, globalOpacity, haloWeight],
+    [config],
   );
 
   useEffect(() => {

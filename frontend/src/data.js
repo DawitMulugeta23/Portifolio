@@ -1,6 +1,5 @@
 import {
   SiCss,
-  SiDocker,
   SiDotnet,
   SiExpress,
   SiFastapi,
@@ -50,14 +49,8 @@ export const navigationItems = [
   { id: "contact", label: "Contact", icon: "contact" },
 ];
 
-export const REMOVED_VISIBLE_SKILLS = new Set([
-  "cybersecurity",
-  "networking",
-  "cloudinary",
-]);
-
 export const portfolioStackBadges = [
-  { name: "React", accent: "#61DAFB" },
+  { name: "React.js", accent: "#61DAFB" },
   { name: "Node.js", accent: "#5FA04E" },
   { name: "Express", accent: "#94A3B8" },
   { name: "Tailwind CSS", accent: "#38BDF8" },
@@ -84,7 +77,7 @@ export const skillGroups = [
     shortLabel: "Frontend",
     accent: "#60a5fa",
     skills: [
-      { name: "React", image: reactIcon, color: "#61DAFB" },
+      { name: "React.js", image: reactIcon, color: "#61DAFB" },
       { name: "HTML", Icon: SiHtml5, color: "#E34F26" },
       { name: "CSS", Icon: SiCss, color: "#1572B6" },
       { name: "Tailwind CSS", Icon: SiTailwindcss, color: "#06B6D4" },
@@ -122,7 +115,6 @@ export const skillGroups = [
     skills: [
       { name: "Git", Icon: SiGit, color: "#F05032" },
       { name: "GitHub", Icon: SiGithub, color: "#E5E7EB" },
-      { name: "Docker", Icon: SiDocker, color: "#2496ED" },
       { name: "Linux", image: linuxIcon, color: "#FCC624" },
     ],
   },
@@ -136,16 +128,16 @@ export const featuredProjects = [
     category: "Security Platform",
     role: "Flagship Full-Stack & Security Architecture",
     desc: "Advanced cybersecurity platform for learning and practicing ethical hacking.",
-    tech: "React, Node.js, MongoDB, Python, FastAPI",
+    tech: "React.js, Node.js, MongoDB, Python, FastAPI",
     bannerType: "emblem",
     banner: nightBreachImage,
     githubUrl: "https://github.com/DawitMulugeta23/NightBreach",
     liveUrl: "",
     featured: true,
     architecture:
-      "Multi-service web platform pairing a React frontend with Node.js APIs, Python FastAPI services, and MongoDB persistence.",
+      "Multi-service web platform pairing a React.js frontend with Node.js APIs, Python FastAPI services, and MongoDB persistence.",
     highlights: [
-      "Combines a React interface with Node.js and Python FastAPI backend services.",
+      "Combines a React.js interface with Node.js and Python FastAPI backend services.",
       "Backed by MongoDB for lab content, progression, and platform workflows.",
       "Designed around hands-on ethical hacking and web application security practice.",
     ],
@@ -157,13 +149,13 @@ export const featuredProjects = [
     category: "Full-Stack Commerce",
     role: "MERN Stack & Auth",
     desc: "Full-stack e-commerce platform with product management and secure user authentication.",
-    tech: "MongoDB, Express.js, React, Node.js, Cloudinary",
+    tech: "MongoDB, Express.js, React.js, Node.js, Cloudinary",
     bannerType: "screenshot",
     banner: ecommerceImage,
     githubUrl: "https://github.com/DawitMulugeta23/Ecommerce-web-app",
     liveUrl: "",
     architecture:
-      "RESTful Express and Node.js backend connected to MongoDB and Cloudinary asset pipelines with a React storefront.",
+      "RESTful Express and Node.js backend connected to MongoDB and Cloudinary asset pipelines with a React.js storefront.",
     highlights: [
       "End-to-end MERN architecture with MongoDB data persistence.",
       "Product catalog management with Cloudinary media handling.",
@@ -177,7 +169,7 @@ export const featuredProjects = [
     category: "Web Experience",
     role: "Remote Internship Project",
     desc: "Cafe website created as part of my remote internship.",
-    tech: "MongoDB, Express.js, React, Node.js, Cloudinary",
+    tech: "MongoDB, Express.js, React.js, Node.js, Cloudinary",
     bannerType: "screenshot",
     banner: [cafeWebsiteImage, cafeWebsiteSecondImage],
     githubUrl: "https://github.com/DawitMulugeta23/FUTURE_FS_03",
@@ -217,7 +209,7 @@ export const featuredProjects = [
     role: "Java & Relational DB",
     desc: "Online system for managing and taking academic exams.",
     tech: "Java, MySQL",
-    bannerType: "emblem",
+    bannerType: "screenshot",
     banner: examImage,
     githubUrl: "https://github.com/DawitMulugeta23/Exam-System",
     liveUrl: "",

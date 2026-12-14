@@ -18,7 +18,7 @@ const SHOOTING_FRAGMENT = `
   void main() {
     // vUv.x: 0.0 = fading tail end, ~0.92 = luminous head center
     float headX = 0.92;
-    float tailProgress = clamp(vUv.x / headX, 0.0, 1.0);
+    float tailProgress = clamp(vUv.x / headX, 0.0001, 1.0);
 
     // Taper width smoothly from the head back toward the tail
     float halfWidth = mix(0.035, 0.24, pow(tailProgress, 1.4));

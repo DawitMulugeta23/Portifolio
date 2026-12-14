@@ -379,9 +379,9 @@ export default function HeroHeritageSocBg() {
       <div className="hero-heritage-right">
         <svg
           className="hero-lalibela-svg"
-          viewBox="12 24 426 552"
+          viewBox="12 28 426 540"
           fill="none"
-          preserveAspectRatio="xMaxYMid meet"
+          preserveAspectRatio="xMaxYMax meet"
           xmlns="http://www.w3.org/2000/svg"
         >
           {/* Full-height Lalibela rock-cut canyon strata & architectural elevation lines */}
@@ -389,12 +389,12 @@ export default function HeroHeritageSocBg() {
             <path
               pathLength="100"
               className="sketch-line d3"
-              d="M44 32 H422 M96 544 H422 M36 570 H422 M408 32 V570"
+              d="M44 32 H422 M96 542 H422 M36 564 H422 M408 32 V564"
             />
             <path
               pathLength="100"
               className="sketch-line d4"
-              d="M178 570 l10 -10 l10 10 l10 -10 l10 10 M282 570 l10 -10 l10 10 l10 -10 l10 10"
+              d="M178 564 l10 -10 l10 10 l10 -10 l10 10 M282 564 l10 -10 l10 10 l10 -10 l10 10"
             />
             <path pathLength="100" className="sketch-line d2" d={lalibela.trenchOutline} />
           </g>

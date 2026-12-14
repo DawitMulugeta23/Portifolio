@@ -181,20 +181,21 @@
   filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.18));
 }
 
-/* RIGHT: Fixed Lalibela Bete Giyorgis SVG Line Art (expanded vertical reach, top 2rem) */
+/* RIGHT: Fixed Lalibela Bete Giyorgis SVG Line Art (top 2.5rem, bottom 0) */
 .hero-heritage-right {
   position: fixed;
   right: 0;
-  top: 2rem;
+  top: 2.5rem;
+  bottom: 0;
   width: auto;
   min-width: 45vw;
-  max-width: 62vw;
-  height: calc(100vh - 2rem);
-  height: calc(100dvh - 2rem);
+  max-width: 68vw;
+  height: calc(100vh - 2.5rem);
+  height: calc(100dvh - 2.5rem);
   padding: 0;
   margin: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: flex-end;
   pointer-events: none;
   opacity: 0.44;
@@ -508,12 +509,13 @@
 
   .hero-heritage-right {
     right: 0;
-    top: 2rem;
+    top: 2.5rem;
+    bottom: 0;
     width: auto;
     min-width: 40vw;
-    max-width: 54vw;
-    height: calc(100vh - 2rem);
-    height: calc(100dvh - 2rem);
+    max-width: 58vw;
+    height: calc(100vh - 2.5rem);
+    height: calc(100dvh - 2.5rem);
     opacity: 0.28;
   }
 
@@ -535,12 +537,13 @@
 
   .hero-heritage-right {
     right: 0;
-    top: 2rem;
+    top: 2.5rem;
+    bottom: 0;
     width: auto;
     min-width: 36vw;
-    max-width: 48vw;
-    height: calc(100vh - 3rem);
-    height: calc(100dvh - 3rem);
+    max-width: 52vw;
+    height: calc(100vh - 2.5rem);
+    height: calc(100dvh - 2.5rem);
     opacity: 0.18;
   }
 

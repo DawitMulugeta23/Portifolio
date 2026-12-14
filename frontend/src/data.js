@@ -30,7 +30,7 @@ import examImage from "./assets/images.jpg";
 
 import funprogImage from "./assets/funprog.png";
 import aiCertificateImage from "./assets/aicetify.png";
-import cvAsset from "./assets/Dawitm.png";
+import cvAsset from "./assets/Dawit_Mulugeta _ Professional CV.pdf";
 import profileAsset from "./assets/download.png";
 
 export const CONTACT_EMAIL = "dawitmulugetas23@gmail.com";

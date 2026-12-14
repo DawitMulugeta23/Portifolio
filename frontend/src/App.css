@@ -1538,6 +1538,135 @@
   transition: color 180ms ease;
 }
 
+/* Ethiopian Heritage Slogan Banner */
+.hero-heritage-slogan {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.8vw, 22px);
+  width: 100%;
+  max-width: 780px;
+  margin: clamp(4px, 1.2vw, 14px) auto 0;
+  padding: 8px 14px;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+
+.slogan-ornament {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  opacity: 0.72;
+}
+
+.slogan-line {
+  width: clamp(22px, 4.5vw, 56px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.7));
+}
+
+.slogan-ornament.is-right .slogan-line {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.7), transparent);
+}
+
+.slogan-diamond {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  border: 1px solid rgba(251, 191, 36, 0.85);
+  background: rgba(245, 158, 11, 0.28);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.35);
+}
+
+.slogan-quote {
+  margin: 0;
+  font-family: "Cormorant Garamond", "Georgia", "Space Grotesk", serif;
+  font-size: clamp(1rem, 1.55vw, 1.32rem);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+  color: rgba(226, 232, 240, 0.9);
+  text-shadow: 0 2px 14px rgba(2, 6, 23, 0.55);
+}
+
+.slogan-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(6px);
+  animation: sloganWordReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(0.28s + var(--word-i, 0) * 0.075s);
+}
+
+.slogan-word.is-accent {
+  font-weight: 700;
+  background: linear-gradient(120deg, #fde68a 0%, #f59e0b 55%, #d97706 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+@keyframes sloganWordReveal {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.theme-light .slogan-line {
+  background: linear-gradient(90deg, transparent, rgba(180, 83, 9, 0.65));
+}
+
+.theme-light .slogan-ornament.is-right .slogan-line {
+  background: linear-gradient(90deg, rgba(180, 83, 9, 0.65), transparent);
+}
+
+.theme-light .slogan-diamond {
+  border-color: rgba(146, 64, 14, 0.8);
+  background: rgba(217, 119, 6, 0.25);
+  box-shadow: none;
+}
+
+.theme-light .slogan-quote {
+  color: #1e293b;
+  text-shadow: none;
+}
+
+.theme-light .slogan-word.is-accent {
+  background: linear-gradient(120deg, #b45309 0%, #92400e 65%, #78350f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (max-width: 767px) {
+  .hero-heritage-slogan {
+    gap: 8px;
+    padding: 6px 6px;
+    margin-top: 2px;
+  }
+
+  .slogan-line {
+    width: 16px;
+  }
+
+  .slogan-quote {
+    font-size: clamp(0.92rem, 3.8vw, 1.05rem);
+    line-height: 1.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slogan-word {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+
 .hero-scroll-cue:hover {
   color: var(--text);
 }

@@ -161,6 +161,31 @@ export default function Hero({
           </div>
         </div>
 
+        <div
+          className="hero-heritage-slogan hero-reveal"
+          aria-label="Our Creativity Comes from the Legacy of Our Forefathers."
+        >
+          <span className="slogan-ornament" aria-hidden="true">
+            <span className="slogan-line" />
+            <span className="slogan-diamond" />
+          </span>
+          <p className="slogan-quote" aria-hidden="true">
+            <span className="slogan-word" style={{ "--word-i": 0 }}>Our</span>{" "}
+            <span className="slogan-word is-accent" style={{ "--word-i": 1 }}>Creativity</span>{" "}
+            <span className="slogan-word" style={{ "--word-i": 2 }}>Comes</span>{" "}
+            <span className="slogan-word" style={{ "--word-i": 3 }}>from</span>{" "}
+            <span className="slogan-word" style={{ "--word-i": 4 }}>the</span>{" "}
+            <span className="slogan-word is-accent" style={{ "--word-i": 5 }}>Legacy</span>{" "}
+            <span className="slogan-word" style={{ "--word-i": 6 }}>of</span>{" "}
+            <span className="slogan-word" style={{ "--word-i": 7 }}>Our</span>{" "}
+            <span className="slogan-word is-accent" style={{ "--word-i": 8 }}>Forefathers.</span>
+          </p>
+          <span className="slogan-ornament is-right" aria-hidden="true">
+            <span className="slogan-diamond" />
+            <span className="slogan-line" />
+          </span>
+        </div>
+
         <button
           type="button"
           className="hero-scroll-cue"

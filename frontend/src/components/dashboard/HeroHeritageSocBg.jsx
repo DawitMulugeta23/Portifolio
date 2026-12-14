@@ -196,98 +196,9 @@ export default function HeroHeritageSocBg() {
   return (
     <div className="hero-unified-bg" aria-hidden="true">
       {/* ===================================================================
-          CENTER: Animated Cybersecurity SOC Environment + Centered Radar
+          CENTER: Circular Cybersecurity Radar Only (centered at 50% / 50%)
           =================================================================== */}
       <div className="hero-soc-stage">
-        <div className="hero-soc-grid" />
-        <div className="hero-soc-scanline" />
-
-        {/* Subtle Server Rack LED Rails */}
-        <div className="hero-soc-rack is-left">
-          <span className="soc-led is-cyan" />
-          <span className="soc-led is-blue" />
-          <span className="soc-led is-red" />
-          <span className="soc-led is-cyan" />
-          <span className="soc-led is-blue" />
-        </div>
-        <div className="hero-soc-rack is-right">
-          <span className="soc-led is-blue" />
-          <span className="soc-led is-cyan" />
-          <span className="soc-led is-cyan" />
-          <span className="soc-led is-red" />
-          <span className="soc-led is-blue" />
-        </div>
-
-        {/* Supporting Monitoring Screens positioned away from the center radar */}
-        <div className="hero-soc-screen is-telemetry">
-          <div className="soc-screen-head">
-            <span className="soc-dot is-cyan" />
-            <span>IDS-04 // TRAFFIC</span>
-          </div>
-          <div className="soc-bars">
-            <span className="soc-bar b1" />
-            <span className="soc-bar b2" />
-            <span className="soc-bar b3" />
-            <span className="soc-bar b4" />
-            <span className="soc-bar b5" />
-            <span className="soc-bar b6" />
-          </div>
-        </div>
-
-        <div className="hero-soc-screen is-events">
-          <div className="soc-screen-head">
-            <span className="soc-dot is-blue" />
-            <span>SIEM // EVENT STREAM</span>
-          </div>
-          <div className="soc-event-lines">
-            <div className="soc-event-row">
-              <span className="soc-tag is-ok">OK</span>
-              <span className="soc-line l1" />
-            </div>
-            <div className="soc-event-row">
-              <span className="soc-tag is-alert">ALT</span>
-              <span className="soc-line l2 is-red" />
-            </div>
-            <div className="soc-event-row">
-              <span className="soc-tag is-ok">OK</span>
-              <span className="soc-line l3" />
-            </div>
-          </div>
-        </div>
-
-        {/* Network Topology SVG fanning across the SOC canvas */}
-        <svg
-          className="hero-soc-topology"
-          viewBox="0 0 800 500"
-          fill="none"
-          preserveAspectRatio="xMidYMid slice"
-        >
-          <g className="soc-topo-links">
-            <path d="M90 120 L250 185 L400 250 L550 185 L710 120" />
-            <path d="M90 380 L250 315 L400 250 L550 315 L710 380" />
-            <path d="M250 185 L250 315 M550 185 L550 315" />
-            <path d="M165 250 L400 250 L635 250" />
-          </g>
-          <g className="soc-topo-packets">
-            <path className="packet-flow p1" d="M90 120 L250 185 L400 250 L550 185 L710 120" />
-            <path className="packet-flow p2" d="M90 380 L250 315 L400 250 L550 315 L710 380" />
-            <path className="packet-flow p3" d="M165 250 L400 250 L635 250" />
-          </g>
-          <g className="soc-topo-nodes">
-            <circle cx="90" cy="120" r="3.5" className="topo-node is-cyan" />
-            <circle cx="250" cy="185" r="4" className="topo-node is-blue" />
-            <circle cx="550" cy="185" r="4" className="topo-node is-red" />
-            <circle cx="710" cy="120" r="3.5" className="topo-node is-cyan" />
-            <circle cx="90" cy="380" r="3.5" className="topo-node is-blue" />
-            <circle cx="250" cy="315" r="4" className="topo-node is-cyan" />
-            <circle cx="550" cy="315" r="4" className="topo-node is-blue" />
-            <circle cx="710" cy="380" r="3.5" className="topo-node is-red" />
-            <circle cx="165" cy="250" r="3.5" className="topo-node is-cyan" />
-            <circle cx="635" cy="250" r="3.5" className="topo-node is-cyan" />
-          </g>
-        </svg>
-
-        {/* Dedicated Circular Cybersecurity Radar centered exactly at 50% / 50% */}
         <div className="hero-soc-radar-wrap">
           <div className="hero-soc-radar-sweep" />
           <div className="hero-soc-radar-beam" />
@@ -344,7 +255,7 @@ export default function HeroHeritageSocBg() {
       <div className="hero-heritage-left">
         <svg
           className="hero-axum-svg"
-          viewBox="16 0 304 660"
+          viewBox="17 38 303 614"
           fill="none"
           preserveAspectRatio="xMinYMid meet"
           xmlns="http://www.w3.org/2000/svg"
@@ -449,7 +360,7 @@ export default function HeroHeritageSocBg() {
       <div className="hero-heritage-right">
         <svg
           className="hero-lalibela-svg"
-          viewBox="0 0 450 660"
+          viewBox="12 20 426 602"
           fill="none"
           preserveAspectRatio="xMaxYMid meet"
           xmlns="http://www.w3.org/2000/svg"

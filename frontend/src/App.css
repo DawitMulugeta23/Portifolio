@@ -140,72 +140,67 @@
 }
 
 /* ==========================================================================
-   Hero Unified Composition: Axum Hawult | Cybersecurity SOC | Bete Giyorgis
+   Hero Composition: Axum Left (50%) | Center 3D Globe + Radar | Lalibela Right (50%)
    ========================================================================== */
 
-.hero-unified-bg {
-  position: fixed;
+.hero-heritage-bg {
+  position: absolute;
   inset: 0;
   z-index: 0;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  height: 100%;
   pointer-events: none;
   overflow: hidden;
 }
 
-/* LEFT: Full-Height Axum Hawult SVG Line Art */
+/* LEFT HALF: Full-Height Axum Hawult SVG Line Art */
 .hero-heritage-left {
   position: absolute;
   left: 1.2rem;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 0;
+  width: calc(50% - 1.2rem);
   height: 100vh;
   height: 100dvh;
-  width: auto;
-  max-width: 36vw;
+  max-height: 100%;
   padding: 0;
   margin: 0;
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  opacity: 0.48;
-  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.96) 58%, transparent 98%);
-  mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.96) 58%, transparent 98%);
+  opacity: 0.44;
+  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.96) 56%, transparent 98%);
+  mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.96) 56%, transparent 98%);
 }
 
 .hero-axum-svg {
   height: 100%;
-  width: auto;
-  max-width: 100%;
+  width: 100%;
   display: block;
   filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.18));
 }
 
-/* RIGHT: Full-Height Lalibela Bete Giyorgis SVG Line Art */
+/* RIGHT HALF: Full-Height Lalibela Bete Giyorgis SVG Line Art */
 .hero-heritage-right {
   position: absolute;
   right: 1.2rem;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 0;
+  width: calc(50% - 1.2rem);
   height: 100vh;
   height: 100dvh;
-  width: auto;
-  max-width: 44vw;
+  max-height: 100%;
   padding: 0;
   margin: 0;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  opacity: 0.48;
-  -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 56%, transparent 98%);
-  mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 56%, transparent 98%);
+  opacity: 0.44;
+  -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 54%, transparent 98%);
+  mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 54%, transparent 98%);
 }
 
 .hero-lalibela-svg {
   height: 100%;
-  width: auto;
-  max-width: 100%;
+  width: 100%;
   display: block;
   filter: drop-shadow(0 0 12px rgba(217, 119, 6, 0.16));
 }
@@ -274,28 +269,37 @@
   }
 }
 
-/* CENTER: Exact Centered Circular Cybersecurity Radar Only */
-.hero-soc-stage {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  opacity: 0.72;
-}
-
-.theme-light .hero-soc-stage {
-  opacity: 0.44;
-}
-
-/* Dedicated Circular Central SOC Radar centered precisely in viewport */
-.hero-soc-radar-wrap {
+/* CENTER: Radar integrated directly behind 3D diamond globe */
+.hero-globe-radar {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: clamp(240px, 40vmin, 440px);
+  z-index: 0;
+  width: min(84cqw, 84cqh, 430px);
+  height: auto;
   aspect-ratio: 1 / 1;
   border-radius: 999px;
   pointer-events: none;
+  opacity: 0.72;
+}
+
+.theme-light .hero-globe-radar {
+  opacity: 0.5;
+}
+
+.theme-light .hero-globe-radar .hero-soc-radar-sweep {
+  background: conic-gradient(
+    from -90deg,
+    rgba(2, 132, 199, 0.24) 0deg,
+    rgba(37, 99, 235, 0.1) 36deg,
+    transparent 76deg
+  );
+}
+
+.theme-light .hero-globe-radar .hero-soc-radar-beam::after {
+  background: linear-gradient(180deg, rgba(2, 132, 199, 0.85), rgba(2, 132, 199, 0.08));
+  box-shadow: 0 0 10px rgba(2, 132, 199, 0.5);
 }
 
 .hero-soc-radar-svg {
@@ -489,40 +493,43 @@
 @media (max-width: 1023px) {
   .hero-heritage-left {
     left: 1.2rem;
-    max-width: 28vw;
-    opacity: 0.36;
+    width: calc(48% - 1.2rem);
+    opacity: 0.3;
   }
 
   .hero-heritage-right {
     right: 1.2rem;
-    max-width: 34vw;
-    opacity: 0.36;
+    width: calc(48% - 1.2rem);
+    opacity: 0.3;
   }
 
-  .hero-soc-radar-wrap {
-    width: clamp(220px, 38vmin, 360px);
+  .theme-light .hero-heritage-left,
+  .theme-light .hero-heritage-right {
+    opacity: 0.22;
   }
 }
 
 @media (max-width: 767px) {
   .hero-heritage-left {
     left: 1.2rem;
-    max-width: 24vw;
-    opacity: 0.24;
+    width: calc(46% - 1.2rem);
+    opacity: 0.2;
   }
 
   .hero-heritage-right {
     right: 1.2rem;
-    max-width: 28vw;
-    opacity: 0.24;
+    width: calc(46% - 1.2rem);
+    opacity: 0.2;
   }
 
-  .hero-soc-stage {
-    opacity: 0.42;
+  .theme-light .hero-heritage-left,
+  .theme-light .hero-heritage-right {
+    opacity: 0.14;
   }
 
-  .hero-soc-radar-wrap {
-    width: clamp(160px, 42vw, 240px);
+  .hero-globe-radar {
+    width: min(86cqw, 86cqh, 300px);
+    opacity: 0.58;
   }
 }
 
@@ -1021,7 +1028,8 @@
 
 .hero-section {
   position: relative;
-  min-height: min(900px, 100svh);
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: stretch;
   padding-top: var(--nav-height);
@@ -1293,11 +1301,15 @@
   max-width: 100%;
   min-width: 0;
   height: clamp(320px, 46vw, 560px);
+  container-type: size;
   overflow: hidden;
 }
 
-.hero-stage-frame > div {
+.hero-stage-frame > :not(.hero-globe-radar) {
+  position: relative;
+  z-index: 1;
   width: 100% !important;
+  height: 100% !important;
   max-width: 100% !important;
 }
 

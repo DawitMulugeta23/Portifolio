@@ -189,68 +189,68 @@ function buildRadarTicks() {
   return ticks.join(" ");
 }
 
-export default function HeroHeritageSocBg() {
-  const lalibela = useMemo(() => buildBeteGiyorgisBlueprint(), []);
+export function HeroGlobeRadar() {
   const radarTicks = useMemo(() => buildRadarTicks(), []);
 
   return (
-    <div className="hero-unified-bg" aria-hidden="true">
-      {/* ===================================================================
-          CENTER: Circular Cybersecurity Radar Only (centered at 50% / 50%)
-          =================================================================== */}
-      <div className="hero-soc-stage">
-        <div className="hero-soc-radar-wrap">
-          <div className="hero-soc-radar-sweep" />
-          <div className="hero-soc-radar-beam" />
+    <div className="hero-globe-radar" aria-hidden="true">
+      <div className="hero-soc-radar-sweep" />
+      <div className="hero-soc-radar-beam" />
 
-          <svg
-            className="hero-soc-radar-svg"
-            viewBox="0 0 400 400"
-            fill="none"
-            preserveAspectRatio="xMidYMid meet"
-          >
-            {/* Outer & concentric circular radar rings */}
-            <circle cx="200" cy="200" r="186" className="radar-ring is-outer" />
-            <circle cx="200" cy="200" r="142" className="radar-ring is-mid" />
-            <circle cx="200" cy="200" r="96" className="radar-ring is-inner" />
-            <circle cx="200" cy="200" r="50" className="radar-ring is-core" />
+      <svg
+        className="hero-soc-radar-svg"
+        viewBox="0 0 400 400"
+        fill="none"
+        preserveAspectRatio="xMidYMid meet"
+      >
+        {/* Outer & concentric circular radar rings */}
+        <circle cx="200" cy="200" r="186" className="radar-ring is-outer" />
+        <circle cx="200" cy="200" r="142" className="radar-ring is-mid" />
+        <circle cx="200" cy="200" r="96" className="radar-ring is-inner" />
+        <circle cx="200" cy="200" r="50" className="radar-ring is-core" />
 
-            {/* Crosshairs & diagonal radial grid divisions */}
-            <path d="M14 200 H386 M200 14 V386" className="radar-crosshair" />
-            <path d="M68 68 L332 332 M332 68 L68 332" className="radar-radial" />
+        {/* Crosshairs & diagonal radial grid divisions */}
+        <path d="M14 200 H386 M200 14 V386" className="radar-crosshair" />
+        <path d="M68 68 L332 332 M332 68 L68 332" className="radar-radial" />
 
-            {/* Perimeter degree ticks */}
-            <path d={radarTicks} className="radar-ticks" />
+        {/* Perimeter degree ticks */}
+        <path d={radarTicks} className="radar-ticks" />
 
-            {/* Network nodes connected directly to the radar */}
-            <g className="radar-node-links">
-              <path d="M200 58 L268 132 L342 200" />
-              <path d="M104 200 L150 264 L200 342" />
-              <path d="M296 104 L235 165" />
-            </g>
-            <circle cx="200" cy="58" r="4" className="radar-net-node is-cyan" />
-            <circle cx="342" cy="200" r="4" className="radar-net-node is-blue" />
-            <circle cx="104" cy="200" r="4" className="radar-net-node is-cyan" />
-            <circle cx="200" cy="342" r="4" className="radar-net-node is-blue" />
-            <circle cx="296" cy="104" r="4" className="radar-net-node is-cyan" />
+        {/* Network nodes connected directly to the radar */}
+        <g className="radar-node-links">
+          <path d="M200 58 L268 132 L342 200" />
+          <path d="M104 200 L150 264 L200 342" />
+          <path d="M296 104 L235 165" />
+        </g>
+        <circle cx="200" cy="58" r="4" className="radar-net-node is-cyan" />
+        <circle cx="342" cy="200" r="4" className="radar-net-node is-blue" />
+        <circle cx="104" cy="200" r="4" className="radar-net-node is-cyan" />
+        <circle cx="200" cy="342" r="4" className="radar-net-node is-blue" />
+        <circle cx="296" cy="104" r="4" className="radar-net-node is-cyan" />
 
-            {/* Center hub */}
-            <circle cx="200" cy="200" r="5" className="radar-center-dot" />
-          </svg>
+        {/* Center hub */}
+        <circle cx="200" cy="200" r="5" className="radar-center-dot" />
+      </svg>
 
-          {/* Animated Detection Points, Pulsing Rings & Moving Target Indicator */}
-          <span className="radar-target is-cyan t1" />
-          <span className="radar-target is-blue t2" />
-          <span className="radar-target is-red t3" />
-          <span className="radar-target is-red t4" />
-          <div className="radar-orbit-track">
-            <span className="radar-moving-target" />
-          </div>
-        </div>
+      {/* Animated Detection Points, Pulsing Rings & Moving Target Indicator */}
+      <span className="radar-target is-cyan t1" />
+      <span className="radar-target is-blue t2" />
+      <span className="radar-target is-red t3" />
+      <span className="radar-target is-red t4" />
+      <div className="radar-orbit-track">
+        <span className="radar-moving-target" />
       </div>
+    </div>
+  );
+}
 
+export default function HeroHeritageSocBg() {
+  const lalibela = useMemo(() => buildBeteGiyorgisBlueprint(), []);
+
+  return (
+    <div className="hero-heritage-bg" aria-hidden="true">
       {/* ===================================================================
-          LEFT SIDE: Full-Height Axum Hawult Architectural Line Art
+          LEFT HALF (50%): Full-Height Axum Hawult Architectural Line Art
           =================================================================== */}
       <div className="hero-heritage-left">
         <svg

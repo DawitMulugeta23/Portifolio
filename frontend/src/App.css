@@ -57,6 +57,63 @@
     radial-gradient(ellipse 88% 76% at 50% 45%, transparent 54%, rgba(219, 228, 246, 0.42) 100%);
 }
 
+.universe-side-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: 48px 48px;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.92) 0%,
+    rgba(0, 0, 0, 0.38) 10%,
+    transparent 22%,
+    transparent 78%,
+    rgba(0, 0, 0, 0.38) 90%,
+    rgba(0, 0, 0, 0.92) 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.92) 0%,
+    rgba(0, 0, 0, 0.38) 10%,
+    transparent 22%,
+    transparent 78%,
+    rgba(0, 0, 0, 0.38) 90%,
+    rgba(0, 0, 0, 0.92) 100%
+  );
+}
+
+.universe-side-grid.is-dark {
+  background-image:
+    linear-gradient(to right, rgba(96, 165, 250, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(96, 165, 250, 0.11) 1px, transparent 1px);
+}
+
+.universe-side-grid.is-light {
+  background-image:
+    linear-gradient(to right, rgba(37, 99, 235, 0.095) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.095) 1px, transparent 1px);
+}
+
+@media (max-width: 767px) {
+  .universe-side-grid {
+    background-size: 36px 36px;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.8) 0%,
+      transparent 14%,
+      transparent 86%,
+      rgba(0, 0, 0, 0.8) 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.8) 0%,
+      transparent 14%,
+      transparent 86%,
+      rgba(0, 0, 0, 0.8) 100%
+    );
+  }
+}
+
 .universe-static-fallback {
   position: absolute;
   inset: 0;

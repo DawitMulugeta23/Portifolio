@@ -21,6 +21,7 @@ export default function UniverseBackground({ isDark = true }) {
         />
       </Suspense>
       <div className={`universe-vignette ${isDark ? "is-dark" : "is-light"}`} />
+      <div className={`universe-side-grid ${isDark ? "is-dark" : "is-light"}`} />
     </div>
   );
 }

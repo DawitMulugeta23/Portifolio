@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 // Pure isometric projection helper for historically accurate Bete Giyorgis blueprint geometry
-function isoPoint(x, z, y, cx = 215, cy = 248) {
+function isoPoint(x, z, y, cx = 215, cy = 362) {
   const px = cx + (x - z) * 12.2;
   const py = cy + (x + z) * 6.2 - y * 12.6;
   return [Number(px.toFixed(1)), Number(py.toFixed(1))];
@@ -54,7 +54,7 @@ function buildBeteGiyorgisBlueprint() {
     crossVertices(L - 1.8, W - 1.48).map(([x, z]) => isoPoint(x, z, roofY + 0.32)),
   );
 
-  // Visible front-facing vertical edges (x + z >= -W or outer silhouette)
+  // Visible front-facing vertical edges
   const verts = crossVertices(L, W);
   const verticalEdges = [];
   const baseEdges = [];
@@ -66,7 +66,6 @@ function buildBeteGiyorgisBlueprint() {
     verticalEdges.push(`M ${top[0]} ${top[1]} L ${bot[0]} ${bot[1]}`);
   });
 
-  // Visible lower perimeter edges of the monolithic body
   const visibleBottomPairs = [
     [11, 0],
     [0, 1],
@@ -102,13 +101,12 @@ function buildBeteGiyorgisBlueprint() {
   // Characteristic Lalibela windows: Aksumite blind-frame lower & ogival upper arch windows
   const windowPaths = [];
   const addWindowOnZFace = (zVal, xCenter, yLow, yHigh) => {
-    // Lower rectangular Aksumite framed window
     const l1 = isoPoint(xCenter - 0.42, zVal, yLow);
     const l2 = isoPoint(xCenter + 0.42, zVal, yLow);
     const l3 = isoPoint(xCenter + 0.42, zVal, yLow + 1.05);
     const l4 = isoPoint(xCenter - 0.42, zVal, yLow + 1.05);
     windowPaths.push(pointsToPath([l1, l2, l3, l4]));
-    // Upper ogival pointed-arch window
+
     const u1 = isoPoint(xCenter - 0.42, zVal, yHigh);
     const u2 = isoPoint(xCenter + 0.42, zVal, yHigh);
     const u3 = isoPoint(xCenter + 0.42, zVal, yHigh + 0.95);
@@ -153,14 +151,12 @@ function buildBeteGiyorgisBlueprint() {
     isoPoint(-pitSize, pitSize, 0),
   ];
 
-  // Back rock walls visible inside the sunken trench
   const trenchOutline = [
     `M ${pitFloorCorners[3][0]} ${pitFloorCorners[3][1]} L ${pitFloorCorners[0][0]} ${pitFloorCorners[0][1]} L ${pitFloorCorners[1][0]} ${pitFloorCorners[1][1]}`,
     `M ${pitCorners[3][0]} ${pitCorners[3][1]} L ${pitCorners[0][0]} ${pitCorners[0][1]} L ${pitCorners[1][0]} ${pitCorners[1][1]}`,
     `M ${pitCorners[0][0]} ${pitCorners[0][1]} L ${pitFloorCorners[0][0]} ${pitFloorCorners[0][1]}`,
     `M ${pitCorners[3][0]} ${pitCorners[3][1]} L ${pitFloorCorners[3][0]} ${pitFloorCorners[3][1]}`,
     `M ${pitCorners[1][0]} ${pitCorners[1][1]} L ${pitFloorCorners[1][0]} ${pitFloorCorners[1][1]}`,
-    // Outer upper rock rim
     `M ${pitCorners[3][0]} ${pitCorners[3][1]} L ${pitCorners[2][0]} ${pitCorners[2][1]} L ${pitCorners[1][0]} ${pitCorners[1][1]}`,
   ].join(" ");
 
@@ -177,19 +173,36 @@ function buildBeteGiyorgisBlueprint() {
   };
 }
 
+function buildRadarTicks() {
+  const ticks = [];
+  for (let i = 0; i < 24; i += 1) {
+    const angle = (i * 15 * Math.PI) / 180;
+    const isMajor = i % 3 === 0;
+    const rInner = isMajor ? 174 : 179;
+    const rOuter = 186;
+    const x1 = (200 + Math.cos(angle) * rInner).toFixed(1);
+    const y1 = (200 + Math.sin(angle) * rInner).toFixed(1);
+    const x2 = (200 + Math.cos(angle) * rOuter).toFixed(1);
+    const y2 = (200 + Math.sin(angle) * rOuter).toFixed(1);
+    ticks.push(`M ${x1} ${y1} L ${x2} ${y2}`);
+  }
+  return ticks.join(" ");
+}
+
 export default function HeroHeritageSocBg() {
   const lalibela = useMemo(() => buildBeteGiyorgisBlueprint(), []);
+  const radarTicks = useMemo(() => buildRadarTicks(), []);
 
   return (
     <div className="hero-unified-bg" aria-hidden="true">
       {/* ===================================================================
-          CENTER: Animated Cybersecurity SOC Environment (HTML/CSS + SVG)
+          CENTER: Animated Cybersecurity SOC Environment + Centered Radar
           =================================================================== */}
       <div className="hero-soc-stage">
         <div className="hero-soc-grid" />
         <div className="hero-soc-scanline" />
 
-        {/* Subtle server rack LED rails flanking center */}
+        {/* Subtle Server Rack LED Rails */}
         <div className="hero-soc-rack is-left">
           <span className="soc-led is-cyan" />
           <span className="soc-led is-blue" />
@@ -205,7 +218,7 @@ export default function HeroHeritageSocBg() {
           <span className="soc-led is-blue" />
         </div>
 
-        {/* Floating Simulated Monitoring Screens */}
+        {/* Supporting Monitoring Screens positioned away from the center radar */}
         <div className="hero-soc-screen is-telemetry">
           <div className="soc-screen-head">
             <span className="soc-dot is-cyan" />
@@ -242,67 +255,98 @@ export default function HeroHeritageSocBg() {
           </div>
         </div>
 
-        <div className="hero-soc-screen is-radar">
-          <div className="soc-screen-head">
-            <span className="soc-dot is-red" />
-            <span>THREAT RADAR</span>
-          </div>
-          <div className="soc-radar-scope">
-            <span className="soc-radar-ring r1" />
-            <span className="soc-radar-ring r2" />
-            <span className="soc-radar-sweep" />
-            <span className="soc-radar-blip b-cyan" />
-            <span className="soc-radar-blip b-red" />
-          </div>
-        </div>
-
-        {/* Animated SVG Network Topology + Moving Data Packets */}
+        {/* Network Topology SVG fanning across the SOC canvas */}
         <svg
           className="hero-soc-topology"
-          viewBox="0 0 760 440"
+          viewBox="0 0 800 500"
           fill="none"
           preserveAspectRatio="xMidYMid slice"
         >
-          {/* Base static topology links */}
           <g className="soc-topo-links">
-            <path d="M120 130 L265 95 L410 145 L560 95 L645 190" />
-            <path d="M120 130 L195 255 L350 225 L505 270 L645 190" />
-            <path d="M265 95 L350 225 L410 145" />
-            <path d="M195 255 L290 355 L465 340 L505 270" />
-            <path d="M350 225 L465 340" />
+            <path d="M90 120 L250 185 L400 250 L550 185 L710 120" />
+            <path d="M90 380 L250 315 L400 250 L550 315 L710 380" />
+            <path d="M250 185 L250 315 M550 185 L550 315" />
+            <path d="M165 250 L400 250 L635 250" />
           </g>
-
-          {/* Animated traveling packet dashes */}
           <g className="soc-topo-packets">
-            <path className="packet-flow p1" d="M120 130 L265 95 L410 145 L560 95 L645 190" />
-            <path className="packet-flow p2" d="M195 255 L350 225 L505 270 L645 190" />
-            <path className="packet-flow p3" d="M290 355 L465 340 L505 270" />
+            <path className="packet-flow p1" d="M90 120 L250 185 L400 250 L550 185 L710 120" />
+            <path className="packet-flow p2" d="M90 380 L250 315 L400 250 L550 315 L710 380" />
+            <path className="packet-flow p3" d="M165 250 L400 250 L635 250" />
           </g>
-
-          {/* Network nodes */}
           <g className="soc-topo-nodes">
-            <circle cx="120" cy="130" r="4" className="topo-node is-cyan" />
-            <circle cx="265" cy="95" r="4.5" className="topo-node is-blue" />
-            <circle cx="410" cy="145" r="5" className="topo-node is-cyan" />
-            <circle cx="560" cy="95" r="4" className="topo-node is-red" />
-            <circle cx="645" cy="190" r="4.5" className="topo-node is-blue" />
-            <circle cx="195" cy="255" r="4.5" className="topo-node is-cyan" />
-            <circle cx="350" cy="225" r="5.5" className="topo-node is-blue" />
-            <circle cx="505" cy="270" r="4.5" className="topo-node is-cyan" />
-            <circle cx="290" cy="355" r="4" className="topo-node is-blue" />
-            <circle cx="465" cy="340" r="4" className="topo-node is-red" />
+            <circle cx="90" cy="120" r="3.5" className="topo-node is-cyan" />
+            <circle cx="250" cy="185" r="4" className="topo-node is-blue" />
+            <circle cx="550" cy="185" r="4" className="topo-node is-red" />
+            <circle cx="710" cy="120" r="3.5" className="topo-node is-cyan" />
+            <circle cx="90" cy="380" r="3.5" className="topo-node is-blue" />
+            <circle cx="250" cy="315" r="4" className="topo-node is-cyan" />
+            <circle cx="550" cy="315" r="4" className="topo-node is-blue" />
+            <circle cx="710" cy="380" r="3.5" className="topo-node is-red" />
+            <circle cx="165" cy="250" r="3.5" className="topo-node is-cyan" />
+            <circle cx="635" cy="250" r="3.5" className="topo-node is-cyan" />
           </g>
         </svg>
+
+        {/* Dedicated Circular Cybersecurity Radar centered exactly at 50% / 50% */}
+        <div className="hero-soc-radar-wrap">
+          <div className="hero-soc-radar-sweep" />
+          <div className="hero-soc-radar-beam" />
+
+          <svg
+            className="hero-soc-radar-svg"
+            viewBox="0 0 400 400"
+            fill="none"
+            preserveAspectRatio="xMidYMid meet"
+          >
+            {/* Outer & concentric circular radar rings */}
+            <circle cx="200" cy="200" r="186" className="radar-ring is-outer" />
+            <circle cx="200" cy="200" r="142" className="radar-ring is-mid" />
+            <circle cx="200" cy="200" r="96" className="radar-ring is-inner" />
+            <circle cx="200" cy="200" r="50" className="radar-ring is-core" />
+
+            {/* Crosshairs & diagonal radial grid divisions */}
+            <path d="M14 200 H386 M200 14 V386" className="radar-crosshair" />
+            <path d="M68 68 L332 332 M332 68 L68 332" className="radar-radial" />
+
+            {/* Perimeter degree ticks */}
+            <path d={radarTicks} className="radar-ticks" />
+
+            {/* Network nodes connected directly to the radar */}
+            <g className="radar-node-links">
+              <path d="M200 58 L268 132 L342 200" />
+              <path d="M104 200 L150 264 L200 342" />
+              <path d="M296 104 L235 165" />
+            </g>
+            <circle cx="200" cy="58" r="4" className="radar-net-node is-cyan" />
+            <circle cx="342" cy="200" r="4" className="radar-net-node is-blue" />
+            <circle cx="104" cy="200" r="4" className="radar-net-node is-cyan" />
+            <circle cx="200" cy="342" r="4" className="radar-net-node is-blue" />
+            <circle cx="296" cy="104" r="4" className="radar-net-node is-cyan" />
+
+            {/* Center hub */}
+            <circle cx="200" cy="200" r="5" className="radar-center-dot" />
+          </svg>
+
+          {/* Animated Detection Points, Pulsing Rings & Moving Target Indicator */}
+          <span className="radar-target is-cyan t1" />
+          <span className="radar-target is-blue t2" />
+          <span className="radar-target is-red t3" />
+          <span className="radar-target is-red t4" />
+          <div className="radar-orbit-track">
+            <span className="radar-moving-target" />
+          </div>
+        </div>
       </div>
 
       {/* ===================================================================
-          LEFT SIDE: Axum Hawult (Obelisks / Stelae) Architectural Line Art
+          LEFT SIDE: Full-Height Axum Hawult Architectural Line Art
           =================================================================== */}
       <div className="hero-heritage-left">
         <svg
           className="hero-axum-svg"
           viewBox="0 0 340 660"
           fill="none"
+          preserveAspectRatio="xMinYMid meet"
           xmlns="http://www.w3.org/2000/svg"
         >
           {/* Secondary recessed Aksumite stele on far left */}
@@ -310,62 +354,57 @@ export default function HeroHeritageSocBg() {
             <path
               pathLength="100"
               className="sketch-line d2"
-              d="M42 585 L50 232 A 19 22 0 0 1 88 232 L96 585 Z"
+              d="M36 604 L46 218 A 20 24 0 0 1 86 218 L96 604 Z"
             />
             <path
               pathLength="100"
               className="sketch-line d3"
-              d="M30 585 H108 M24 600 H114 M47 288 H91 M46 348 H92 M45 410 H93 M44 474 H94"
+              d="M24 604 H108 M18 620 H114 M43 278 H89 M42 342 H90 M40 408 H92 M39 476 H93"
             />
-            <circle cx="69" cy="226" r="5.5" pathLength="100" className="sketch-line d4" />
+            <circle cx="66" cy="212" r="6" pathLength="100" className="sketch-line d4" />
           </g>
 
-          {/* Primary Great Axum Stele (Hawult) */}
+          {/* Primary Great Axum Stele (Hawult) spanning full viewport height */}
           <g className="heritage-stroke-primary">
-            {/* Tapered shaft + authentic rounded semicircular Aksumite apex */}
             <path
               pathLength="100"
               className="sketch-line d1"
-              d="M148 590 L164 82 A 34 38 0 0 1 232 82 L248 590 Z"
+              d="M142 608 L160 66 A 36 42 0 0 1 232 66 L250 608 Z"
             />
-            {/* Inner vertical recessed side bevel line */}
             <path
               pathLength="100"
               className="sketch-line d2"
-              d="M158 584 L172 90 M238 584 L224 90"
+              d="M153 602 L169 75 M239 602 L223 75"
             />
-            {/* Solar / crescent disc reliefs on rounded crown */}
-            <circle cx="198" cy="74" r="11" pathLength="100" className="sketch-line d3" />
-            <circle cx="198" cy="74" r="5.5" pathLength="100" className="sketch-line d4" />
+            <circle cx="196" cy="58" r="11.5" pathLength="100" className="sketch-line d3" />
+            <circle cx="196" cy="58" r="5.5" pathLength="100" className="sketch-line d4" />
 
             {/* Aksumite stepped offering plinth (meqdem) */}
             <path
               pathLength="100"
               className="sketch-line d2"
-              d="M132 590 H264 V608 H132 Z M116 608 H280 V628 H116 Z"
+              d="M124 608 H268 V626 H124 Z M106 626 H286 V646 H106 Z"
             />
 
             {/* False Aksumite doorway portal at base */}
             <path
               pathLength="100"
               className="sketch-line d3"
-              d="M174 590 V520 H222 V590 M181 590 V528 H215 V590 M198 528 V590"
+              d="M170 608 V534 H222 V608 M178 608 V542 H214 V608 M196 542 V608"
             />
 
-            {/* Stacked architectural stories: horizontal stringcourses + projecting monkey-head beam ends + blind windows */}
-            {[468, 412, 356, 300, 244, 188, 134].map((y, idx) => {
-              const halfSpan = 45 - idx * 2.3;
-              const leftX = 198 - halfSpan;
-              const rightX = 198 + halfSpan;
+            {/* Stacked architectural stories */}
+            {[480, 420, 360, 300, 240, 180, 122].map((y, idx) => {
+              const halfSpan = 48 - idx * 2.5;
+              const leftX = 196 - halfSpan;
+              const rightX = 196 + halfSpan;
               return (
                 <g key={y}>
-                  {/* Horizontal Aksumite timber stringcourse */}
                   <path
                     pathLength="100"
                     className={`sketch-line d${(idx % 3) + 2}`}
                     d={`M ${leftX - 5} ${y} H ${rightX + 5} M ${leftX - 5} ${y + 7} H ${rightX + 5}`}
                   />
-                  {/* Projecting square Aksumite corner beam-ends (re'se hibe) */}
                   <rect
                     x={leftX - 7}
                     y={y - 1}
@@ -382,55 +421,60 @@ export default function HeroHeritageSocBg() {
                     pathLength="100"
                     className="sketch-line d4"
                   />
-                  {/* Twin recessed blind windows above each story band */}
                   {idx < 6 && (
                     <path
                       pathLength="100"
                       className="sketch-line d3"
-                      d={`M ${198 - halfSpan * 0.58} ${y - 34} h 14 v 24 h -14 z M ${
-                        198 + halfSpan * 0.58 - 14
-                      } ${y - 34} h 14 v 24 h -14 z`}
+                      d={`M ${196 - halfSpan * 0.58} ${y - 35} h 14 v 25 h -14 z M ${
+                        196 + halfSpan * 0.58 - 14
+                      } ${y - 35} h 14 v 25 h -14 z`}
                     />
                   )}
                 </g>
               );
             })}
 
-            {/* Subtle Aksumite stepped geometric pattern accent along the base */}
             <path
               pathLength="100"
               className="sketch-line d4"
-              d="M28 628 H312 M72 628 l10 -10 l10 10 l10 -10 l10 10 M240 628 l10 -10 l10 10 l10 -10 l10 10"
+              d="M22 646 H318 M68 646 l10 -10 l10 10 l10 -10 l10 10 M238 646 l10 -10 l10 10 l10 -10 l10 10"
             />
           </g>
         </svg>
       </div>
 
       {/* ===================================================================
-          RIGHT SIDE: Lalibela Bete Giyorgis Architectural Line Art
+          RIGHT SIDE: Full-Height Lalibela Bete Giyorgis Architectural Line Art
           =================================================================== */}
       <div className="hero-heritage-right">
         <svg
           className="hero-lalibela-svg"
-          viewBox="0 0 430 430"
+          viewBox="0 0 430 660"
           fill="none"
+          preserveAspectRatio="xMaxYMid meet"
           xmlns="http://www.w3.org/2000/svg"
         >
-          {/* Sunken volcanic rock-cut courtyard pit outline */}
+          {/* Full-height Lalibela rock-cut canyon strata & architectural elevation lines */}
           <g className="heritage-stroke-secondary">
+            <path
+              pathLength="100"
+              className="sketch-line d3"
+              d="M72 32 H396 M112 64 H396 M148 96 H396 M378 32 V628 M346 64 V185 M346 495 V628 M68 588 H396 M40 628 H396"
+            />
+            <path
+              pathLength="100"
+              className="sketch-line d4"
+              d="M205 24 V145 M205 515 V636 M172 628 l10 -10 l10 10 l10 -10 l10 10"
+            />
             <path pathLength="100" className="sketch-line d2" d={lalibela.trenchOutline} />
           </g>
 
-          {/* Monolithic cruciform church of Bete Giyorgis */}
+          {/* Monolithic cruciform church of Bete Giyorgis centered vertically */}
           <g className="heritage-stroke-primary">
-            {/* Three stepped cruciform plinths */}
             <path pathLength="100" className="sketch-line d2" d={lalibela.plinths} />
-            {/* Monolithic cruciform body walls & base edges */}
             <path pathLength="100" className="sketch-line d1" d={lalibela.verticalEdges} />
             <path pathLength="100" className="sketch-line d2" d={lalibela.baseEdges} />
-            {/* Aksumite lower & ogival pointed-arch upper windows */}
             <path pathLength="100" className="sketch-line d3" d={lalibela.windows} />
-            {/* Iconic carved concentric Greek-cross roof */}
             <path pathLength="100" className="sketch-line d1" d={lalibela.roofOuter} />
             <path pathLength="100" className="sketch-line d2" d={lalibela.roofCross1} />
             <path pathLength="100" className="sketch-line d3" d={lalibela.roofCross2} />

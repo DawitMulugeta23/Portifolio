@@ -144,48 +144,65 @@
    ========================================================================== */
 
 .hero-unified-bg {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
   pointer-events: none;
   overflow: hidden;
 }
 
-/* LEFT: Axum Hawult SVG Line Art */
+/* LEFT: Full-Height Axum Hawult SVG Line Art */
 .hero-heritage-left {
   position: absolute;
-  left: clamp(-24px, -1vw, 8px);
-  bottom: 0;
-  width: clamp(190px, 23vw, 350px);
-  height: min(92%, 680px);
+  left: clamp(0px, 0.8vw, 16px);
+  top: 50%;
+  transform: translateY(-50%);
+  height: 100vh;
+  height: 100dvh;
+  width: auto;
+  max-width: 32vw;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
+  justify-content: flex-start;
   opacity: 0.44;
-  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.96) 35%, transparent 98%);
-  mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.96) 35%, transparent 98%);
+  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.96) 42%, transparent 98%);
+  mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.96) 42%, transparent 98%);
 }
 
 .hero-axum-svg {
-  width: 100%;
   height: 100%;
+  width: auto;
+  max-width: 100%;
+  display: block;
   filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.18));
 }
 
-/* RIGHT: Lalibela Bete Giyorgis SVG Line Art */
+/* RIGHT: Full-Height Lalibela Bete Giyorgis SVG Line Art */
 .hero-heritage-right {
   position: absolute;
-  right: clamp(-24px, -1vw, 12px);
-  bottom: clamp(10px, 3vh, 36px);
-  width: clamp(220px, 28vw, 430px);
-  aspect-ratio: 1 / 1;
-  opacity: 0.4;
-  -webkit-mask-image: radial-gradient(ellipse 85% 85% at 62% 55%, rgba(0, 0, 0, 0.95) 38%, transparent 98%);
-  mask-image: radial-gradient(ellipse 85% 85% at 62% 55%, rgba(0, 0, 0, 0.95) 38%, transparent 98%);
+  right: clamp(0px, 0.8vw, 16px);
+  top: 50%;
+  transform: translateY(-50%);
+  height: 100vh;
+  height: 100dvh;
+  width: auto;
+  max-width: 34vw;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  opacity: 0.42;
+  -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 44%, transparent 98%);
+  mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 44%, transparent 98%);
 }
 
 .hero-lalibela-svg {
-  width: 100%;
   height: 100%;
+  width: auto;
+  max-width: 100%;
+  display: block;
   filter: drop-shadow(0 0 12px rgba(217, 119, 6, 0.16));
 }
 
@@ -206,7 +223,7 @@
 
 .theme-light .hero-heritage-left,
 .theme-light .hero-heritage-right {
-  opacity: 0.3;
+  opacity: 0.28;
 }
 
 .theme-light .heritage-stroke-primary {
@@ -253,45 +270,43 @@
   }
 }
 
-/* CENTER: Animated Cybersecurity SOC Environment */
+/* CENTER: Animated Cybersecurity SOC Environment + Exact Centered Radar */
 .hero-soc-stage {
   position: absolute;
-  inset: 0 14%;
+  inset: 0;
   overflow: hidden;
-  opacity: 0.66;
-  -webkit-mask-image: radial-gradient(ellipse 82% 84% at 50% 50%, rgba(0, 0, 0, 0.95) 45%, transparent 98%);
-  mask-image: radial-gradient(ellipse 82% 84% at 50% 50%, rgba(0, 0, 0, 0.95) 45%, transparent 98%);
+  opacity: 0.72;
 }
 
 .theme-light .hero-soc-stage {
-  opacity: 0.42;
+  opacity: 0.44;
 }
 
 .hero-soc-grid {
   position: absolute;
-  inset: 0;
+  inset: 0 12%;
   background-image:
-    linear-gradient(to right, rgba(34, 211, 238, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(59, 130, 246, 0.055) 1px, transparent 1px);
-  background-size: 42px 42px;
-  transform: perspective(700px) rotateX(22deg) scale(1.12);
-  transform-origin: center 65%;
+    linear-gradient(to right, rgba(34, 211, 238, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 74% 78% at 50% 50%, rgba(0, 0, 0, 0.9) 35%, transparent 96%);
+  mask-image: radial-gradient(ellipse 74% 78% at 50% 50%, rgba(0, 0, 0, 0.9) 35%, transparent 96%);
 }
 
 .hero-soc-scanline {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 16%;
+  right: 16%;
   height: 2px;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(34, 211, 238, 0.35) 35%,
-    rgba(59, 130, 246, 0.45) 50%,
-    rgba(34, 211, 238, 0.35) 65%,
+    rgba(34, 211, 238, 0.32) 35%,
+    rgba(59, 130, 246, 0.42) 50%,
+    rgba(34, 211, 238, 0.32) 65%,
     transparent 100%
   );
-  box-shadow: 0 0 16px rgba(34, 211, 238, 0.3);
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.28);
   animation: socScanSweep 8.5s linear infinite;
 }
 
@@ -312,27 +327,27 @@
   }
 }
 
-/* Server rack LED rails */
+/* Server rack LED rails flanking SOC core */
 .hero-soc-rack {
   position: absolute;
-  top: 24%;
-  bottom: 22%;
+  top: 26%;
+  bottom: 24%;
   width: 12px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: 12px 3px;
   border-radius: 6px;
-  border: 1px solid rgba(59, 130, 246, 0.18);
-  background: rgba(6, 10, 22, 0.45);
+  border: 1px solid rgba(59, 130, 246, 0.16);
+  background: rgba(6, 10, 22, 0.42);
 }
 
 .hero-soc-rack.is-left {
-  left: 3%;
+  left: 19%;
 }
 
 .hero-soc-rack.is-right {
-  right: 3%;
+  right: 19%;
 }
 
 .soc-led {
@@ -369,12 +384,12 @@
   }
 }
 
-/* Floating Simulated SOC Monitoring Screens */
+/* Supporting SOC Monitoring Screens (kept clear of center radar) */
 .hero-soc-screen {
   position: absolute;
   border-radius: 10px;
   border: 1px solid rgba(34, 211, 238, 0.18);
-  background: rgba(6, 11, 24, 0.56);
+  background: rgba(6, 11, 24, 0.52);
   backdrop-filter: blur(4px);
   padding: 8px 10px;
   box-shadow: 0 0 24px rgba(34, 211, 238, 0.06);
@@ -386,24 +401,17 @@
 }
 
 .hero-soc-screen.is-telemetry {
-  top: 15%;
-  left: 11%;
-  width: 148px;
+  top: 13%;
+  left: 22%;
+  width: 146px;
   animation: socFloatA 7s ease-in-out infinite;
 }
 
 .hero-soc-screen.is-events {
-  top: 13%;
-  left: 44%;
-  width: 176px;
+  bottom: 13%;
+  right: 22%;
+  width: 172px;
   animation: socFloatB 8.2s ease-in-out infinite;
-}
-
-.hero-soc-screen.is-radar {
-  bottom: 16%;
-  left: 38%;
-  width: 136px;
-  animation: socFloatA 9s ease-in-out infinite reverse;
 }
 
 @keyframes socFloatA {
@@ -455,10 +463,6 @@
 
 .soc-dot.is-blue {
   background: #3b82f6;
-}
-
-.soc-dot.is-red {
-  background: #ef4444;
 }
 
 .soc-bars {
@@ -537,34 +541,58 @@
   background: rgba(239, 68, 68, 0.55);
 }
 
-/* Radar HUD */
-.soc-radar-scope {
+/* Dedicated Circular Central SOC Radar */
+.hero-soc-radar-wrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(270px, 46vmin, 540px);
+  aspect-ratio: 1 / 1;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.hero-soc-radar-svg {
   position: relative;
-  width: 64px;
-  height: 64px;
-  margin: 0 auto;
-  border-radius: 999px;
-  border: 1px solid rgba(34, 211, 238, 0.3);
-  overflow: hidden;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
-.soc-radar-ring {
+.hero-soc-radar-sweep {
   position: absolute;
-  inset: 12px;
+  inset: 3.5%;
+  z-index: 1;
   border-radius: 999px;
-  border: 1px dashed rgba(59, 130, 246, 0.35);
+  background: conic-gradient(
+    from -90deg,
+    rgba(34, 211, 238, 0.34) 0deg,
+    rgba(59, 130, 246, 0.14) 36deg,
+    transparent 76deg
+  );
+  animation: socRadarSpin 5.4s linear infinite;
 }
 
-.soc-radar-ring.r2 {
-  inset: 23px;
-}
-
-.soc-radar-sweep {
+.hero-soc-radar-beam {
   position: absolute;
-  inset: 0;
+  inset: 3.5%;
+  z-index: 2;
   border-radius: 999px;
-  background: conic-gradient(from 0deg, rgba(34, 211, 238, 0.42), transparent 65deg);
-  animation: socRadarSpin 4.5s linear infinite;
+  animation: socRadarSpin 5.4s linear infinite;
+}
+
+.hero-soc-radar-beam::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1.5px;
+  height: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(34, 211, 238, 0.85), rgba(34, 211, 238, 0.08));
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.7);
 }
 
 @keyframes socRadarSpin {
@@ -573,39 +601,158 @@
   }
 }
 
-.soc-radar-blip {
+.radar-ring {
+  stroke: rgba(59, 130, 246, 0.34);
+  stroke-width: 1.1;
+}
+
+.radar-ring.is-outer {
+  stroke: rgba(34, 211, 238, 0.48);
+  stroke-width: 1.4;
+}
+
+.radar-ring.is-mid {
+  stroke-dasharray: 4 5;
+}
+
+.radar-ring.is-core {
+  stroke: rgba(34, 211, 238, 0.42);
+}
+
+.radar-crosshair {
+  stroke: rgba(34, 211, 238, 0.26);
+  stroke-width: 1;
+}
+
+.radar-radial {
+  stroke: rgba(59, 130, 246, 0.18);
+  stroke-width: 0.9;
+  stroke-dasharray: 3 5;
+}
+
+.radar-ticks {
+  stroke: rgba(34, 211, 238, 0.46);
+  stroke-width: 1.1;
+}
+
+.radar-node-links path {
+  stroke: rgba(34, 211, 238, 0.3);
+  stroke-width: 1;
+}
+
+.radar-net-node.is-cyan {
+  fill: #22d3ee;
+}
+
+.radar-net-node.is-blue {
+  fill: #3b82f6;
+}
+
+.radar-center-dot {
+  fill: #22d3ee;
+}
+
+/* Radar detection targets + expanding pulse rings */
+.radar-target {
   position: absolute;
-  width: 5px;
-  height: 5px;
+  z-index: 3;
+  width: 7px;
+  height: 7px;
   border-radius: 999px;
-  animation: socLedPulse 1.8s ease-in-out infinite;
+  transform: translate(-50%, -50%);
 }
 
-.soc-radar-blip.b-cyan {
-  top: 22%;
-  left: 62%;
+.radar-target::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1.2px solid currentColor;
+  animation: radarPingRing 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.radar-target.is-cyan {
+  color: #22d3ee;
   background: #22d3ee;
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.85);
 }
 
-.soc-radar-blip.b-red {
-  bottom: 26%;
-  left: 30%;
+.radar-target.is-blue {
+  color: #60a5fa;
+  background: #60a5fa;
+  box-shadow: 0 0 10px rgba(96, 165, 250, 0.85);
+}
+
+.radar-target.is-red {
+  color: #ef4444;
   background: #ef4444;
-  animation-delay: 0.6s;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.9);
+}
+
+.radar-target.t1 { top: 27%; left: 64%; }
+.radar-target.t2 { top: 68%; left: 31%; }
+.radar-target.t2::after { animation-delay: 0.7s; }
+.radar-target.t3 { top: 34%; left: 32%; }
+.radar-target.t3::after { animation-delay: 1.2s; animation-duration: 2.1s; }
+.radar-target.t4 { top: 64%; left: 69%; }
+.radar-target.t4::after { animation-delay: 1.8s; animation-duration: 2.2s; }
+
+@keyframes radarPingRing {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.radar-orbit-track {
+  position: absolute;
+  inset: 26%;
+  z-index: 3;
+  border-radius: 999px;
+  animation: socRadarSpin 11s linear infinite reverse;
+}
+
+.radar-moving-target {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  background: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.95);
+}
+
+.theme-light .radar-ring {
+  stroke: rgba(37, 99, 235, 0.34);
+}
+
+.theme-light .radar-ring.is-outer {
+  stroke: rgba(2, 132, 199, 0.45);
+}
+
+.theme-light .radar-crosshair,
+.theme-light .radar-ticks {
+  stroke: rgba(2, 132, 199, 0.34);
 }
 
 /* Network Topology SVG */
 .hero-soc-topology {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  inset: 0 12%;
+  width: 76%;
   height: 100%;
-  opacity: 0.52;
+  opacity: 0.46;
 }
 
 .soc-topo-links path {
-  stroke: rgba(59, 130, 246, 0.28);
-  stroke-width: 1.1;
+  stroke: rgba(59, 130, 246, 0.24);
+  stroke-width: 1.05;
 }
 
 .packet-flow {
@@ -652,41 +799,54 @@
 
 @media (max-width: 1023px) {
   .hero-heritage-left {
-    width: clamp(140px, 24vw, 220px);
+    max-width: 28vw;
     opacity: 0.34;
   }
 
   .hero-heritage-right {
-    width: clamp(170px, 28vw, 260px);
+    max-width: 30vw;
     opacity: 0.32;
   }
 
-  .hero-soc-stage {
-    inset: 0 6%;
+  .hero-soc-radar-wrap {
+    width: clamp(250px, 44vmin, 420px);
   }
 
+  .hero-soc-rack,
   .hero-soc-screen.is-events {
     display: none;
+  }
+
+  .hero-soc-screen.is-telemetry {
+    left: 14%;
   }
 }
 
 @media (max-width: 767px) {
   .hero-heritage-left {
-    width: 130px;
-    left: -18px;
-    opacity: 0.24;
+    left: -14px;
+    max-width: 30vw;
+    opacity: 0.22;
   }
 
   .hero-heritage-right {
-    width: 155px;
-    right: -18px;
-    bottom: 12px;
-    opacity: 0.24;
+    right: -14px;
+    max-width: 32vw;
+    opacity: 0.22;
   }
 
   .hero-soc-stage {
-    inset: 0;
     opacity: 0.42;
+  }
+
+  .hero-soc-radar-wrap {
+    width: clamp(220px, 58vw, 320px);
+  }
+
+  .hero-soc-topology {
+    inset: 0;
+    width: 100%;
+    opacity: 0.28;
   }
 
   .hero-soc-screen,

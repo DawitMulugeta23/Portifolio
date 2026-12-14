@@ -333,7 +333,7 @@
   top: 50%;
   transform: translate(-50%, -50%);
   z-index: 0;
-  width: min(88cqw, 88cqh, 28rem);
+  width: min(88cqw, 88cqh, 31.5rem);
   height: auto;
   aspect-ratio: 1 / 1;
   border-radius: 999px;
@@ -1163,7 +1163,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  max-width: clamp(280px, 28.5vw, 412px);
+  max-width: clamp(265px, 26.5vw, 392px);
   min-width: 0;
   pointer-events: auto;
 }
@@ -1366,7 +1366,7 @@
   top: 44%;
   transform: translate(-50%, -50%);
   z-index: 3;
-  width: min(36.3vw, 59.4vh, 30.8rem);
+  width: min(39.5vw, 65vh, 34.5rem);
   min-width: 0;
   max-width: calc(100% - 32px);
   display: flex;
@@ -3561,7 +3561,7 @@
   }
 
   .hero-stage-frame {
-    width: min(100%, clamp(314px, 59vw, 27.5rem));
+    width: min(100%, clamp(340px, 66vw, 31rem));
     aspect-ratio: 1 / 1;
   }
 
@@ -3591,7 +3591,7 @@
   }
 
   .hero-stage-frame {
-    width: min(100%, clamp(270px, 70vw, 340px));
+    width: min(100%, clamp(290px, 78vw, 376px));
   }
 
   .about-metrics-strip {

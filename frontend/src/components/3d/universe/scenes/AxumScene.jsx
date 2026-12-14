@@ -66,7 +66,7 @@ const SUNBEAM_FRAGMENT = `
   varying vec2 vUv;
 
   void main() {
-    float across = sin(clamp(vUv.x, 0.0, 1.0) * 3.14159265);
+    float across = max(sin(clamp(vUv.x, 0.0, 1.0) * 3.14159265), 0.0001);
     float along = smoothstep(0.0, 0.25, vUv.y) * (1.0 - smoothstep(0.35, 1.0, vUv.y));
     float shimmer = 0.88 + 0.12 * sin(uTime * 0.35 + vUv.x * 5.0);
     float alpha = pow(across, 2.2) * along * shimmer * uOpacity;

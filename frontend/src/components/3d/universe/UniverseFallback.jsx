@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-function createFallbackStars(count, isDark) {
+function createFallbackStars(count, isDark, scene) {
   const stars = [];
   let state = 982451;
   const rand = () => {
@@ -8,9 +8,22 @@ function createFallbackStars(count, isDark) {
     return state / 4294967296;
   };
 
-  const colors = isDark
-    ? ["#ffffff", "#cbd5e1", "#93c5fd", "#c4b5fd", "#bae6fd"]
-    : ["#3b82f6", "#4f46e5", "#6d28d9", "#475569", "#0284c7"];
+  const palettes = {
+    universe: isDark
+      ? ["#ffffff", "#cbd5e1", "#93c5fd", "#c4b5fd", "#bae6fd"]
+      : ["#3b82f6", "#4f46e5", "#6d28d9", "#475569", "#0284c7"],
+    axum: isDark
+      ? ["#fbbf24", "#f59e0b", "#fef3c7", "#d97706"]
+      : ["#b45309", "#92400e", "#d97706"],
+    lalibela: isDark
+      ? ["#fcd34d", "#f59e0b", "#fb923c", "#fde68a"]
+      : ["#92400e", "#b45309", "#78350f"],
+    soc: isDark
+      ? ["#22d3ee", "#3b82f6", "#93c5fd", "#ef4444"]
+      : ["#0284c7", "#2563eb", "#1d4ed8", "#dc2626"],
+  };
+
+  const colors = palettes[scene] || palettes.universe;
 
   for (let i = 0; i < count; i += 1) {
     stars.push({
@@ -25,12 +38,12 @@ function createFallbackStars(count, isDark) {
   return stars;
 }
 
-export default function UniverseFallback({ isDark = true }) {
-  const stars = useMemo(() => createFallbackStars(110, isDark), [isDark]);
+export default function UniverseFallback({ isDark = true, scene = "universe" }) {
+  const stars = useMemo(() => createFallbackStars(110, isDark, scene), [isDark, scene]);
 
   return (
     <div
-      className={`universe-static-fallback ${isDark ? "is-dark" : "is-light"}`}
+      className={`universe-static-fallback scene-${scene} ${isDark ? "is-dark" : "is-light"}`}
       aria-hidden="true"
     >
       <svg

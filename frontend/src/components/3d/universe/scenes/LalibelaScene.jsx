@@ -77,7 +77,7 @@ const RAY_FRAGMENT = `
   varying vec2 vUv;
 
   void main() {
-    float across = sin(clamp(vUv.x, 0.0, 1.0) * 3.14159265);
+    float across = max(sin(clamp(vUv.x, 0.0, 1.0) * 3.14159265), 0.0001);
     float along = smoothstep(0.0, 0.28, vUv.y) * (1.0 - smoothstep(0.45, 1.0, vUv.y));
     float breath = 0.86 + 0.14 * sin(uTime * 0.4 + vUv.x * 4.0);
     gl_FragColor = vec4(uColor, pow(across, 2.0) * along * breath * uOpacity);

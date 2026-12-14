@@ -1,10 +1,12 @@
-import { Component, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Component, Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 
-import CosmicNebula from "./CosmicNebula";
-import ShootingStars from "./ShootingStars";
-import StarLayers from "./StarLayers";
 import UniverseFallback from "./UniverseFallback";
+import UniverseScene from "./scenes/UniverseScene";
+
+const AxumScene = lazy(() => import("./scenes/AxumScene"));
+const LalibelaScene = lazy(() => import("./scenes/LalibelaScene"));
+const CyberSocScene = lazy(() => import("./scenes/CyberSocScene"));
 
 function checkWebGLSupport() {
   if (typeof window === "undefined" || typeof document === "undefined") return false;
@@ -46,7 +48,7 @@ function InvalidateOnChange({ deps }) {
   return null;
 }
 
-function UniverseCameraRig({ pointerRef, scrollRef, reducedMotion, tier }) {
+function UniverseCameraRig({ pointerRef, scrollRef, reducedMotion, tier, scene }) {
   useFrame((state, delta) => {
     if (reducedMotion) return;
 
@@ -57,8 +59,10 @@ function UniverseCameraRig({ pointerRef, scrollRef, reducedMotion, tier }) {
     const driftX = Math.sin(t * 0.085) * 0.16;
     const driftY = Math.cos(t * 0.065) * 0.11;
 
+    const sceneYBias = scene === "lalibela" ? 0.6 : scene === "axum" ? 0.25 : 0;
     const targetX = driftX + pointerRef.current.x * 0.48 * parallaxScale;
-    const targetY = driftY - pointerRef.current.y * 0.3 * parallaxScale - scrollRef.current * 0.95;
+    const targetY =
+      sceneYBias + driftY - pointerRef.current.y * 0.3 * parallaxScale - scrollRef.current * 0.95;
     const targetZ = 12 - scrollRef.current * 1.5;
 
     const ease = 1 - Math.exp(-3.2 * Math.min(delta, 0.1));
@@ -72,6 +76,7 @@ function UniverseCameraRig({ pointerRef, scrollRef, reducedMotion, tier }) {
 }
 
 export default function UniverseCanvas({
+  scene = "universe",
   isDark = true,
   isMobile = false,
   isTablet = false,
@@ -82,6 +87,9 @@ export default function UniverseCanvas({
   const pointerRef = useRef({ x: 0, y: 0 });
   const scrollRef = useRef(0);
   const [contextLost, setContextLost] = useState(false);
+  const [isPageVisible, setIsPageVisible] = useState(() =>
+    typeof document === "undefined" ? true : document.visibilityState !== "hidden",
+  );
 
   const webglSupported = useMemo(() => checkWebGLSupport(), []);
 
@@ -105,6 +113,14 @@ export default function UniverseCanvas({
           : tier === "laptop"
             ? 1.5
             : 1.75;
+
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      setIsPageVisible(document.visibilityState !== "hidden");
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
+  }, []);
 
   useEffect(() => {
     const onPointerMove = (event) => {
@@ -134,17 +150,19 @@ export default function UniverseCanvas({
   }, [tier, reducedMotion]);
 
   if (!webglSupported || contextLost) {
-    return <UniverseFallback isDark={isDark} />;
+    return <UniverseFallback isDark={isDark} scene={scene} />;
   }
 
+  const pauseLoop = reducedMotion || !isPageVisible;
+
   return (
-    <UniverseErrorBoundary fallback={<UniverseFallback isDark={isDark} />}>
+    <UniverseErrorBoundary fallback={<UniverseFallback isDark={isDark} scene={scene} />}>
       <Canvas
         className="universe-canvas"
         camera={{ position: [0, 0, 12], fov: 56, near: 0.1, far: 160 }}
         dpr={[1, dpr]}
         gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
-        frameloop={reducedMotion ? "demand" : "always"}
+        frameloop={pauseLoop ? "demand" : "always"}
         onCreated={({ gl }) => {
           gl.domElement.addEventListener(
             "webglcontextlost",
@@ -156,29 +174,48 @@ export default function UniverseCanvas({
           );
         }}
       >
-        <InvalidateOnChange deps={[isDark, tier, reducedMotion, dpr]} />
+        <InvalidateOnChange deps={[isDark, tier, reducedMotion, dpr, scene, isPageVisible]} />
 
         <Suspense fallback={null}>
-          <CosmicNebula
-            tier={tier}
-            isDark={isDark}
-            reducedMotion={reducedMotion}
-            scrollRef={scrollRef}
-            pointerRef={pointerRef}
-          />
-          <StarLayers
-            tier={tier}
-            isDark={isDark}
-            reducedMotion={reducedMotion}
-            pointerRef={pointerRef}
-            scrollRef={scrollRef}
-            dpr={dpr}
-          />
-          <ShootingStars
-            tier={tier}
-            isDark={isDark}
-            reducedMotion={reducedMotion}
-          />
+          {scene === "axum" && (
+            <AxumScene
+              tier={tier}
+              isDark={isDark}
+              reducedMotion={reducedMotion}
+              pointerRef={pointerRef}
+              scrollRef={scrollRef}
+              dpr={dpr}
+            />
+          )}
+          {scene === "lalibela" && (
+            <LalibelaScene
+              tier={tier}
+              isDark={isDark}
+              reducedMotion={reducedMotion}
+              pointerRef={pointerRef}
+              scrollRef={scrollRef}
+              dpr={dpr}
+            />
+          )}
+          {scene === "soc" && (
+            <CyberSocScene
+              tier={tier}
+              isDark={isDark}
+              reducedMotion={reducedMotion}
+              pointerRef={pointerRef}
+              scrollRef={scrollRef}
+            />
+          )}
+          {scene === "universe" && (
+            <UniverseScene
+              tier={tier}
+              isDark={isDark}
+              reducedMotion={reducedMotion}
+              pointerRef={pointerRef}
+              scrollRef={scrollRef}
+              dpr={dpr}
+            />
+          )}
         </Suspense>
 
         <UniverseCameraRig
@@ -186,6 +223,7 @@ export default function UniverseCanvas({
           scrollRef={scrollRef}
           reducedMotion={reducedMotion}
           tier={tier}
+          scene={scene}
         />
       </Canvas>
     </UniverseErrorBoundary>

@@ -139,6 +139,92 @@ const STAR_FRAGMENT_SHADER = `
   }
 `;
 
+const FAST_STAR_VERTEX_SHADER = `
+  attribute vec3 aOrigin;
+  attribute vec3 aVelocity;
+  attribute float aTrailLen;
+  attribute float aThickness;
+  attribute float aPhase;
+  attribute float aSpeed;
+  attribute float aBaseAlpha;
+  attribute vec3 aColorDark;
+  attribute vec3 aColorLight;
+
+  uniform float uTime;
+  uniform float uThemeMix;
+  uniform vec3 uBoundsMin;
+  uniform vec3 uBoundsSpan;
+
+  varying vec2 vUv;
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    vUv = uv;
+    vec3 baseCol = mix(aColorLight, aColorDark, uThemeMix);
+    float shimmer = sin(uTime * (aSpeed * 0.55) + aPhase * 1.4);
+    vColor = clamp(baseCol * (1.0 + shimmer * 0.08), 0.0, 1.0);
+
+    vec3 drifted = aOrigin + aVelocity * uTime;
+    vec3 center = mod(drifted - uBoundsMin, uBoundsSpan) + uBoundsMin;
+
+    vec2 dir = normalize(aVelocity.xy);
+    vec2 perp = vec2(-dir.y, dir.x);
+
+    float zDist = max(12.0 - center.z, 3.0);
+    float distBias = clamp(zDist / 26.0, 0.72, 1.65);
+
+    float along = (position.x - 0.14) * aTrailLen * mix(0.95, 1.15, distBias - 0.72);
+    float across = position.y * aThickness * distBias;
+
+    vec3 worldPos = center + vec3(dir * along + perp * across, 0.0);
+
+    float twinkle = 0.84 + 0.16 * sin(uTime * aSpeed + aPhase);
+    vAlpha = clamp(aBaseAlpha * twinkle, 0.12, 1.0);
+
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(worldPos, 1.0);
+  }
+`;
+
+const FAST_STAR_FRAGMENT_SHADER = `
+  uniform float uGlobalOpacity;
+  uniform float uThemeMix;
+
+  varying vec2 vUv;
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    float headX = 0.86;
+    float tailProgress = clamp(vUv.x / headX, 0.0001, 1.0);
+
+    // Tapered glowing trail behind the leading jewel core
+    float halfWidth = mix(0.025, 0.24, pow(tailProgress, 1.35));
+    float yDist = abs(vUv.y - 0.5);
+    float tailCore = (1.0 - smoothstep(0.0, halfWidth, yDist)) * pow(tailProgress, 2.7);
+    float tailStartFade = smoothstep(0.0, 0.18, vUv.x);
+    float trail = tailCore * tailStartFade;
+
+    // Crisp jewel star head + delicate cross-glint
+    vec2 headDelta = vec2((vUv.x - headX) * 4.2, (vUv.y - 0.5) * 1.45);
+    float d2 = dot(headDelta, headDelta);
+    float headCore = exp(-d2 * 24.0);
+    float headHalo = exp(-d2 * 6.0) * mix(0.18, 0.42, uThemeMix);
+
+    float tipFade = 1.0 - smoothstep(0.92, 1.0, vUv.x);
+
+    vec3 coreTint = mix(vColor * 0.72, mix(vec3(1.0), vColor, 0.35), uThemeMix);
+    vec3 color = mix(vColor, coreTint, clamp(headCore * 0.72, 0.0, 1.0));
+
+    float trailWeight = mix(0.46, 0.68, uThemeMix);
+    float shape = trail * trailWeight + headCore + headHalo;
+    float alpha = clamp(shape * tipFade * vAlpha * uGlobalOpacity, 0.0, 1.0);
+
+    if (alpha < 0.01) discard;
+    gl_FragColor = vec4(color, alpha);
+  }
+`;
+
 // SplitMix32 deterministic PRNG
 function createRng(seed) {
   let state = seed >>> 0;
@@ -346,6 +432,185 @@ function StarLayer({
   return <points ref={pointsRef} geometry={geometry} material={material} frustumCulled={false} />;
 }
 
+function createFastStarLayerData({ count, seedOffset, spreadX, spreadY, zMin, zMax }) {
+  const instGeo = new THREE.InstancedBufferGeometry();
+  const quadPositions = new Float32Array([
+    -0.5, -0.5, 0,
+     0.5, -0.5, 0,
+     0.5,  0.5, 0,
+    -0.5,  0.5, 0,
+  ]);
+  const quadUvs = new Float32Array([
+    0, 0,
+    1, 0,
+    1, 1,
+    0, 1,
+  ]);
+  instGeo.setIndex([0, 1, 2, 0, 2, 3]);
+  instGeo.setAttribute("position", new THREE.BufferAttribute(quadPositions, 3));
+  instGeo.setAttribute("uv", new THREE.BufferAttribute(quadUvs, 2));
+  instGeo.instanceCount = count;
+
+  const origins = new Float32Array(count * 3);
+  const velocities = new Float32Array(count * 3);
+  const trailLens = new Float32Array(count);
+  const thicknesses = new Float32Array(count);
+  const phases = new Float32Array(count);
+  const speeds = new Float32Array(count);
+  const baseAlphas = new Float32Array(count);
+  const colorsDark = new Float32Array(count * 3);
+  const colorsLight = new Float32Array(count * 3);
+
+  const rand = createRng(seedOffset);
+  const parsedDark = DARK_JEWEL_PALETTE.map((h) => new THREE.Color(h));
+  const parsedLight = LIGHT_JEWEL_PALETTE.map((h) => new THREE.Color(h));
+
+  // Varied cosmic stream directions so trajectories stay rich without uniform rain streaks
+  const baseAngles = [-0.42, -2.55, 0.36, 2.72, -0.78, -2.28, 0.14, -3.02];
+
+  for (let i = 0; i < count; i += 1) {
+    origins[i * 3] = (rand() - 0.5) * spreadX;
+    origins[i * 3 + 1] = (rand() - 0.5) * spreadY;
+    origins[i * 3 + 2] = zMin + rand() * (zMax - zMin);
+
+    // Rich directional spread combined with subtle stream coherence
+    const angle =
+      baseAngles[i % baseAngles.length] + (rand() - 0.5) * 1.15;
+    const speedMag = 0.72 + Math.pow(rand(), 1.35) * 2.45;
+    velocities[i * 3] = Math.cos(angle) * speedMag;
+    velocities[i * 3 + 1] = Math.sin(angle) * speedMag;
+    velocities[i * 3 + 2] = (rand() - 0.5) * 0.28;
+
+    // Subtle trail proportional to velocity and particle size
+    const sizeNorm = Math.pow(rand(), 1.45);
+    trailLens[i] = 0.42 + speedMag * 0.24 + sizeNorm * 0.45;
+    thicknesses[i] = 0.085 + sizeNorm * 0.115;
+
+    phases[i] = rand() * Math.PI * 2;
+    speeds[i] = 1.1 + rand() * 1.9;
+    baseAlphas[i] = 0.42 + Math.pow(rand(), 1.1) * 0.54;
+
+    const cIdx = (i + Math.floor(rand() * parsedLight.length)) % parsedLight.length;
+    const cD = parsedDark[cIdx];
+    const cL = parsedLight[cIdx];
+    colorsDark[i * 3] = cD.r;
+    colorsDark[i * 3 + 1] = cD.g;
+    colorsDark[i * 3 + 2] = cD.b;
+    colorsLight[i * 3] = cL.r;
+    colorsLight[i * 3 + 1] = cL.g;
+    colorsLight[i * 3 + 2] = cL.b;
+  }
+
+  instGeo.setAttribute("aOrigin", new THREE.InstancedBufferAttribute(origins, 3));
+  instGeo.setAttribute("aVelocity", new THREE.InstancedBufferAttribute(velocities, 3));
+  instGeo.setAttribute("aTrailLen", new THREE.InstancedBufferAttribute(trailLens, 1));
+  instGeo.setAttribute("aThickness", new THREE.InstancedBufferAttribute(thicknesses, 1));
+  instGeo.setAttribute("aPhase", new THREE.InstancedBufferAttribute(phases, 1));
+  instGeo.setAttribute("aSpeed", new THREE.InstancedBufferAttribute(speeds, 1));
+  instGeo.setAttribute("aBaseAlpha", new THREE.InstancedBufferAttribute(baseAlphas, 1));
+  instGeo.setAttribute("aColorDark", new THREE.InstancedBufferAttribute(colorsDark, 3));
+  instGeo.setAttribute("aColorLight", new THREE.InstancedBufferAttribute(colorsLight, 3));
+  instGeo.boundingSphere = new THREE.Sphere(
+    new THREE.Vector3(0, 0, (zMin + zMax) * 0.5),
+    Math.hypot(spreadX, spreadY, zMax - zMin),
+  );
+
+  return instGeo;
+}
+
+function FastTrailedStarLayer({
+  count,
+  pointerRef,
+  scrollRef,
+  parallaxFactor,
+  isDark,
+  reducedMotion,
+}) {
+  const meshRef = useRef(null);
+  const themeMixRef = useRef(isDark ? 1.0 : 0.0);
+
+  const bounds = useMemo(
+    () => ({ spreadX: 116, spreadY: 88, zMin: -44, zMax: 2 }),
+    [],
+  );
+
+  const geometry = useMemo(
+    () =>
+      createFastStarLayerData({
+        count,
+        seedOffset: 774193,
+        ...bounds,
+      }),
+    [count, bounds],
+  );
+
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uGlobalOpacity: { value: isDark ? 0.88 : 0.78 },
+          uThemeMix: { value: isDark ? 1.0 : 0.0 },
+          uBoundsMin: {
+            value: new THREE.Vector3(-bounds.spreadX * 0.5, -bounds.spreadY * 0.5, bounds.zMin),
+          },
+          uBoundsSpan: {
+            value: new THREE.Vector3(
+              bounds.spreadX,
+              bounds.spreadY,
+              Math.max(bounds.zMax - bounds.zMin, 1),
+            ),
+          },
+        },
+        vertexShader: FAST_STAR_VERTEX_SHADER,
+        fragmentShader: FAST_STAR_FRAGMENT_SHADER,
+        transparent: true,
+        depthWrite: false,
+        blending: isDark ? THREE.AdditiveBlending : THREE.NormalBlending,
+      }),
+    [bounds],
+  );
+
+  useEffect(() => {
+    if (reducedMotion) {
+      themeMixRef.current = isDark ? 1.0 : 0.0;
+      material.uniforms.uThemeMix.value = themeMixRef.current;
+      material.uniforms.uGlobalOpacity.value = isDark ? 0.88 : 0.78;
+    }
+    const targetBlending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
+    if (material.blending !== targetBlending) {
+      material.blending = targetBlending;
+      material.needsUpdate = true;
+    }
+  }, [isDark, reducedMotion, material]);
+
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  useEffect(() => () => material.dispose(), [material]);
+
+  useFrame((state, delta) => {
+    if (!meshRef.current) return;
+
+    const targetMix = isDark ? 1.0 : 0.0;
+    const mixEase = 1 - Math.exp(-6.5 * Math.min(delta, 0.1));
+    themeMixRef.current += (targetMix - themeMixRef.current) * mixEase;
+    material.uniforms.uThemeMix.value = themeMixRef.current;
+    material.uniforms.uGlobalOpacity.value = THREE.MathUtils.lerp(0.78, 0.88, themeMixRef.current);
+
+    if (!reducedMotion) {
+      material.uniforms.uTime.value = state.clock.elapsedTime;
+    }
+
+    const px = reducedMotion ? 0 : pointerRef.current.x * parallaxFactor;
+    const py = reducedMotion ? 0 : pointerRef.current.y * parallaxFactor;
+    const scrollOffset = reducedMotion ? 0 : scrollRef.current * (parallaxFactor * 2.5);
+
+    meshRef.current.position.x += (px - meshRef.current.position.x) * 0.045;
+    meshRef.current.position.y += (-py + scrollOffset - meshRef.current.position.y) * 0.045;
+  });
+
+  return <mesh ref={meshRef} geometry={geometry} material={material} frustumCulled={false} />;
+}
+
 // Small, tasteful Enqawerqit jewel-colored constellation connections in selected sky regions
 function JewelConstellations({ tier, isDark, reducedMotion, pointerRef, scrollRef }) {
   const groupRef = useRef(null);
@@ -542,11 +807,11 @@ export default function StarLayers({
   dpr,
 }) {
   const counts = useMemo(() => {
-    if (tier === "low") return { distant: 520, medium: 160, foreground: 48 };
-    if (tier === "mobile") return { distant: 720, medium: 220, foreground: 64 };
-    if (tier === "tablet") return { distant: 1250, medium: 360, foreground: 100 };
-    if (tier === "laptop") return { distant: 1950, medium: 520, foreground: 145 };
-    return { distant: 2700, medium: 700, foreground: 195 };
+    if (tier === "low") return { distant: 520, medium: 160, foreground: 48, fast: 90 };
+    if (tier === "mobile") return { distant: 720, medium: 220, foreground: 64, fast: 135 };
+    if (tier === "tablet") return { distant: 1250, medium: 360, foreground: 100, fast: 230 };
+    if (tier === "laptop") return { distant: 1950, medium: 520, foreground: 145, fast: 340 };
+    return { distant: 2700, medium: 700, foreground: 195, fast: 440 };
   }, [tier]);
 
   const distantConfig = useMemo(
@@ -662,7 +927,16 @@ export default function StarLayers({
         reducedMotion={reducedMotion}
         dpr={dpr}
       />
-      {/* Layer 4: Subtle colorful constellation connections */}
+      {/* Layer 4: Fast-moving jewel stars with smooth directional glowing trails */}
+      <FastTrailedStarLayer
+        count={counts.fast}
+        parallaxFactor={0.82 * parallaxScale}
+        pointerRef={pointerRef}
+        scrollRef={scrollRef}
+        isDark={isDark}
+        reducedMotion={reducedMotion}
+      />
+      {/* Layer 5: Subtle colorful constellation connections */}
       <JewelConstellations
         tier={tier}
         isDark={isDark}

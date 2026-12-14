@@ -54,10 +54,10 @@ const LIGHT_TINTS = [
 ];
 
 function getCooldown(tier) {
-  if (tier === "low") return 18 + Math.random() * 10;
-  if (tier === "mobile") return 14 + Math.random() * 10;
-  if (tier === "tablet") return 10 + Math.random() * 8;
-  return 7.5 + Math.random() * 7.5;
+  if (tier === "low") return 8.0 + Math.random() * 6.0;
+  if (tier === "mobile") return 5.5 + Math.random() * 5.0;
+  if (tier === "tablet") return 3.8 + Math.random() * 4.2;
+  return 2.4 + Math.random() * 3.8;
 }
 
 function ShootingStarSlot({ initialDelay, tier, isDark, reducedMotion, coordinatorRef }) {
@@ -131,27 +131,31 @@ function ShootingStarSlot({ initialDelay, tier, isDark, reducedMotion, coordinat
       mesh.visible = false;
       s.cooldown -= delta;
 
-      const minGap = tier === "mobile" || tier === "low" ? 10.0 : 5.5;
+      const maxConcurrent =
+        tier === "low" ? 1 : tier === "mobile" ? 1 : tier === "tablet" ? 2 : 3;
+      const minGap = tier === "mobile" || tier === "low" ? 3.8 : 1.45;
       const canSpawn =
         s.cooldown <= 0 &&
-        coordinatorRef.current.activeCount === 0 &&
+        coordinatorRef.current.activeCount < maxConcurrent &&
         now - coordinatorRef.current.lastSpawnAt >= minGap;
 
       if (canSpawn) {
         const fromLeft = Math.random() > 0.45;
+        const downward = Math.random() > 0.18;
         const palette = isDark ? DARK_TINTS : LIGHT_TINTS;
         s.active = true;
         s.elapsed = 0;
-        s.duration = 0.95 + Math.random() * 0.45;
-        s.startX = fromLeft ? -18 - Math.random() * 7 : 18 + Math.random() * 7;
-        s.startY = 2 + Math.random() * 11;
-        s.startZ = -22 + Math.random() * 10;
-        s.dirX = fromLeft ? 1 : -1;
-        s.dirY = -(0.34 + Math.random() * 0.36);
-        s.distance = 22 + Math.random() * 12;
+        s.duration = 0.72 + Math.random() * 0.65;
+        s.startX = fromLeft ? -22 + Math.random() * 12 : 22 - Math.random() * 12;
+        s.startY = downward ? -2 + Math.random() * 15 : -10 + Math.random() * 10;
+        s.startZ = -30 + Math.random() * 20;
+        s.dirX = (fromLeft ? 1 : -1) * (0.8 + Math.random() * 0.45);
+        s.dirY = (downward ? -1 : 1) * (0.24 + Math.random() * 0.52);
+        s.distance = 18 + Math.random() * 18;
 
-        const scaleLen = 0.85 + Math.random() * 0.4;
-        mesh.scale.set(scaleLen, 1, 1);
+        const scaleLen = 0.65 + Math.random() * 0.65;
+        const scaleThick = 0.8 + Math.random() * 0.45;
+        mesh.scale.set(scaleLen, scaleThick, 1);
         mesh.rotation.z = Math.atan2(s.dirY, s.dirX);
         material.uniforms.uColor.value.set(palette[Math.floor(Math.random() * palette.length)]);
 
@@ -195,26 +199,26 @@ function ShootingStarSlot({ initialDelay, tier, isDark, reducedMotion, coordinat
 }
 
 export default function ShootingStars({ tier, isDark, reducedMotion }) {
-  const coordinatorRef = useRef({ lastSpawnAt: -4, activeCount: 0 });
+  const coordinatorRef = useRef({ lastSpawnAt: -2, activeCount: 0 });
+  const slotDelays = useMemo(() => {
+    if (tier === "low" || tier === "mobile") return [1.8, 5.4];
+    if (tier === "tablet") return [1.4, 3.8, 6.8];
+    if (tier === "laptop") return [1.0, 2.8, 5.2, 7.6];
+    return [0.8, 2.2, 4.1, 6.0, 8.2];
+  }, [tier]);
 
   return (
     <group>
-      <ShootingStarSlot
-        initialDelay={3.6}
-        tier={tier}
-        isDark={isDark}
-        reducedMotion={reducedMotion}
-        coordinatorRef={coordinatorRef}
-      />
-      {tier !== "mobile" && tier !== "low" && (
+      {slotDelays.map((delay, idx) => (
         <ShootingStarSlot
-          initialDelay={11.5}
+          key={idx}
+          initialDelay={delay}
           tier={tier}
           isDark={isDark}
           reducedMotion={reducedMotion}
           coordinatorRef={coordinatorRef}
         />
-      )}
+      ))}
     </group>
   );
 }

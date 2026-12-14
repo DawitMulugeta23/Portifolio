@@ -157,19 +157,21 @@
 /* LEFT: Full-Height Axum Hawult SVG Line Art */
 .hero-heritage-left {
   position: absolute;
-  left: clamp(0px, 0.8vw, 16px);
+  left: clamp(0px, 0.6vw, 14px);
   top: 50%;
   transform: translateY(-50%);
   height: 100vh;
   height: 100dvh;
   width: auto;
-  max-width: 32vw;
+  max-width: 36vw;
+  padding-left: 0;
+  margin-left: 0;
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  opacity: 0.44;
-  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.96) 42%, transparent 98%);
-  mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.96) 42%, transparent 98%);
+  opacity: 0.48;
+  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.96) 56%, transparent 98%);
+  mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.96) 56%, transparent 98%);
 }
 
 .hero-axum-svg {
@@ -799,8 +801,9 @@
 
 @media (max-width: 1023px) {
   .hero-heritage-left {
+    left: clamp(0px, 0.5vw, 8px);
     max-width: 28vw;
-    opacity: 0.34;
+    opacity: 0.36;
   }
 
   .hero-heritage-right {
@@ -824,8 +827,8 @@
 
 @media (max-width: 767px) {
   .hero-heritage-left {
-    left: -14px;
-    max-width: 30vw;
+    left: 0;
+    max-width: 26vw;
     opacity: 0.22;
   }
 

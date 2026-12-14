@@ -344,7 +344,7 @@ export default function HeroHeritageSocBg() {
       <div className="hero-heritage-left">
         <svg
           className="hero-axum-svg"
-          viewBox="0 0 340 660"
+          viewBox="16 0 304 660"
           fill="none"
           preserveAspectRatio="xMinYMid meet"
           xmlns="http://www.w3.org/2000/svg"

@@ -4,7 +4,6 @@ import {
   SiExpress,
   SiFastapi,
   SiGit,
-  SiGithub,
   SiHtml5,
   SiMongodb,
   SiMysql,
@@ -114,7 +113,6 @@ export const skillGroups = [
     accent: "#8b5cf6",
     skills: [
       { name: "Git", Icon: SiGit, color: "#F05032" },
-      { name: "GitHub", Icon: SiGithub, color: "#E5E7EB" },
       { name: "Linux", image: linuxIcon, color: "#FCC624" },
     ],
   },

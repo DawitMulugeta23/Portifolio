@@ -181,12 +181,40 @@
   backdrop-filter: blur(8px);
 }
 
+.custom-cursor-ring.is-globe {
+  top: -32px;
+  left: -32px;
+  width: 64px;
+  height: 64px;
+  border-color: rgba(96, 165, 250, 0.65);
+  background: rgba(11, 15, 28, 0.88);
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.25);
+  backdrop-filter: blur(8px);
+}
+
+.theme-light .custom-cursor-ring.is-globe {
+  border-color: rgba(37, 99, 235, 0.48);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.14);
+}
+
 .custom-cursor-label {
   font-family: "JetBrains Mono", monospace;
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.12em;
   color: #f8fafc;
+}
+
+.custom-cursor-ring.is-globe .custom-cursor-label {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.theme-light .custom-cursor-ring.is-globe .custom-cursor-label {
+  color: #0f172a;
 }
 
 .custom-cursor-dot {
@@ -201,7 +229,8 @@
   transition: opacity 150ms ease;
 }
 
-.custom-cursor-dot.is-project {
+.custom-cursor-dot.is-project,
+.custom-cursor-dot.is-globe {
   opacity: 0;
 }
 

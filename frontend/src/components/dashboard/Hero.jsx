@@ -115,7 +115,11 @@ export default function Hero({
           </div>
 
           <div className="hero-stage" aria-label="Interactive 3D digital sculpture">
-            <div className="hero-stage-frame">
+            <div
+              className="hero-stage-frame"
+              data-cursor="globe"
+              data-cursor-label="D🌷E"
+            >
               <Suspense fallback={<HeroSceneFallback />}>
                 <HeroScene
                   isDark={isDark}

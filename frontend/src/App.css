@@ -1086,8 +1086,6 @@
 }
 
 .hero-container {
-  position: relative;
-  z-index: 2;
   width: var(--container-w);
   margin: 0 auto;
   display: flex;
@@ -1095,11 +1093,16 @@
   justify-content: space-between;
   padding: clamp(28px, 4.5vw, 56px) 0 clamp(22px, 3vw, 34px);
   gap: 24px;
+  pointer-events: none;
+}
+
+.hero-section .hero-container {
+  width: min(1360px, calc(100% - 48px));
 }
 
 .hero-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(340px, 0.92fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: clamp(24px, 4vw, 56px);
   margin: auto 0;
@@ -1111,10 +1114,14 @@
 }
 
 .hero-editorial {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  max-width: clamp(300px, 31vw, 446px);
   min-width: 0;
+  pointer-events: auto;
 }
 
 .hero-status-line {
@@ -1178,7 +1185,7 @@
 .hero-headline {
   margin: 0;
   font-family: "Space Grotesk", sans-serif;
-  font-size: clamp(44px, 6.2vw, 92px);
+  font-size: clamp(36px, 4.2vw, 68px);
   font-weight: 700;
   line-height: 0.95;
   letter-spacing: -0.048em;
@@ -1308,21 +1315,26 @@
   color: var(--text);
 }
 
-/* Open, uncluttered stage for the protected 3D globe */
+/* Centered 3D globe + integrated radar inside computer frame */
 .hero-stage {
-  position: relative;
-  width: 100%;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  width: min(26vw, 42vh, 390px);
   min-width: 0;
-  max-width: 100%;
+  max-width: calc(100% - 32px);
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  pointer-events: auto;
+  overflow: visible;
 }
 
 .hero-stage-frame {
   position: relative;
-  width: min(100%, clamp(300px, 40vw, 500px));
+  width: 100%;
   aspect-ratio: 1 / 1;
   min-width: 0;
   margin: 0 auto;
@@ -1526,6 +1538,8 @@
 }
 
 .hero-scroll-cue {
+  position: relative;
+  z-index: 2;
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
@@ -1538,6 +1552,7 @@
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  pointer-events: auto;
   transition: color 180ms ease;
 }
 
@@ -1554,6 +1569,7 @@
   text-align: center;
   position: relative;
   z-index: 2;
+  pointer-events: auto;
 }
 
 .slogan-ornament {
@@ -3437,8 +3453,25 @@
     gap: 24px;
   }
 
+  .hero-editorial {
+    max-width: 100%;
+  }
+
+  .hero-headline {
+    font-size: clamp(38px, 8.2vw, 68px);
+  }
+
+  .hero-stage {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: 100%;
+    max-width: 100%;
+  }
+
   .hero-stage-frame {
-    width: min(100%, clamp(270px, 56vw, 390px));
+    width: min(100%, clamp(240px, 44vw, 330px));
     aspect-ratio: 1 / 1;
   }
 
@@ -3465,6 +3498,10 @@
 @media (max-width: 767px) {
   :root {
     --nav-height: 64px;
+  }
+
+  .hero-stage-frame {
+    width: min(100%, clamp(210px, 54vw, 260px));
   }
 
   .about-metrics-strip {

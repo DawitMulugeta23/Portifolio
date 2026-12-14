@@ -54,10 +54,10 @@ const LIGHT_TINTS = [
 ];
 
 function getCooldown(tier) {
-  if (tier === "low") return 8.0 + Math.random() * 6.0;
-  if (tier === "mobile") return 5.5 + Math.random() * 5.0;
-  if (tier === "tablet") return 3.8 + Math.random() * 4.2;
-  return 2.4 + Math.random() * 3.8;
+  if (tier === "low") return 5.5 + Math.random() * 4.5;
+  if (tier === "mobile") return 3.8 + Math.random() * 3.5;
+  if (tier === "tablet") return 2.2 + Math.random() * 2.8;
+  return 1.4 + Math.random() * 2.4;
 }
 
 function ShootingStarSlot({ initialDelay, tier, isDark, reducedMotion, coordinatorRef }) {
@@ -132,8 +132,8 @@ function ShootingStarSlot({ initialDelay, tier, isDark, reducedMotion, coordinat
       s.cooldown -= delta;
 
       const maxConcurrent =
-        tier === "low" ? 1 : tier === "mobile" ? 1 : tier === "tablet" ? 2 : 3;
-      const minGap = tier === "mobile" || tier === "low" ? 3.8 : 1.45;
+        tier === "low" ? 1 : tier === "mobile" ? 2 : tier === "tablet" ? 3 : tier === "laptop" ? 4 : 5;
+      const minGap = tier === "mobile" || tier === "low" ? 2.2 : 0.75;
       const canSpawn =
         s.cooldown <= 0 &&
         coordinatorRef.current.activeCount < maxConcurrent &&
@@ -201,10 +201,11 @@ function ShootingStarSlot({ initialDelay, tier, isDark, reducedMotion, coordinat
 export default function ShootingStars({ tier, isDark, reducedMotion }) {
   const coordinatorRef = useRef({ lastSpawnAt: -2, activeCount: 0 });
   const slotDelays = useMemo(() => {
-    if (tier === "low" || tier === "mobile") return [1.8, 5.4];
-    if (tier === "tablet") return [1.4, 3.8, 6.8];
-    if (tier === "laptop") return [1.0, 2.8, 5.2, 7.6];
-    return [0.8, 2.2, 4.1, 6.0, 8.2];
+    if (tier === "low") return [1.5, 4.8];
+    if (tier === "mobile") return [1.2, 3.4, 6.0];
+    if (tier === "tablet") return [0.9, 2.3, 4.0, 5.8, 7.6];
+    if (tier === "laptop") return [0.6, 1.6, 2.8, 4.1, 5.5, 7.0];
+    return [0.4, 1.2, 2.1, 3.1, 4.2, 5.3, 6.5, 7.8];
   }, [tier]);
 
   return (

@@ -481,14 +481,14 @@ function createFastStarLayerData({ count, seedOffset, spreadX, spreadY, zMin, zM
     velocities[i * 3 + 1] = Math.sin(angle) * speedMag;
     velocities[i * 3 + 2] = (rand() - 0.5) * 0.28;
 
-    // Subtle trail proportional to velocity and particle size
-    const sizeNorm = Math.pow(rand(), 1.45);
-    trailLens[i] = 0.42 + speedMag * 0.24 + sizeNorm * 0.45;
-    thicknesses[i] = 0.085 + sizeNorm * 0.115;
+    // Subtle crisp trail proportional to velocity without inflating star size
+    const sizeNorm = Math.pow(rand(), 1.65);
+    trailLens[i] = 0.34 + speedMag * 0.22 + sizeNorm * 0.36;
+    thicknesses[i] = 0.068 + sizeNorm * 0.095;
 
     phases[i] = rand() * Math.PI * 2;
     speeds[i] = 1.1 + rand() * 1.9;
-    baseAlphas[i] = 0.42 + Math.pow(rand(), 1.1) * 0.54;
+    baseAlphas[i] = 0.36 + Math.pow(rand(), 1.15) * 0.56;
 
     const cIdx = (i + Math.floor(rand() * parsedLight.length)) % parsedLight.length;
     const cD = parsedDark[cIdx];
@@ -530,7 +530,7 @@ function FastTrailedStarLayer({
   const themeMixRef = useRef(isDark ? 1.0 : 0.0);
 
   const bounds = useMemo(
-    () => ({ spreadX: 116, spreadY: 88, zMin: -44, zMax: 2 }),
+    () => ({ spreadX: 124, spreadY: 94, zMin: -52, zMax: 2.5 }),
     [],
   );
 
@@ -807,11 +807,11 @@ export default function StarLayers({
   dpr,
 }) {
   const counts = useMemo(() => {
-    if (tier === "low") return { distant: 520, medium: 160, foreground: 48, fast: 90 };
-    if (tier === "mobile") return { distant: 720, medium: 220, foreground: 64, fast: 135 };
-    if (tier === "tablet") return { distant: 1250, medium: 360, foreground: 100, fast: 230 };
-    if (tier === "laptop") return { distant: 1950, medium: 520, foreground: 145, fast: 340 };
-    return { distant: 2700, medium: 700, foreground: 195, fast: 440 };
+    if (tier === "low") return { distant: 520, medium: 160, foreground: 48, fast: 220 };
+    if (tier === "mobile") return { distant: 720, medium: 220, foreground: 64, fast: 320 };
+    if (tier === "tablet") return { distant: 1250, medium: 360, foreground: 100, fast: 600 };
+    if (tier === "laptop") return { distant: 1950, medium: 520, foreground: 145, fast: 900 };
+    return { distant: 2700, medium: 700, foreground: 195, fast: 1180 };
   }, [tier]);
 
   const distantConfig = useMemo(

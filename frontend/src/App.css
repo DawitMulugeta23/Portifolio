@@ -29,35 +29,10 @@
   pointer-events: none;
   overflow: hidden;
   background: radial-gradient(ellipse 85% 70% at 50% 35%, #070c1a 0%, #04060c 72%, #020307 100%);
-  transition: background 480ms ease;
-}
-
-.universe-bg-layer.scene-axum {
-  background: radial-gradient(ellipse 85% 70% at 62% 30%, #171008 0%, #0a0704 68%, #040302 100%);
-}
-
-.universe-bg-layer.scene-lalibela {
-  background: radial-gradient(ellipse 85% 70% at 38% 28%, #190b08 0%, #0b0504 68%, #040202 100%);
-}
-
-.universe-bg-layer.scene-soc {
-  background: radial-gradient(ellipse 85% 70% at 50% 35%, #051120 0%, #030712 72%, #02040a 100%);
 }
 
 .theme-light .universe-bg-layer {
   background: radial-gradient(ellipse 85% 70% at 50% 35%, #f8faff 0%, #eef2fb 72%, #e5ecf9 100%);
-}
-
-.theme-light .universe-bg-layer.scene-axum {
-  background: radial-gradient(ellipse 85% 70% at 62% 30%, #faf5eb 0%, #f1e9da 72%, #e8decb 100%);
-}
-
-.theme-light .universe-bg-layer.scene-lalibela {
-  background: radial-gradient(ellipse 85% 70% at 38% 28%, #faf2ed 0%, #f0e4dc 72%, #e7d8ce 100%);
-}
-
-.theme-light .universe-bg-layer.scene-soc {
-  background: radial-gradient(ellipse 85% 70% at 50% 35%, #f2f7fd 0%, #e7eff9 72%, #dce7f5 100%);
 }
 
 .universe-canvas {
@@ -164,127 +139,565 @@
   height: 100%;
 }
 
-.scene-transition-veil {
+/* ==========================================================================
+   Hero Unified Composition: Axum Hawult | Cybersecurity SOC | Bete Giyorgis
+   ========================================================================== */
+
+.hero-unified-bg {
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 340ms ease;
+  overflow: hidden;
 }
 
-.scene-transition-veil.is-dark {
-  background: #03050a;
+/* LEFT: Axum Hawult SVG Line Art */
+.hero-heritage-left {
+  position: absolute;
+  left: clamp(-24px, -1vw, 8px);
+  bottom: 0;
+  width: clamp(190px, 23vw, 350px);
+  height: min(92%, 680px);
+  display: flex;
+  align-items: flex-end;
+  opacity: 0.44;
+  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.96) 35%, transparent 98%);
+  mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.96) 35%, transparent 98%);
 }
 
-.scene-transition-veil.is-light {
-  background: #f4f6fc;
+.hero-axum-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.18));
 }
 
-.scene-transition-veil.is-active {
+/* RIGHT: Lalibela Bete Giyorgis SVG Line Art */
+.hero-heritage-right {
+  position: absolute;
+  right: clamp(-24px, -1vw, 12px);
+  bottom: clamp(10px, 3vh, 36px);
+  width: clamp(220px, 28vw, 430px);
+  aspect-ratio: 1 / 1;
+  opacity: 0.4;
+  -webkit-mask-image: radial-gradient(ellipse 85% 85% at 62% 55%, rgba(0, 0, 0, 0.95) 38%, transparent 98%);
+  mask-image: radial-gradient(ellipse 85% 85% at 62% 55%, rgba(0, 0, 0, 0.95) 38%, transparent 98%);
+}
+
+.hero-lalibela-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 12px rgba(217, 119, 6, 0.16));
+}
+
+.heritage-stroke-primary {
+  stroke: #f59e0b;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.heritage-stroke-secondary {
+  stroke: #b45309;
+  stroke-width: 0.95;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.72;
+}
+
+.theme-light .hero-heritage-left,
+.theme-light .hero-heritage-right {
+  opacity: 0.3;
+}
+
+.theme-light .heritage-stroke-primary {
+  stroke: #92400e;
+}
+
+.theme-light .heritage-stroke-secondary {
+  stroke: #b45309;
+}
+
+.sketch-line {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: heritageSketchDraw 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    heritageBreath 6.5s ease-in-out 2.8s infinite;
+}
+
+.sketch-line.d1 {
+  animation-delay: 0.05s, 2.8s;
+}
+.sketch-line.d2 {
+  animation-delay: 0.32s, 3.1s;
+}
+.sketch-line.d3 {
+  animation-delay: 0.6s, 3.4s;
+}
+.sketch-line.d4 {
+  animation-delay: 0.9s, 3.7s;
+}
+
+@keyframes heritageSketchDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes heritageBreath {
+  0%,
+  100% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* CENTER: Animated Cybersecurity SOC Environment */
+.hero-soc-stage {
+  position: absolute;
+  inset: 0 14%;
+  overflow: hidden;
+  opacity: 0.66;
+  -webkit-mask-image: radial-gradient(ellipse 82% 84% at 50% 50%, rgba(0, 0, 0, 0.95) 45%, transparent 98%);
+  mask-image: radial-gradient(ellipse 82% 84% at 50% 50%, rgba(0, 0, 0, 0.95) 45%, transparent 98%);
+}
+
+.theme-light .hero-soc-stage {
+  opacity: 0.42;
+}
+
+.hero-soc-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(34, 211, 238, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.055) 1px, transparent 1px);
+  background-size: 42px 42px;
+  transform: perspective(700px) rotateX(22deg) scale(1.12);
+  transform-origin: center 65%;
+}
+
+.hero-soc-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(34, 211, 238, 0.35) 35%,
+    rgba(59, 130, 246, 0.45) 50%,
+    rgba(34, 211, 238, 0.35) 65%,
+    transparent 100%
+  );
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.3);
+  animation: socScanSweep 8.5s linear infinite;
+}
+
+@keyframes socScanSweep {
+  0% {
+    top: -6%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    top: 106%;
+    opacity: 0;
+  }
+}
+
+/* Server rack LED rails */
+.hero-soc-rack {
+  position: absolute;
+  top: 24%;
+  bottom: 22%;
+  width: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 3px;
+  border-radius: 6px;
+  border: 1px solid rgba(59, 130, 246, 0.18);
+  background: rgba(6, 10, 22, 0.45);
+}
+
+.hero-soc-rack.is-left {
+  left: 3%;
+}
+
+.hero-soc-rack.is-right {
+  right: 3%;
+}
+
+.soc-led {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  animation: socLedPulse 2.4s ease-in-out infinite;
+}
+
+.soc-led.is-cyan {
+  background: #22d3ee;
+  box-shadow: 0 0 6px rgba(34, 211, 238, 0.7);
+}
+
+.soc-led.is-blue {
+  background: #3b82f6;
+  box-shadow: 0 0 6px rgba(59, 130, 246, 0.7);
+  animation-delay: 0.7s;
+}
+
+.soc-led.is-red {
+  background: #ef4444;
+  box-shadow: 0 0 7px rgba(239, 68, 68, 0.8);
+  animation-duration: 1.5s;
+}
+
+@keyframes socLedPulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Floating Simulated SOC Monitoring Screens */
+.hero-soc-screen {
+  position: absolute;
+  border-radius: 10px;
+  border: 1px solid rgba(34, 211, 238, 0.18);
+  background: rgba(6, 11, 24, 0.56);
+  backdrop-filter: blur(4px);
+  padding: 8px 10px;
+  box-shadow: 0 0 24px rgba(34, 211, 238, 0.06);
+}
+
+.theme-light .hero-soc-screen {
+  border-color: rgba(37, 99, 235, 0.2);
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.hero-soc-screen.is-telemetry {
+  top: 15%;
+  left: 11%;
+  width: 148px;
+  animation: socFloatA 7s ease-in-out infinite;
+}
+
+.hero-soc-screen.is-events {
+  top: 13%;
+  left: 44%;
+  width: 176px;
+  animation: socFloatB 8.2s ease-in-out infinite;
+}
+
+.hero-soc-screen.is-radar {
+  bottom: 16%;
+  left: 38%;
+  width: 136px;
+  animation: socFloatA 9s ease-in-out infinite reverse;
+}
+
+@keyframes socFloatA {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes socFloatB {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+.soc-screen-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: rgba(148, 163, 184, 0.78);
+  margin-bottom: 7px;
+}
+
+.theme-light .soc-screen-head {
+  color: rgba(30, 41, 59, 0.75);
+}
+
+.soc-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  animation: socLedPulse 2s ease-in-out infinite;
+}
+
+.soc-dot.is-cyan {
+  background: #22d3ee;
+}
+
+.soc-dot.is-blue {
+  background: #3b82f6;
+}
+
+.soc-dot.is-red {
+  background: #ef4444;
+}
+
+.soc-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 28px;
+}
+
+.soc-bar {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(180deg, rgba(34, 211, 238, 0.75), rgba(59, 130, 246, 0.25));
+  animation: socBarDance 2.4s ease-in-out infinite;
+}
+
+.soc-bar.b1 { height: 48%; animation-delay: 0s; }
+.soc-bar.b2 { height: 82%; animation-delay: 0.25s; }
+.soc-bar.b3 { height: 60%; animation-delay: 0.5s; }
+.soc-bar.b4 { height: 95%; animation-delay: 0.75s; }
+.soc-bar.b5 { height: 42%; animation-delay: 1s; }
+.soc-bar.b6 { height: 70%; animation-delay: 1.25s; }
+
+@keyframes socBarDance {
+  0%,
+  100% {
+    transform: scaleY(0.55);
+    transform-origin: bottom;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+}
+
+.soc-event-lines {
+  display: grid;
+  gap: 5px;
+}
+
+.soc-event-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.soc-tag {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 7px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.soc-tag.is-ok {
+  color: #22d3ee;
+  background: rgba(34, 211, 238, 0.14);
+}
+
+.soc-tag.is-alert {
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.18);
+  animation: socLedPulse 1.6s ease-in-out infinite;
+}
+
+.soc-line {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(96, 165, 250, 0.42);
+}
+
+.soc-line.l1 { width: 72%; }
+.soc-line.l2 { width: 58%; }
+.soc-line.l3 { width: 80%; }
+.soc-line.is-red {
+  background: rgba(239, 68, 68, 0.55);
+}
+
+/* Radar HUD */
+.soc-radar-scope {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 211, 238, 0.3);
+  overflow: hidden;
+}
+
+.soc-radar-ring {
+  position: absolute;
+  inset: 12px;
+  border-radius: 999px;
+  border: 1px dashed rgba(59, 130, 246, 0.35);
+}
+
+.soc-radar-ring.r2 {
+  inset: 23px;
+}
+
+.soc-radar-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: conic-gradient(from 0deg, rgba(34, 211, 238, 0.42), transparent 65deg);
+  animation: socRadarSpin 4.5s linear infinite;
+}
+
+@keyframes socRadarSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.soc-radar-blip {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  animation: socLedPulse 1.8s ease-in-out infinite;
+}
+
+.soc-radar-blip.b-cyan {
+  top: 22%;
+  left: 62%;
+  background: #22d3ee;
+}
+
+.soc-radar-blip.b-red {
+  bottom: 26%;
+  left: 30%;
+  background: #ef4444;
+  animation-delay: 0.6s;
+}
+
+/* Network Topology SVG */
+.hero-soc-topology {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0.52;
 }
 
-.scene-selector-dock {
-  position: fixed;
-  right: clamp(14px, 2.4vw, 28px);
-  bottom: clamp(14px, 2.4vw, 24px);
-  z-index: 55;
-  max-width: calc(100vw - 24px);
+.soc-topo-links path {
+  stroke: rgba(59, 130, 246, 0.28);
+  stroke-width: 1.1;
 }
 
-.scene-selector-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: rgba(8, 11, 20, 0.78);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+.packet-flow {
+  stroke: rgba(34, 211, 238, 0.72);
+  stroke-width: 1.6;
+  stroke-dasharray: 8 44;
+  animation: socPacketMove 4.2s linear infinite;
 }
 
-.theme-light .scene-selector-pill {
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+.packet-flow.p2 {
+  stroke: rgba(96, 165, 250, 0.72);
+  animation-duration: 5.4s;
+  animation-direction: reverse;
 }
 
-.scene-selector-btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font-family: "JetBrains Mono", monospace;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-  transition: color 180ms ease;
+.packet-flow.p3 {
+  stroke: rgba(239, 68, 68, 0.55);
+  animation-duration: 6.2s;
 }
 
-.scene-selector-btn:hover {
-  color: var(--text);
+@keyframes socPacketMove {
+  to {
+    stroke-dashoffset: -104;
+  }
 }
 
-.scene-selector-btn.is-active {
-  color: #ffffff;
+.topo-node {
+  animation: socLedPulse 2.8s ease-in-out infinite;
 }
 
-.theme-light .scene-selector-btn.is-active {
-  color: #0f172a;
+.topo-node.is-cyan {
+  fill: #22d3ee;
 }
 
-.scene-selector-active-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--scene-accent, #3b82f6) 55%, transparent);
-  background: color-mix(in srgb, var(--scene-accent, #3b82f6) 22%, rgba(15, 23, 42, 0.45));
+.topo-node.is-blue {
+  fill: #3b82f6;
+  animation-delay: 0.9s;
 }
 
-.theme-light .scene-selector-active-bg {
-  background: color-mix(in srgb, var(--scene-accent, #3b82f6) 16%, rgba(255, 255, 255, 0.92));
+.topo-node.is-red {
+  fill: #ef4444;
+  animation-duration: 1.6s;
 }
 
-.scene-selector-icon,
-.scene-selector-label {
-  position: relative;
-  z-index: 1;
-}
+@media (max-width: 1023px) {
+  .hero-heritage-left {
+    width: clamp(140px, 24vw, 220px);
+    opacity: 0.34;
+  }
 
-.scene-selector-btn.is-active .scene-selector-icon {
-  color: var(--scene-accent, var(--electric));
+  .hero-heritage-right {
+    width: clamp(170px, 28vw, 260px);
+    opacity: 0.32;
+  }
+
+  .hero-soc-stage {
+    inset: 0 6%;
+  }
+
+  .hero-soc-screen.is-events {
+    display: none;
+  }
 }
 
 @media (max-width: 767px) {
-  .scene-selector-dock {
-    left: 50%;
-    right: auto;
+  .hero-heritage-left {
+    width: 130px;
+    left: -18px;
+    opacity: 0.24;
+  }
+
+  .hero-heritage-right {
+    width: 155px;
+    right: -18px;
     bottom: 12px;
-    transform: translateX(-50%);
+    opacity: 0.24;
   }
 
-  .scene-selector-pill {
-    gap: 2px;
-    padding: 4px;
-    max-width: calc(100vw - 20px);
-    overflow-x: auto;
+  .hero-soc-stage {
+    inset: 0;
+    opacity: 0.42;
   }
 
-  .scene-selector-btn {
-    height: 30px;
-    padding: 0 9px;
-    gap: 5px;
-    font-size: 10px;
-    letter-spacing: 0.04em;
+  .hero-soc-screen,
+  .hero-soc-rack {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sketch-line {
+    stroke-dashoffset: 0 !important;
   }
 }
 
@@ -2401,7 +2814,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 26px 0 84px;
+  padding: 26px 0;
 }
 
 .footer-left {

@@ -5,6 +5,7 @@ import useMediaCapabilities from "../../hooks/useMediaCapabilities";
 import HeroSceneFallback from "../3d/HeroSceneFallback";
 import MagneticButton from "../ui/MagneticButton";
 import SocialLinks from "../ui/SocialLinks";
+import HeroHeritageSocBg from "./HeroHeritageSocBg";
 
 const HeroScene = lazy(() => import("../3d/HeroScene"));
 
@@ -48,6 +49,7 @@ export default function Hero({
 
   return (
     <section className="hero-section" id="home" aria-label="Introduction">
+      <HeroHeritageSocBg />
       <div className="hero-ambient-a" aria-hidden="true" />
       <div className="hero-ambient-b" aria-hidden="true" />
 

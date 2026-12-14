@@ -6,15 +6,23 @@ function getSnapshot() {
       width: 1440,
       isMobile: false,
       isTablet: false,
+      isLaptop: false,
+      isLowPower: false,
       prefersReducedMotion: false,
       isFinePointer: true,
     };
   }
   const width = window.innerWidth;
+  const cores = typeof navigator !== "undefined" ? navigator.hardwareConcurrency || 8 : 8;
+  const memory = typeof navigator !== "undefined" ? navigator.deviceMemory || 8 : 8;
+  const isLowPower = cores <= 2 || memory <= 2;
+
   return {
     width,
     isMobile: width < 768,
     isTablet: width >= 768 && width < 1024,
+    isLaptop: width >= 1024 && width < 1280,
+    isLowPower,
     prefersReducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     isFinePointer: window.matchMedia("(pointer: fine)").matches,
   };

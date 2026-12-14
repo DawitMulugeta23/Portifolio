@@ -16,32 +16,56 @@ const SHOOTING_FRAGMENT = `
   varying vec2 vUv;
 
   void main() {
-    // vUv.x: 0.0 = tail end, 1.0 = bright leading head
-    float lengthFade = pow(clamp(vUv.x, 0.0, 1.0), 2.8);
-    float edgeFade = 1.0 - smoothstep(0.0, 0.5, abs(vUv.y - 0.5));
-    float headGlow = smoothstep(0.84, 1.0, vUv.x) * 0.9;
+    // vUv.x: 0.0 = fading tail end, ~0.92 = luminous head center
+    float headX = 0.92;
+    float tailProgress = clamp(vUv.x / headX, 0.0, 1.0);
 
-    vec3 color = mix(uColor, vec3(1.0), smoothstep(0.72, 1.0, vUv.x));
-    float alpha = (lengthFade + headGlow * 0.4) * pow(edgeFade, 1.6) * uOpacity;
+    // Taper width smoothly from the head back toward the tail
+    float halfWidth = mix(0.035, 0.24, pow(tailProgress, 1.4));
+    float yDist = abs(vUv.y - 0.5);
+    float tailBody = (1.0 - smoothstep(0.0, halfWidth, yDist)) * pow(tailProgress, 3.2);
 
-    gl_FragColor = vec4(color, alpha);
+    // Radial glowing coma at the leading tip
+    vec2 headDelta = vec2((vUv.x - headX) * 4.5, (vUv.y - 0.5) * 1.4);
+    float headDist = length(headDelta);
+    float headCore = exp(-headDist * headDist * 26.0);
+    float headHalo = exp(-headDist * headDist * 6.5) * 0.45;
+
+    // Fade tail smoothly before x=1.0 boundary
+    float tipMask = 1.0 - smoothstep(0.95, 1.0, vUv.x);
+
+    vec3 color = mix(uColor, vec3(0.96, 0.98, 1.0), clamp(headCore + pow(tailProgress, 4.0) * 0.75, 0.0, 1.0));
+    float alpha = (tailBody * 0.72 + headCore + headHalo) * tipMask * uOpacity;
+
+    gl_FragColor = vec4(color, clamp(alpha, 0.0, 1.0));
   }
 `;
 
-function ShootingStarSlot({ delayOffset, tier, isDark, reducedMotion }) {
+const TINTS = ["#93c5fd", "#bae6fd", "#c4b5fd", "#e0f2fe"];
+
+function getCooldown(tier) {
+  if (tier === "low") return 18 + Math.random() * 10;
+  if (tier === "mobile") return 14 + Math.random() * 10;
+  if (tier === "tablet") return 10 + Math.random() * 8;
+  return 7.5 + Math.random() * 7.5;
+}
+
+function ShootingStarSlot({ initialDelay, tier, isDark, reducedMotion, coordinatorRef }) {
   const meshRef = useRef(null);
   const stateRef = useRef({
     active: false,
-    cooldown: delayOffset,
+    cooldown: initialDelay,
     elapsed: 0,
     duration: 1.05,
     startX: 0,
     startY: 0,
-    startZ: -12,
+    startZ: -16,
     dirX: 1,
-    dirY: -0.55,
-    distance: 22,
+    dirY: -0.5,
+    distance: 24,
   });
+
+  const geometry = useMemo(() => new THREE.PlaneGeometry(5.8, 0.28), []);
 
   const material = useMemo(
     () =>
@@ -61,38 +85,57 @@ function ShootingStarSlot({ delayOffset, tier, isDark, reducedMotion }) {
 
   useEffect(() => {
     return () => {
+      geometry.dispose();
       material.dispose();
     };
-  }, [material]);
+  }, [geometry, material]);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const mesh = meshRef.current;
     if (!mesh) return;
 
     if (reducedMotion || !isDark) {
+      if (stateRef.current.active) {
+        stateRef.current.active = false;
+        coordinatorRef.current.activeCount = Math.max(0, coordinatorRef.current.activeCount - 1);
+      }
       mesh.visible = false;
+      material.uniforms.uOpacity.value = 0;
       return;
     }
 
     const s = stateRef.current;
+    const now = state.clock.elapsedTime;
 
     if (!s.active) {
       mesh.visible = false;
       s.cooldown -= delta;
-      if (s.cooldown <= 0) {
-        const fromLeft = Math.random() > 0.42;
+
+      const minGap = tier === "mobile" || tier === "low" ? 10.0 : 5.5;
+      const canSpawn =
+        s.cooldown <= 0 &&
+        coordinatorRef.current.activeCount === 0 &&
+        now - coordinatorRef.current.lastSpawnAt >= minGap;
+
+      if (canSpawn) {
+        const fromLeft = Math.random() > 0.45;
         s.active = true;
         s.elapsed = 0;
-        s.duration = 0.85 + Math.random() * 0.45;
-        s.startX = fromLeft ? -16 - Math.random() * 6 : 16 + Math.random() * 6;
-        s.startY = 4 + Math.random() * 9;
-        s.startZ = -18 + Math.random() * 8;
+        s.duration = 0.95 + Math.random() * 0.45;
+        s.startX = fromLeft ? -18 - Math.random() * 7 : 18 + Math.random() * 7;
+        s.startY = 2 + Math.random() * 11;
+        s.startZ = -22 + Math.random() * 10;
         s.dirX = fromLeft ? 1 : -1;
-        s.dirY = -(0.38 + Math.random() * 0.34);
-        s.distance = 22 + Math.random() * 10;
+        s.dirY = -(0.34 + Math.random() * 0.36);
+        s.distance = 22 + Math.random() * 12;
 
-        const angle = Math.atan2(s.dirY, s.dirX);
-        mesh.rotation.z = angle;
+        const scaleLen = 0.85 + Math.random() * 0.4;
+        mesh.scale.set(scaleLen, 1, 1);
+        mesh.rotation.z = Math.atan2(s.dirY, s.dirX);
+        material.uniforms.uColor.value.set(TINTS[Math.floor(Math.random() * TINTS.length)]);
+
+        coordinatorRef.current.activeCount += 1;
+        coordinatorRef.current.lastSpawnAt = now;
       }
       return;
     }
@@ -102,7 +145,8 @@ function ShootingStarSlot({ delayOffset, tier, isDark, reducedMotion }) {
 
     if (progress >= 1) {
       s.active = false;
-      s.cooldown = tier === "mobile" ? 7.5 + Math.random() * 6.5 : 3.5 + Math.random() * 4.5;
+      s.cooldown = getCooldown(tier);
+      coordinatorRef.current.activeCount = Math.max(0, coordinatorRef.current.activeCount - 1);
       mesh.visible = false;
       material.uniforms.uOpacity.value = 0;
       return;
@@ -120,33 +164,33 @@ function ShootingStarSlot({ delayOffset, tier, isDark, reducedMotion }) {
       s.startZ,
     );
 
-    const fadeIn = Math.min(progress / 0.14, 1);
-    const fadeOut = 1 - Math.max((progress - 0.55) / 0.45, 0);
-    material.uniforms.uOpacity.value = fadeIn * fadeOut * 0.75;
+    const fadeIn = Math.min(progress / 0.16, 1);
+    const fadeOut = 1 - Math.max((progress - 0.52) / 0.48, 0);
+    material.uniforms.uOpacity.value = fadeIn * fadeOut * 0.85;
   });
 
-  return (
-    <mesh ref={meshRef} visible={false} material={material}>
-      <planeGeometry args={[4.2, 0.095]} />
-    </mesh>
-  );
+  return <mesh ref={meshRef} visible={false} geometry={geometry} material={material} />;
 }
 
 export default function ShootingStars({ tier, isDark, reducedMotion }) {
+  const coordinatorRef = useRef({ lastSpawnAt: -4, activeCount: 0 });
+
   return (
     <group>
       <ShootingStarSlot
-        delayOffset={3.2}
+        initialDelay={3.6}
         tier={tier}
         isDark={isDark}
         reducedMotion={reducedMotion}
+        coordinatorRef={coordinatorRef}
       />
-      {tier !== "mobile" && (
+      {tier !== "mobile" && tier !== "low" && (
         <ShootingStarSlot
-          delayOffset={8.7}
+          initialDelay={11.5}
           tier={tier}
           isDark={isDark}
           reducedMotion={reducedMotion}
+          coordinatorRef={coordinatorRef}
         />
       )}
     </group>

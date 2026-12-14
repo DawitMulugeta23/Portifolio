@@ -6,11 +6,16 @@ const STAR_VERTEX_SHADER = `
   attribute float aSize;
   attribute float aPhase;
   attribute float aSpeed;
+  attribute float aTwinkleAmp;
   attribute float aBaseAlpha;
   attribute vec3 aColor;
+  attribute vec3 aVelocity;
 
   uniform float uTime;
   uniform float uPixelRatio;
+  uniform vec3 uBoundsMin;
+  uniform vec3 uBoundsSpan;
+  uniform float uIsDust;
 
   varying vec3 vColor;
   varying float vAlpha;
@@ -18,42 +23,72 @@ const STAR_VERTEX_SHADER = `
   void main() {
     vColor = aColor;
 
-    // Independent per-star twinkle using distinct phase and speed
-    float wave = sin(uTime * aSpeed + aPhase);
-    float secondary = cos(uTime * (aSpeed * 0.53) + aPhase * 1.7);
-    float twinkle = 0.76 + 0.24 * (0.65 * wave + 0.35 * secondary);
-    vAlpha = clamp(aBaseAlpha * twinkle, 0.04, 1.0);
+    // Independent GPU-wrapped 3D drift so stars move at varied speeds/directions
+    // without ever leaving empty edges in the viewport
+    vec3 drifted = position + aVelocity * uTime;
+    if (uIsDust > 0.5) {
+      drifted.x += sin(uTime * 0.18 + aPhase) * 0.55;
+      drifted.y += cos(uTime * 0.14 + aPhase * 1.3) * 0.45;
+    }
+    vec3 wrapped = mod(drifted - uBoundsMin, uBoundsSpan) + uBoundsMin;
 
-    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-    float projected = aSize * uPixelRatio * (20.0 / max(-mvPosition.z, 1.0));
-    gl_PointSize = clamp(projected, 0.95 * uPixelRatio, 9.5 * uPixelRatio);
+    // Subtle multi-harmonic twinkling per star
+    float waveA = sin(uTime * aSpeed + aPhase);
+    float waveB = cos(uTime * (aSpeed * 0.61) + aPhase * 1.73);
+    float combined = 0.62 * waveA + 0.38 * waveB;
+    float twinkle = 1.0 - aTwinkleAmp * 0.5 + aTwinkleAmp * 0.5 * combined;
+    vAlpha = clamp(aBaseAlpha * twinkle, 0.03, 1.0);
+
+    vec4 mvPosition = modelViewMatrix * vec4(wrapped, 1.0);
+    float distScale = 28.0 / max(-mvPosition.z, 1.5);
+    float projected = aSize * uPixelRatio * distScale;
+    float minSize = (uIsDust > 0.5 ? 2.2 : 1.25) * uPixelRatio;
+    float maxSize = (uIsDust > 0.5 ? 16.0 : 12.0) * uPixelRatio;
+    gl_PointSize = clamp(projected, minSize, maxSize);
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
 
 const STAR_FRAGMENT_SHADER = `
   uniform float uGlobalOpacity;
+  uniform float uHaloWeight;
+  uniform float uIsDust;
 
   varying vec3 vColor;
   varying float vAlpha;
 
   void main() {
-    vec2 uv = gl_PointCoord - vec2(0.5);
-    float dist = length(uv);
-    if (dist > 0.5) discard;
+    vec2 centered = (gl_PointCoord - vec2(0.5)) * 2.0;
+    float d2 = dot(centered, centered);
+    if (d2 > 1.0) discard;
 
-    // Crisp pinpoint core with soft radial atmospheric falloff
-    float core = smoothstep(0.5, 0.0, dist);
-    float glow = pow(core, 1.95);
-    float alpha = clamp(glow * vAlpha * uGlobalOpacity, 0.0, 1.0);
+    float shape;
+    if (uIsDust > 0.5) {
+      float d = sqrt(d2);
+      shape = pow(max(0.0, 1.0 - d), 2.4) * exp(-d2 * 1.35);
+    } else {
+      float core = exp(-d2 * 7.8);
+      float halo = exp(-d2 * 2.1) * uHaloWeight;
+      shape = core + halo;
+    }
 
+    float alpha = clamp(shape * vAlpha * uGlobalOpacity, 0.0, 1.0);
     gl_FragColor = vec4(vColor, alpha);
   }
 `;
 
-function seededRandom(seed) {
-  let x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
-  return x - Math.floor(x);
+// SplitMix32 deterministic PRNG for organic, artifact-free cosmic distribution
+function createRng(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x9e3779b9) >>> 0;
+    let t = state ^ (state >>> 16);
+    t = Math.imul(t, 0x21f0aaad);
+    t = t ^ (t >>> 15);
+    t = Math.imul(t, 0x735a2d97);
+    t = t ^ (t >>> 15);
+    return (t >>> 0) / 4294967296;
+  };
 }
 
 function createStarLayerData({
@@ -69,39 +104,88 @@ function createStarLayerData({
   alphaMax,
   twinkleMin,
   twinkleMax,
+  baseDrift,
+  driftVariance,
   palette,
+  isDust = false,
 }) {
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
+  const velocities = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
   const phases = new Float32Array(count);
   const speeds = new Float32Array(count);
+  const twinkleAmps = new Float32Array(count);
   const baseAlphas = new Float32Array(count);
 
+  const rand = createRng(seedOffset);
   const parsedPalette = palette.map((hex) => new THREE.Color(hex));
 
+  // Subtle organic cluster centers so stars form natural sky density variations
+  const clusterCount = isDust ? 3 : 5;
+  const clusters = Array.from({ length: clusterCount }, () => ({
+    x: (rand() - 0.5) * spreadX * 0.72,
+    y: (rand() - 0.5) * spreadY * 0.72,
+    radiusX: spreadX * (0.14 + rand() * 0.16),
+    radiusY: spreadY * (0.14 + rand() * 0.16),
+  }));
+
   for (let i = 0; i < count; i += 1) {
-    const s = seedOffset + i * 7;
-    const rx = seededRandom(s + 1);
-    const ry = seededRandom(s + 2);
-    const rz = seededRandom(s + 3);
-    const rs = seededRandom(s + 4);
-    const rp = seededRandom(s + 5);
-    const rt = seededRandom(s + 6);
-    const ra = seededRandom(s + 7);
-    const rc = seededRandom(s + 8);
+    let x;
+    let y;
+    // ~24% gently biased toward loose galactic filaments/clusters, ~76% uniform organic sky
+    if (rand() < 0.24) {
+      const c = clusters[Math.floor(rand() * clusters.length)];
+      const angle = rand() * Math.PI * 2;
+      const dist = Math.pow(rand(), 0.75);
+      x = c.x + Math.cos(angle) * c.radiusX * dist;
+      y = c.y + Math.sin(angle) * c.radiusY * dist;
+      // Wrap inside bounds
+      x = ((((x + spreadX * 0.5) % spreadX) + spreadX) % spreadX) - spreadX * 0.5;
+      y = ((((y + spreadY * 0.5) % spreadY) + spreadY) % spreadY) - spreadY * 0.5;
+    } else {
+      x = (rand() - 0.5) * spreadX;
+      y = (rand() - 0.5) * spreadY;
+    }
 
-    positions[i * 3] = (rx - 0.5) * spreadX;
-    positions[i * 3 + 1] = (ry - 0.5) * spreadY;
-    positions[i * 3 + 2] = zMin + rz * (zMax - zMin);
+    const z = zMin + rand() * (zMax - zMin);
+    positions[i * 3] = x;
+    positions[i * 3 + 1] = y;
+    positions[i * 3 + 2] = z;
 
-    sizes[i] = sizeMin + Math.pow(rs, 1.6) * (sizeMax - sizeMin);
-    phases[i] = rp * Math.PI * 2;
-    // Leave ~30% nearly steady, others gently twinkling
-    speeds[i] = rt < 0.3 ? 0.12 : twinkleMin + rt * (twinkleMax - twinkleMin);
-    baseAlphas[i] = alphaMin + ra * (alphaMax - alphaMin);
+    // Individual velocity vectors (varied angle & speed per star)
+    const dirAngle = rand() * Math.PI * 2;
+    const speedMag = driftVariance * (0.35 + rand() * 0.95);
+    velocities[i * 3] = baseDrift.x + Math.cos(dirAngle) * speedMag;
+    velocities[i * 3 + 1] = baseDrift.y + Math.sin(dirAngle) * speedMag * 0.75;
+    velocities[i * 3 + 2] = (rand() - 0.5) * driftVariance * 0.25;
 
-    const color = parsedPalette[Math.floor(rc * parsedPalette.length) % parsedPalette.length];
+    // Power-law size distribution (many small stars, fewer prominent ones)
+    const sizeWeight = Math.pow(rand(), 2.15);
+    sizes[i] = sizeMin + sizeWeight * (sizeMax - sizeMin);
+    phases[i] = rand() * Math.PI * 2;
+
+    const twinkleRoll = rand();
+    if (isDust) {
+      speeds[i] = 0.18 + rand() * 0.25;
+      twinkleAmps[i] = 0.14;
+    } else if (twinkleRoll < 0.35) {
+      // ~35% remain almost constant
+      speeds[i] = 0.15 + rand() * 0.2;
+      twinkleAmps[i] = 0.04;
+    } else if (twinkleRoll < 0.88) {
+      // ~53% subtle atmospheric twinkle
+      speeds[i] = twinkleMin + rand() * (twinkleMax - twinkleMin);
+      twinkleAmps[i] = 0.15 + rand() * 0.14;
+    } else {
+      // ~12% brighter stars with more noticeable shimmer
+      speeds[i] = twinkleMin * 1.15 + rand() * (twinkleMax - twinkleMin);
+      twinkleAmps[i] = 0.30 + rand() * 0.14;
+    }
+
+    baseAlphas[i] = alphaMin + Math.pow(rand(), 1.2) * (alphaMax - alphaMin);
+
+    const color = parsedPalette[Math.floor(rand() * parsedPalette.length) % parsedPalette.length];
     colors[i * 3] = color.r;
     colors[i * 3 + 1] = color.g;
     colors[i * 3 + 2] = color.b;
@@ -110,17 +194,26 @@ function createStarLayerData({
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
+  geometry.setAttribute("aVelocity", new THREE.BufferAttribute(velocities, 3));
   geometry.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
   geometry.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
   geometry.setAttribute("aSpeed", new THREE.BufferAttribute(speeds, 1));
+  geometry.setAttribute("aTwinkleAmp", new THREE.BufferAttribute(twinkleAmps, 1));
   geometry.setAttribute("aBaseAlpha", new THREE.BufferAttribute(baseAlphas, 1));
+
+  // Set generous bounding sphere so frustum culling never clips wrapped points
+  geometry.boundingSphere = new THREE.Sphere(
+    new THREE.Vector3(0, 0, (zMin + zMax) * 0.5),
+    Math.hypot(spreadX, spreadY, zMax - zMin),
+  );
+
   return geometry;
 }
 
 function StarLayer({
   config,
-  drift,
   parallaxFactor,
+  haloWeight,
   pointerRef,
   scrollRef,
   globalOpacity,
@@ -138,6 +231,18 @@ function StarLayer({
           uTime: { value: 0 },
           uPixelRatio: { value: dpr },
           uGlobalOpacity: { value: globalOpacity },
+          uHaloWeight: { value: haloWeight },
+          uIsDust: { value: config.isDust ? 1.0 : 0.0 },
+          uBoundsMin: {
+            value: new THREE.Vector3(-config.spreadX * 0.5, -config.spreadY * 0.5, config.zMin),
+          },
+          uBoundsSpan: {
+            value: new THREE.Vector3(
+              config.spreadX,
+              config.spreadY,
+              Math.max(config.zMax - config.zMin, 1),
+            ),
+          },
         },
         vertexShader: STAR_VERTEX_SHADER,
         fragmentShader: STAR_FRAGMENT_SHADER,
@@ -145,13 +250,14 @@ function StarLayer({
         depthWrite: false,
         blending: THREE.AdditiveBlending,
       }),
-    [],
+    [config, dpr, globalOpacity, haloWeight],
   );
 
   useEffect(() => {
     material.uniforms.uPixelRatio.value = dpr;
     material.uniforms.uGlobalOpacity.value = globalOpacity;
-  }, [dpr, globalOpacity, material]);
+    material.uniforms.uHaloWeight.value = haloWeight;
+  }, [dpr, globalOpacity, haloWeight, material]);
 
   useEffect(() => {
     return () => {
@@ -165,23 +271,21 @@ function StarLayer({
     };
   }, [material]);
 
-  useFrame((state, delta) => {
+  useFrame((state) => {
     if (!pointsRef.current) return;
     if (!reducedMotion) {
       material.uniforms.uTime.value = state.clock.elapsedTime;
-      pointsRef.current.rotation.y += delta * drift.rotY;
-      pointsRef.current.rotation.x += delta * drift.rotX;
     }
 
     const px = reducedMotion ? 0 : pointerRef.current.x * parallaxFactor;
     const py = reducedMotion ? 0 : pointerRef.current.y * parallaxFactor;
-    const scrollOffset = reducedMotion ? 0 : scrollRef.current * (parallaxFactor * 2.4);
+    const scrollOffset = reducedMotion ? 0 : scrollRef.current * (parallaxFactor * 2.5);
 
-    pointsRef.current.position.x += (px - pointsRef.current.position.x) * 0.04;
-    pointsRef.current.position.y += (-py + scrollOffset - pointsRef.current.position.y) * 0.04;
+    pointsRef.current.position.x += (px - pointsRef.current.position.x) * 0.045;
+    pointsRef.current.position.y += (-py + scrollOffset - pointsRef.current.position.y) * 0.045;
   });
 
-  return <points ref={pointsRef} geometry={geometry} material={material} />;
+  return <points ref={pointsRef} geometry={geometry} material={material} frustumCulled={false} />;
 }
 
 export default function StarLayers({
@@ -193,26 +297,30 @@ export default function StarLayers({
   dpr,
 }) {
   const counts = useMemo(() => {
-    if (tier === "mobile") return { distant: 850, medium: 240, foreground: 55 };
-    if (tier === "tablet") return { distant: 1500, medium: 420, foreground: 100 };
-    return { distant: 2800, medium: 750, foreground: 180 };
+    if (tier === "low") return { distant: 700, medium: 180, foreground: 45, dust: 60 };
+    if (tier === "mobile") return { distant: 900, medium: 240, foreground: 60, dust: 90 };
+    if (tier === "tablet") return { distant: 1550, medium: 420, foreground: 105, dust: 180 };
+    if (tier === "laptop") return { distant: 2400, medium: 640, foreground: 165, dust: 300 };
+    return { distant: 3400, medium: 880, foreground: 230, dust: 440 };
   }, [tier]);
 
   const distantConfig = useMemo(
     () => ({
       count: counts.distant,
-      seedOffset: 101,
-      spreadX: 110,
-      spreadY: 85,
-      zMin: -52,
-      zMax: -18,
-      sizeMin: 1.0,
-      sizeMax: 2.1,
-      alphaMin: 0.24,
+      seedOffset: 104729,
+      spreadX: 148,
+      spreadY: 112,
+      zMin: -66,
+      zMax: -28,
+      sizeMin: 1.35,
+      sizeMax: 2.6,
+      alphaMin: 0.22,
       alphaMax: 0.56,
-      twinkleMin: 0.35,
-      twinkleMax: 0.95,
-      palette: ["#cbd5e1", "#e2e8f0", "#bfdbfe", "#ddd6fe"],
+      twinkleMin: 0.32,
+      twinkleMax: 0.9,
+      baseDrift: { x: 0.035, y: 0.012 },
+      driftVariance: 0.03,
+      palette: ["#e2e8f0", "#cbd5e1", "#bfdbfe", "#ddd6fe", "#fef3c7"],
     }),
     [counts.distant],
   );
@@ -220,18 +328,20 @@ export default function StarLayers({
   const mediumConfig = useMemo(
     () => ({
       count: counts.medium,
-      seedOffset: 4001,
-      spreadX: 78,
-      spreadY: 62,
-      zMin: -22,
-      zMax: -4,
-      sizeMin: 1.4,
-      sizeMax: 3.0,
-      alphaMin: 0.4,
-      alphaMax: 0.76,
+      seedOffset: 224737,
+      spreadX: 98,
+      spreadY: 76,
+      zMin: -28,
+      zMax: -8,
+      sizeMin: 1.65,
+      sizeMax: 3.4,
+      alphaMin: 0.36,
+      alphaMax: 0.78,
       twinkleMin: 0.55,
-      twinkleMax: 1.45,
-      palette: ["#f8fafc", "#93c5fd", "#bae6fd", "#c4b5fd"],
+      twinkleMax: 1.4,
+      baseDrift: { x: -0.055, y: 0.024 },
+      driftVariance: 0.065,
+      palette: ["#f8fafc", "#93c5fd", "#bae6fd", "#c4b5fd", "#e0e7ff"],
     }),
     [counts.medium],
   );
@@ -239,53 +349,93 @@ export default function StarLayers({
   const foregroundConfig = useMemo(
     () => ({
       count: counts.foreground,
-      seedOffset: 9001,
-      spreadX: 46,
-      spreadY: 36,
-      zMin: -5,
-      zMax: 4.5,
-      sizeMin: 1.8,
-      sizeMax: 3.8,
-      alphaMin: 0.52,
-      alphaMax: 0.88,
-      twinkleMin: 0.7,
-      twinkleMax: 1.85,
-      palette: ["#ffffff", "#60a5fa", "#a5f3fc", "#a78bfa"],
+      seedOffset: 350377,
+      spreadX: 42,
+      spreadY: 32,
+      zMin: -8,
+      zMax: 4.0,
+      sizeMin: 1.9,
+      sizeMax: 3.9,
+      alphaMin: 0.45,
+      alphaMax: 0.86,
+      twinkleMin: 0.72,
+      twinkleMax: 1.75,
+      baseDrift: { x: 0.085, y: -0.038 },
+      driftVariance: 0.11,
+      palette: ["#ffffff", "#7dd3fc", "#93c5fd", "#c4b5fd"],
     }),
     [counts.foreground],
   );
 
-  const opacityFactor = isDark ? 0.82 : 0.18;
+  const dustConfig = useMemo(
+    () => ({
+      count: counts.dust,
+      seedOffset: 479001,
+      spreadX: 68,
+      spreadY: 52,
+      zMin: -32,
+      zMax: 2.5,
+      sizeMin: 4.5,
+      sizeMax: 10.5,
+      alphaMin: 0.045,
+      alphaMax: 0.13,
+      twinkleMin: 0.2,
+      twinkleMax: 0.4,
+      baseDrift: { x: 0.11, y: 0.04 },
+      driftVariance: 0.09,
+      palette: ["#1e3a8a", "#312e81", "#1d4ed8", "#4c1d95", "#0e7490"],
+      isDust: true,
+    }),
+    [counts.dust],
+  );
+
+  const opacityFactor = isDark ? 0.88 : 0.18;
+  const parallaxScale =
+    tier === "mobile" || tier === "low" ? 0.15 : tier === "tablet" ? 0.55 : 1.0;
 
   return (
     <group>
+      {/* Layer 1: Distant deep-space stars */}
       <StarLayer
         config={distantConfig}
-        drift={{ rotY: 0.0022, rotX: 0.0007 }}
-        parallaxFactor={tier === "mobile" ? 0.08 : 0.25}
+        parallaxFactor={0.22 * parallaxScale}
+        haloWeight={0.08}
         pointerRef={pointerRef}
         scrollRef={scrollRef}
-        globalOpacity={0.9 * opacityFactor}
+        globalOpacity={0.92 * opacityFactor}
         reducedMotion={reducedMotion}
         dpr={dpr}
       />
+      {/* Layer 2: Medium-distance stars */}
       <StarLayer
         config={mediumConfig}
-        drift={{ rotY: -0.0042, rotX: 0.0014 }}
-        parallaxFactor={tier === "mobile" ? 0.16 : 0.6}
+        parallaxFactor={0.58 * parallaxScale}
+        haloWeight={0.22}
         pointerRef={pointerRef}
         scrollRef={scrollRef}
         globalOpacity={0.95 * opacityFactor}
         reducedMotion={reducedMotion}
         dpr={dpr}
       />
+      {/* Layer 3: Gentle cosmic dust */}
       <StarLayer
-        config={foregroundConfig}
-        drift={{ rotY: 0.0068, rotX: -0.002 }}
-        parallaxFactor={tier === "mobile" ? 0.24 : 1.15}
+        config={dustConfig}
+        parallaxFactor={0.72 * parallaxScale}
+        haloWeight={0}
         pointerRef={pointerRef}
         scrollRef={scrollRef}
-        globalOpacity={1.0 * opacityFactor}
+        globalOpacity={isDark ? 0.85 : 0.1}
+        reducedMotion={reducedMotion}
+        dpr={dpr}
+      />
+      {/* Layer 4: Foreground star particles */}
+      <StarLayer
+        config={foregroundConfig}
+        parallaxFactor={1.15 * parallaxScale}
+        haloWeight={0.42}
+        pointerRef={pointerRef}
+        scrollRef={scrollRef}
+        globalOpacity={0.96 * opacityFactor}
         reducedMotion={reducedMotion}
         dpr={dpr}
       />

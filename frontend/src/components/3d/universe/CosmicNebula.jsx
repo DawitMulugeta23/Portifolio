@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
@@ -14,6 +14,8 @@ const NEBULA_FRAGMENT_SHADER = `
   uniform float uTime;
   uniform float uScroll;
   uniform float uIntensity;
+  uniform float uLayer;
+  uniform float uComplexity;
   varying vec2 vUv;
 
   float hash(vec2 p) {
@@ -35,63 +37,114 @@ const NEBULA_FRAGMENT_SHADER = `
     float v = 0.0;
     float a = 0.5;
     mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+    int octaves = uComplexity > 0.5 ? 4 : 3;
     for (int i = 0; i < 4; i++) {
+      if (i >= octaves) break;
       v += a * noise(p);
-      p = rot * p * 2.03 + vec2(1.7, 9.2);
+      p = rot * p * 2.02 + vec2(1.7, 9.2);
       a *= 0.5;
     }
     return v;
   }
 
+  // Subtle tilted distant galaxy with soft core and spiral density modulation
+  vec2 distantGalaxy(vec2 uv, vec2 center, float angle, float tilt, float scale) {
+    vec2 d = (uv - center) * scale;
+    float c = cos(angle);
+    float s = sin(angle);
+    vec2 rotD = vec2(d.x * c - d.y * s, (d.x * s + d.y * c) * tilt);
+    float r = length(rotD);
+    float theta = atan(rotD.y, rotD.x);
+    float spiral = 0.72 + 0.28 * cos(2.0 * theta - log(r + 0.04) * 3.6);
+    float disk = exp(-r * 4.4) * spiral;
+    float core = exp(-r * 13.5);
+    return vec2(disk, core);
+  }
+
   void main() {
     vec2 uv = vUv;
-    vec2 p = uv * 2.4 + vec2(uTime * 0.008, -uScroll * 0.25);
+    float scrollDrift = -uScroll * (0.18 + uLayer * 0.14);
+    vec2 p = uv * (2.2 + uLayer * 0.7) + vec2(uTime * 0.0055, scrollDrift);
 
-    float n1 = fbm(p);
-    float n2 = fbm(p * 1.45 - vec2(uTime * 0.006, 2.3));
-    float cloud = smoothstep(0.32, 0.82, n1 * 0.65 + n2 * 0.35);
+    // Domain warping for natural wispy interstellar cloud filaments
+    vec2 warp = vec2(
+      fbm(p + vec2(1.3, 4.1)),
+      fbm(p + vec2(6.2, 2.8) - vec2(uTime * 0.004, 0.0))
+    );
+    float n1 = fbm(p + warp * 0.85);
+    float n2 = fbm(p * 1.4 - warp * 0.5 + vec2(uTime * 0.003, 3.1));
+    float cloud = smoothstep(0.36, 0.84, n1 * 0.62 + n2 * 0.38);
 
-    // Subtle off-center cosmic regions so center text stays ultra-readable
-    float galaxyA = exp(-length((uv - vec2(0.82, 0.76)) * vec2(1.4, 1.8)) * 2.7);
-    float galaxyB = exp(-length((uv - vec2(0.16, 0.28)) * vec2(1.5, 1.7)) * 2.9);
+    // Keep central content axis calm so text contrast remains crisp
+    float centerMask = 1.0 - 0.38 * exp(-pow((uv.x - 0.5) * 2.4, 2.0));
 
-    vec3 deepNavy = vec3(0.03, 0.06, 0.16);
-    vec3 cosmicBlue = vec3(0.09, 0.24, 0.58);
-    vec3 cosmicViolet = vec3(0.28, 0.13, 0.52);
-    vec3 softCyan = vec3(0.06, 0.36, 0.52);
+    vec3 deepNavy = vec3(0.016, 0.038, 0.11);
+    vec3 darkBlue = vec3(0.055, 0.16, 0.44);
+    vec3 cosmicViolet = vec3(0.22, 0.10, 0.44);
+    vec3 restrainedCyan = vec3(0.045, 0.28, 0.42);
 
-    vec3 color = mix(deepNavy, cosmicBlue, cloud * 0.9);
-    color = mix(color, cosmicViolet, smoothstep(0.42, 0.86, n2) * 0.72);
-    color += cosmicBlue * galaxyA * 0.55;
-    color += cosmicViolet * galaxyB * 0.48;
-    color += softCyan * smoothstep(0.58, 0.95, n1 * n2 * 2.2) * 0.38;
+    vec3 color = mix(deepNavy, darkBlue, cloud * 0.92);
+    color = mix(color, cosmicViolet, smoothstep(0.45, 0.88, n2) * 0.72);
+    color += restrainedCyan * smoothstep(0.56, 0.95, n1 * n2 * 2.1) * 0.34;
 
-    float alpha = clamp((cloud * 0.42 + galaxyA * 0.32 + galaxyB * 0.24) * uIntensity, 0.0, 0.44);
+    float alpha = cloud * 0.34 * centerMask;
+
+    // Distant galaxies rendered on the deep backdrop plane only
+    if (uLayer < 0.5) {
+      vec2 galUv = vec2(uv.x, uv.y + uScroll * 0.08);
+      vec2 g1 = distantGalaxy(galUv, vec2(0.15, 0.74), 0.58, 2.35, 3.8);
+      vec2 g2 = distantGalaxy(galUv, vec2(0.84, 0.26), -0.44, 2.6, 4.4);
+      vec2 g3 = distantGalaxy(galUv, vec2(0.88, 0.79), 0.92, 2.1, 5.4);
+
+      vec3 galBlue = vec3(0.26, 0.44, 0.82);
+      vec3 galViolet = vec3(0.42, 0.30, 0.74);
+      vec3 galCore = vec3(0.74, 0.84, 0.98);
+
+      color += galBlue * g1.x * 0.24 + galCore * g1.y * 0.16;
+      color += galViolet * g2.x * 0.22 + galCore * g2.y * 0.14;
+      color += galBlue * g3.x * 0.16 + galCore * g3.y * 0.10;
+
+      alpha += (g1.x * 0.16 + g1.y * 0.12) + (g2.x * 0.14 + g2.y * 0.10) + (g3.x * 0.10);
+    }
+
+    alpha = clamp(alpha * uIntensity, 0.0, 0.42);
     gl_FragColor = vec4(color, alpha);
   }
 `;
 
-export default function CosmicNebula({ tier, isDark, reducedMotion, scrollRef }) {
+function NebulaPlane({ zPos, size, layerIndex, tier, isDark, reducedMotion, scrollRef, pointerRef }) {
+  const meshRef = useRef(null);
+
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
         uniforms: {
           uTime: { value: 0 },
           uScroll: { value: 0 },
-          uIntensity: { value: 0.72 },
+          uIntensity: { value: 0.65 },
+          uLayer: { value: layerIndex },
+          uComplexity: { value: tier === "mobile" || tier === "low" ? 0.0 : 1.0 },
         },
         vertexShader: NEBULA_VERTEX_SHADER,
         fragmentShader: NEBULA_FRAGMENT_SHADER,
         transparent: true,
         depthWrite: false,
       }),
-    [],
+    [layerIndex, tier],
   );
 
   useEffect(() => {
-    const base = tier === "mobile" ? 0.44 : 0.64;
-    material.uniforms.uIntensity.value = isDark ? base : 0.08;
-  }, [tier, isDark, material]);
+    const base =
+      tier === "low"
+        ? 0.35
+        : tier === "mobile"
+          ? 0.45
+          : layerIndex > 0.5
+            ? 0.42
+            : 0.68;
+    material.uniforms.uIntensity.value = isDark ? base : 0.07;
+    material.uniforms.uComplexity.value = tier === "mobile" || tier === "low" ? 0.0 : 1.0;
+  }, [tier, isDark, layerIndex, material]);
 
   useEffect(() => {
     return () => {
@@ -103,12 +156,51 @@ export default function CosmicNebula({ tier, isDark, reducedMotion, scrollRef })
     if (!reducedMotion) {
       material.uniforms.uTime.value = state.clock.elapsedTime;
       material.uniforms.uScroll.value = scrollRef.current;
+
+      if (meshRef.current && tier !== "mobile" && tier !== "low") {
+        const parallax = layerIndex > 0.5 ? 0.55 : 0.25;
+        const targetX = pointerRef.current.x * parallax;
+        const targetY = -pointerRef.current.y * parallax * 0.6;
+        meshRef.current.position.x += (targetX - meshRef.current.position.x) * 0.03;
+        meshRef.current.position.y += (targetY - meshRef.current.position.y) * 0.03;
+      }
     }
   });
 
   return (
-    <mesh position={[0, 0, -56]} material={material}>
-      <planeGeometry args={[170, 120]} />
+    <mesh ref={meshRef} position={[0, 0, zPos]} material={material}>
+      <planeGeometry args={size} />
     </mesh>
+  );
+}
+
+export default function CosmicNebula({ tier, isDark, reducedMotion, scrollRef, pointerRef }) {
+  const showSecondLayer = tier !== "mobile" && tier !== "low";
+
+  return (
+    <group>
+      <NebulaPlane
+        zPos={-68}
+        size={[260, 190]}
+        layerIndex={0}
+        tier={tier}
+        isDark={isDark}
+        reducedMotion={reducedMotion}
+        scrollRef={scrollRef}
+        pointerRef={pointerRef}
+      />
+      {showSecondLayer && (
+        <NebulaPlane
+          zPos={-48}
+          size={[220, 160]}
+          layerIndex={1}
+          tier={tier}
+          isDark={isDark}
+          reducedMotion={reducedMotion}
+          scrollRef={scrollRef}
+          pointerRef={pointerRef}
+        />
+      )}
+    </group>
   );
 }

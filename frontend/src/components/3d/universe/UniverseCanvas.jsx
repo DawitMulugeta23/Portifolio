@@ -1,10 +1,24 @@
-import { Component, Suspense, useEffect, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Component, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 
 import CosmicNebula from "./CosmicNebula";
 import ShootingStars from "./ShootingStars";
 import StarLayers from "./StarLayers";
 import UniverseFallback from "./UniverseFallback";
+
+function checkWebGLSupport() {
+  if (typeof window === "undefined" || typeof document === "undefined") return false;
+  try {
+    const canvas = document.createElement("canvas");
+    const gl =
+      canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: false }) ||
+      canvas.getContext("webgl", { failIfMajorPerformanceCaveat: false }) ||
+      canvas.getContext("experimental-webgl");
+    return Boolean(gl);
+  } catch {
+    return false;
+  }
+}
 
 class UniverseErrorBoundary extends Component {
   constructor(props) {
@@ -24,18 +38,36 @@ class UniverseErrorBoundary extends Component {
   }
 }
 
-function UniverseCameraRig({ pointerRef, scrollRef, reducedMotion, isMobile }) {
-  useFrame((state) => {
-    if (reducedMotion) return;
-    const targetX = isMobile ? 0 : pointerRef.current.x * 0.45;
-    const targetY = (isMobile ? 0 : -pointerRef.current.y * 0.28) - scrollRef.current * 0.9;
-    const targetZ = 12 - scrollRef.current * 1.4;
+function InvalidateOnChange({ deps }) {
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    invalidate();
+  }, [invalidate, ...deps]);
+  return null;
+}
 
-    state.camera.position.x += (targetX - state.camera.position.x) * 0.035;
-    state.camera.position.y += (targetY - state.camera.position.y) * 0.035;
-    state.camera.position.z += (targetZ - state.camera.position.z) * 0.035;
-    state.camera.lookAt(0, -scrollRef.current * 0.4, -20);
+function UniverseCameraRig({ pointerRef, scrollRef, reducedMotion, tier }) {
+  useFrame((state, delta) => {
+    if (reducedMotion) return;
+
+    const t = state.clock.elapsedTime;
+    const parallaxScale =
+      tier === "mobile" || tier === "low" ? 0 : tier === "tablet" ? 0.35 : 1.0;
+
+    const driftX = Math.sin(t * 0.085) * 0.16;
+    const driftY = Math.cos(t * 0.065) * 0.11;
+
+    const targetX = driftX + pointerRef.current.x * 0.48 * parallaxScale;
+    const targetY = driftY - pointerRef.current.y * 0.3 * parallaxScale - scrollRef.current * 0.95;
+    const targetZ = 12 - scrollRef.current * 1.5;
+
+    const ease = 1 - Math.exp(-3.2 * Math.min(delta, 0.1));
+    state.camera.position.x += (targetX - state.camera.position.x) * ease;
+    state.camera.position.y += (targetY - state.camera.position.y) * ease;
+    state.camera.position.z += (targetZ - state.camera.position.z) * ease;
+    state.camera.lookAt(0, -scrollRef.current * 0.42, -22);
   });
+
   return null;
 }
 
@@ -43,17 +75,40 @@ export default function UniverseCanvas({
   isDark = true,
   isMobile = false,
   isTablet = false,
+  isLaptop = false,
+  isLowPower = false,
   reducedMotion = false,
 }) {
   const pointerRef = useRef({ x: 0, y: 0 });
   const scrollRef = useRef(0);
+  const [contextLost, setContextLost] = useState(false);
 
-  const tier = isMobile ? "mobile" : isTablet ? "tablet" : "desktop";
-  const dpr = isMobile ? 1.15 : isTablet ? 1.35 : 1.65;
+  const webglSupported = useMemo(() => checkWebGLSupport(), []);
+
+  const tier = isLowPower
+    ? "low"
+    : isMobile
+      ? "mobile"
+      : isTablet
+        ? "tablet"
+        : isLaptop
+          ? "laptop"
+          : "desktop";
+
+  const dpr =
+    tier === "low"
+      ? 1
+      : tier === "mobile"
+        ? 1.15
+        : tier === "tablet"
+          ? 1.35
+          : tier === "laptop"
+            ? 1.5
+            : 1.75;
 
   useEffect(() => {
     const onPointerMove = (event) => {
-      if (isMobile || reducedMotion) return;
+      if (tier === "mobile" || tier === "low" || reducedMotion) return;
       pointerRef.current.x = (event.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
       pointerRef.current.y = (event.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
     };
@@ -76,23 +131,40 @@ export default function UniverseCanvas({
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [isMobile, reducedMotion]);
+  }, [tier, reducedMotion]);
+
+  if (!webglSupported || contextLost) {
+    return <UniverseFallback isDark={isDark} />;
+  }
 
   return (
     <UniverseErrorBoundary fallback={<UniverseFallback isDark={isDark} />}>
       <Canvas
         className="universe-canvas"
-        camera={{ position: [0, 0, 12], fov: 56, near: 0.1, far: 140 }}
+        camera={{ position: [0, 0, 12], fov: 56, near: 0.1, far: 160 }}
         dpr={[1, dpr]}
         gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
         frameloop={reducedMotion ? "demand" : "always"}
+        onCreated={({ gl }) => {
+          gl.domElement.addEventListener(
+            "webglcontextlost",
+            (event) => {
+              event.preventDefault();
+              setContextLost(true);
+            },
+            { once: true },
+          );
+        }}
       >
+        <InvalidateOnChange deps={[isDark, tier, reducedMotion, dpr]} />
+
         <Suspense fallback={null}>
           <CosmicNebula
             tier={tier}
             isDark={isDark}
             reducedMotion={reducedMotion}
             scrollRef={scrollRef}
+            pointerRef={pointerRef}
           />
           <StarLayers
             tier={tier}
@@ -113,7 +185,7 @@ export default function UniverseCanvas({
           pointerRef={pointerRef}
           scrollRef={scrollRef}
           reducedMotion={reducedMotion}
-          isMobile={isMobile}
+          tier={tier}
         />
       </Canvas>
     </UniverseErrorBoundary>

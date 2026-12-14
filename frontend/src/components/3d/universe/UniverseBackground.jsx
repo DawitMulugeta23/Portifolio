@@ -5,7 +5,8 @@ import UniverseFallback from "./UniverseFallback";
 const UniverseCanvas = lazy(() => import("./UniverseCanvas"));
 
 export default function UniverseBackground({ isDark = true }) {
-  const { isMobile, isTablet, prefersReducedMotion } = useMediaCapabilities();
+  const { isMobile, isTablet, isLaptop, isLowPower, prefersReducedMotion } =
+    useMediaCapabilities();
 
   return (
     <div className="universe-bg-layer" aria-hidden="true">
@@ -14,6 +15,8 @@ export default function UniverseBackground({ isDark = true }) {
           isDark={isDark}
           isMobile={isMobile}
           isTablet={isTablet}
+          isLaptop={isLaptop}
+          isLowPower={isLowPower}
           reducedMotion={prefersReducedMotion}
         />
       </Suspense>

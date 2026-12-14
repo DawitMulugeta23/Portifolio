@@ -189,6 +189,25 @@ function buildRadarTicks() {
   return ticks.join(" ");
 }
 
+export function HeroTerminalFrame() {
+  return (
+    <div className="hero-terminal-frame" aria-hidden="true">
+      <span className="terminal-corner is-tl" />
+      <span className="terminal-corner is-tr" />
+      <span className="terminal-corner is-bl" />
+      <span className="terminal-corner is-br" />
+      <div className="terminal-top-bar">
+        <span className="terminal-sensor" />
+      </div>
+      <div className="terminal-bottom-chin">
+        <span className="terminal-led is-cyan" />
+        <span className="terminal-led is-blue" />
+        <span className="terminal-led is-cyan" />
+      </div>
+    </div>
+  );
+}
+
 export function HeroGlobeRadar() {
   const radarTicks = useMemo(() => buildRadarTicks(), []);
 

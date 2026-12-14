@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUpRight, FileText, Mail } from "lucide-react";
 import { CV_FALLBACK_URL, portfolioStackBadges } from "../../data";
 import useMediaCapabilities from "../../hooks/useMediaCapabilities";
 import HeroSceneFallback from "../3d/HeroSceneFallback";
-import HeroHeritageSocBg, { HeroGlobeRadar } from "./HeroHeritageSocBg";
+import { HeroGlobeRadar, HeroTerminalFrame } from "./HeroHeritageSocBg";
 import MagneticButton from "../ui/MagneticButton";
 import SocialLinks from "../ui/SocialLinks";
 
@@ -49,7 +49,6 @@ export default function Hero({
 
   return (
     <section className="hero-section" id="home" aria-label="Introduction">
-      <HeroHeritageSocBg />
       <div className="hero-ambient-a" aria-hidden="true" />
       <div className="hero-ambient-b" aria-hidden="true" />
 
@@ -157,6 +156,7 @@ export default function Hero({
                   reducedMotion={prefersReducedMotion}
                 />
               </Suspense>
+              <HeroTerminalFrame />
             </div>
           </div>
         </div>

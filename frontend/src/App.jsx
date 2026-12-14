@@ -13,6 +13,7 @@ import Contact from "./components/dashboard/Contact";
 import Experience from "./components/dashboard/Experience";
 import Footer from "./components/dashboard/Footer";
 import Hero from "./components/dashboard/Hero";
+import HeroHeritageSocBg from "./components/dashboard/HeroHeritageSocBg";
 import Navbar from "./components/dashboard/Navbar";
 import Projects from "./components/dashboard/Projects";
 import Skills from "./components/dashboard/Skills";
@@ -107,6 +108,7 @@ export default function App() {
   return (
     <div className={`app-shell ${isDark ? "theme-dark" : "theme-light"}`}>
       <UniverseBackground isDark={isDark} />
+      <HeroHeritageSocBg />
       <CustomCursor enabled={isFinePointer && !prefersReducedMotion} />
       <ScrollProgress />
       <Navbar cvUrl={CV_FALLBACK_URL} />

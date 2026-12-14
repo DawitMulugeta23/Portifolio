@@ -140,33 +140,34 @@
 }
 
 /* ==========================================================================
-   Hero Composition: Axum Left (50%) | Center 3D Globe + Radar | Lalibela Right (50%)
+   Hero Composition: Fixed 45vw Heritage Sides | Scrolling Computer Globe + Radar
    ========================================================================== */
 
 .hero-heritage-bg {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
   pointer-events: none;
   overflow: hidden;
 }
 
-/* LEFT HALF: Full-Height Axum Hawult SVG Line Art */
+/* LEFT: Fixed Axum Hawult SVG Line Art (45vw, 98vh/98dvh, top 2rem) */
 .hero-heritage-left {
-  position: absolute;
-  left: 1.2rem;
-  top: 0;
-  width: calc(50% - 1.2rem);
-  height: 100vh;
-  height: 100dvh;
-  max-height: 100%;
+  position: fixed;
+  left: 0;
+  top: 2rem;
+  width: 45vw;
+  height: 98vh;
+  height: 98dvh;
   padding: 0;
   margin: 0;
   display: flex;
   align-items: center;
   justify-content: flex-start;
+  pointer-events: none;
   opacity: 0.44;
   -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.96) 56%, transparent 98%);
   mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.96) 56%, transparent 98%);
@@ -175,24 +176,25 @@
 .hero-axum-svg {
   height: 100%;
   width: 100%;
+  object-fit: contain;
   display: block;
   filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.18));
 }
 
-/* RIGHT HALF: Full-Height Lalibela Bete Giyorgis SVG Line Art */
+/* RIGHT: Fixed Lalibela Bete Giyorgis SVG Line Art (45vw, 98vh/98dvh, top 2rem) */
 .hero-heritage-right {
-  position: absolute;
-  right: 1.2rem;
-  top: 0;
-  width: calc(50% - 1.2rem);
-  height: 100vh;
-  height: 100dvh;
-  max-height: 100%;
+  position: fixed;
+  right: 0;
+  top: 2rem;
+  width: 45vw;
+  height: 98vh;
+  height: 98dvh;
   padding: 0;
   margin: 0;
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  pointer-events: none;
   opacity: 0.44;
   -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 54%, transparent 98%);
   mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 54%, transparent 98%);
@@ -201,6 +203,7 @@
 .hero-lalibela-svg {
   height: 100%;
   width: 100%;
+  object-fit: contain;
   display: block;
   filter: drop-shadow(0 0 12px rgba(217, 119, 6, 0.16));
 }
@@ -276,7 +279,7 @@
   top: 50%;
   transform: translate(-50%, -50%);
   z-index: 0;
-  width: min(84cqw, 84cqh, 430px);
+  width: min(80cqw, 80cqh, 390px);
   height: auto;
   aspect-ratio: 1 / 1;
   border-radius: 999px;
@@ -492,43 +495,55 @@
 
 @media (max-width: 1023px) {
   .hero-heritage-left {
-    left: 1.2rem;
-    width: calc(48% - 1.2rem);
-    opacity: 0.3;
+    left: 0;
+    top: 2rem;
+    width: 40vw;
+    height: 86vh;
+    height: 86dvh;
+    opacity: 0.28;
   }
 
   .hero-heritage-right {
-    right: 1.2rem;
-    width: calc(48% - 1.2rem);
-    opacity: 0.3;
+    right: 0;
+    top: 2rem;
+    width: 40vw;
+    height: 86vh;
+    height: 86dvh;
+    opacity: 0.28;
   }
 
   .theme-light .hero-heritage-left,
   .theme-light .hero-heritage-right {
-    opacity: 0.22;
+    opacity: 0.2;
   }
 }
 
 @media (max-width: 767px) {
   .hero-heritage-left {
-    left: 1.2rem;
-    width: calc(46% - 1.2rem);
-    opacity: 0.2;
+    left: 0;
+    top: 2rem;
+    width: 36vw;
+    height: 74vh;
+    height: 74dvh;
+    opacity: 0.18;
   }
 
   .hero-heritage-right {
-    right: 1.2rem;
-    width: calc(46% - 1.2rem);
-    opacity: 0.2;
+    right: 0;
+    top: 2rem;
+    width: 36vw;
+    height: 74vh;
+    height: 74dvh;
+    opacity: 0.18;
   }
 
   .theme-light .hero-heritage-left,
   .theme-light .hero-heritage-right {
-    opacity: 0.14;
+    opacity: 0.13;
   }
 
   .hero-globe-radar {
-    width: min(86cqw, 86cqh, 300px);
+    width: min(82cqw, 82cqh, 280px);
     opacity: 0.58;
   }
 }
@@ -1297,20 +1312,166 @@
 
 .hero-stage-frame {
   position: relative;
-  width: 100%;
-  max-width: 100%;
+  width: min(100%, clamp(300px, 40vw, 500px));
+  aspect-ratio: 1 / 1;
   min-width: 0;
-  height: clamp(320px, 46vw, 560px);
+  margin: 0 auto;
   container-type: size;
+  border-radius: 18px;
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  background: linear-gradient(
+    155deg,
+    rgba(15, 23, 42, 0.58) 0%,
+    rgba(5, 9, 20, 0.74) 55%,
+    rgba(8, 16, 34, 0.64) 100%
+  );
+  box-shadow:
+    0 24px 52px -22px rgba(2, 6, 23, 0.85),
+    0 0 0 1px rgba(34, 211, 238, 0.14),
+    inset 0 1px 0 rgba(226, 232, 240, 0.14),
+    inset 0 0 32px rgba(34, 211, 238, 0.08);
   overflow: hidden;
 }
 
-.hero-stage-frame > :not(.hero-globe-radar) {
+.theme-light .hero-stage-frame {
+  border-color: rgba(71, 85, 105, 0.28);
+  background: linear-gradient(
+    155deg,
+    rgba(248, 250, 252, 0.78) 0%,
+    rgba(226, 232, 240, 0.62) 60%,
+    rgba(241, 245, 249, 0.72) 100%
+  );
+  box-shadow:
+    0 22px 44px -20px rgba(15, 23, 42, 0.18),
+    0 0 0 1px rgba(2, 132, 199, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 28px rgba(59, 130, 246, 0.06);
+}
+
+.hero-stage-frame > :not(.hero-globe-radar):not(.hero-terminal-frame) {
   position: relative;
   z-index: 1;
   width: 100% !important;
   height: 100% !important;
   max-width: 100% !important;
+}
+
+/* Futuristic Computer Display Bezel & Corner Frame (no text) */
+.hero-terminal-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.hero-terminal-frame::before {
+  content: "";
+  position: absolute;
+  inset: 11px 11px 22px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(59, 130, 246, 0.28);
+  box-shadow: inset 0 0 18px rgba(34, 211, 238, 0.06);
+}
+
+.theme-light .hero-terminal-frame::before {
+  border-color: rgba(37, 99, 235, 0.24);
+  box-shadow: inset 0 0 16px rgba(2, 132, 199, 0.06);
+}
+
+.terminal-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: rgba(34, 211, 238, 0.72);
+  border-style: solid;
+  border-width: 0;
+}
+
+.theme-light .terminal-corner {
+  border-color: rgba(2, 132, 199, 0.72);
+}
+
+.terminal-corner.is-tl {
+  top: 7px;
+  left: 7px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+  border-top-left-radius: 6px;
+}
+
+.terminal-corner.is-tr {
+  top: 7px;
+  right: 7px;
+  border-top-width: 2px;
+  border-right-width: 2px;
+  border-top-right-radius: 6px;
+}
+
+.terminal-corner.is-bl {
+  bottom: 7px;
+  left: 7px;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+  border-bottom-left-radius: 6px;
+}
+
+.terminal-corner.is-br {
+  bottom: 7px;
+  right: 7px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+  border-bottom-right-radius: 6px;
+}
+
+.terminal-top-bar {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 56px;
+  height: 4px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(59, 130, 246, 0.16);
+}
+
+.terminal-sensor {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(34, 211, 238, 0.78);
+  box-shadow: 0 0 6px rgba(34, 211, 238, 0.85);
+}
+
+.terminal-bottom-chin {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.terminal-led {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  opacity: 0.78;
+}
+
+.terminal-led.is-cyan {
+  width: 18px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(34, 211, 238, 0.3), rgba(34, 211, 238, 0.85), rgba(34, 211, 238, 0.3));
+}
+
+.terminal-led.is-blue {
+  background: #3b82f6;
+  box-shadow: 0 0 6px rgba(59, 130, 246, 0.8);
 }
 
 .hero-canvas {
@@ -3138,7 +3299,8 @@
   }
 
   .hero-stage-frame {
-    height: clamp(280px, 44vw, 390px);
+    width: min(100%, clamp(270px, 56vw, 390px));
+    aspect-ratio: 1 / 1;
   }
 
   .about-editorial-layout,

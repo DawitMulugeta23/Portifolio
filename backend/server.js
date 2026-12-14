@@ -444,7 +444,7 @@ app.post("/api/contact", async (req, res) => {
         to:
           process.env.EMAIL_TO ||
           process.env.EMAIL_FROM ||
-          "dawit.mulugeta@gmail.com",
+          "dawitmulugetas23@gmail.com",
         replyTo: email,
         subject: emailSubject,
         html: emailHtml,

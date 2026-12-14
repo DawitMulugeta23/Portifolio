@@ -38,9 +38,7 @@ export default function Navbar({ cvUrl = CV_FALLBACK_URL }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 24);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 20);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -58,9 +56,7 @@ export default function Navbar({ cvUrl = CV_FALLBACK_URL }) {
         .map((section) => ({ id: section.id, rect: section.getBoundingClientRect() }))
         .filter(({ rect }) => rect.top <= marker && rect.bottom > marker)
         .sort((a, b) => b.rect.top - a.rect.top)[0];
-      if (matched) {
-        dispatch(setActiveSection(matched.id));
-      }
+      if (matched) dispatch(setActiveSection(matched.id));
     };
 
     const observer = new IntersectionObserver(updateActive, {
@@ -82,15 +78,11 @@ export default function Navbar({ cvUrl = CV_FALLBACK_URL }) {
     if (!menuOpen) return undefined;
 
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-      }
+      if (event.key === "Escape") setMenuOpen(false);
     };
 
     const handleResize = () => {
-      if (window.innerWidth >= 1024) {
-        setMenuOpen(false);
-      }
+      if (window.innerWidth >= 1024) setMenuOpen(false);
     };
 
     const previousOverflow = document.body.style.overflow;
@@ -108,10 +100,7 @@ export default function Navbar({ cvUrl = CV_FALLBACK_URL }) {
   const navigateTo = (id) => {
     setMenuOpen(false);
     dispatch(setActiveSection(id));
-    const target = document.getElementById(id);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const resolvedCvUrl = cvUrl || CV_FALLBACK_URL;
@@ -128,10 +117,8 @@ export default function Navbar({ cvUrl = CV_FALLBACK_URL }) {
             data-cursor="interactive"
           >
             <img src={demLogo} alt="DEM monogram" className="nav-brand-logo" />
-            <span className="nav-brand-text">
-              <strong>DAWIT</strong>
-              <span className="nav-brand-dot" aria-hidden="true">.</span>
-              <small>DEV</small>
+            <span className="nav-brand-wordmark">
+              DAWIT<span aria-hidden="true">.</span>
             </span>
           </button>
 
@@ -150,9 +137,9 @@ export default function Navbar({ cvUrl = CV_FALLBACK_URL }) {
                   <span>{item.label}</span>
                   {isActive && (
                     <motion.span
-                      layoutId="navActivePill"
-                      className="nav-link-indicator"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      layoutId="navActiveLine"
+                      className="nav-link-underline"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
                       aria-hidden="true"
                     />
                   )}
@@ -163,18 +150,6 @@ export default function Navbar({ cvUrl = CV_FALLBACK_URL }) {
 
           <div className="nav-actions">
             <ThemeSwitch />
-            <a
-              href={resolvedCvUrl}
-              download="Dawit-Mulugeta-CV"
-              target="_blank"
-              rel="noreferrer"
-              className="nav-cv-btn"
-              data-cursor="interactive"
-              data-cursor-label="CV"
-            >
-              <Download size={14} aria-hidden="true" />
-              <span>Download CV</span>
-            </a>
             <button
               type="button"
               className="nav-menu-toggle"
@@ -194,9 +169,9 @@ export default function Navbar({ cvUrl = CV_FALLBACK_URL }) {
           <motion.div
             id="responsive-nav-drawer"
             className="nav-mobile-overlay"
-            initial={{ opacity: 0, y: -12 }}
+            initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
+            exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             role="dialog"
             aria-modal="true"

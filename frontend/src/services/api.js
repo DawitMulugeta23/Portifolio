@@ -1,9 +1,11 @@
-const API_BASE_URL = (
+const PRIMARY_API_URL = (
   import.meta.env.VITE_API_URL ||
   "https://future-fs-01-2-bfg2.onrender.com/api"
 ).replace(/\/+$/, "");
 
-async function request(path, options = {}) {
+const FALLBACK_API_URL = "https://future-fs-01-2-bfg2.onrender.com/api";
+
+async function executeFetch(baseUrl, path, options) {
   const token =
     typeof window !== "undefined" ? window.sessionStorage.getItem("token") : null;
   const headers = new Headers(options.headers || {});
@@ -16,10 +18,24 @@ async function request(path, options = {}) {
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  return fetch(`${baseUrl}${path}`, {
     ...options,
     headers,
   });
+}
+
+async function request(path, options = {}) {
+  let response;
+
+  try {
+    response = await executeFetch(PRIMARY_API_URL, path, options);
+  } catch (networkErr) {
+    if (PRIMARY_API_URL !== FALLBACK_API_URL && PRIMARY_API_URL.includes("localhost")) {
+      response = await executeFetch(FALLBACK_API_URL, path, options);
+    } else {
+      throw networkErr;
+    }
+  }
 
   let payload = null;
   const contentType = response.headers.get("content-type") || "";

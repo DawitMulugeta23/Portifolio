@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import ScrollProgress from "./components/ScrollProgress";
+import UniverseBackground from "./components/3d/universe/UniverseBackground";
 import About from "./components/dashboard/About";
 import Certifications from "./components/dashboard/Certifications";
 import Contact from "./components/dashboard/Contact";
@@ -19,6 +20,7 @@ import CustomCursor from "./components/ui/CustomCursor";
 import {
   CV_FALLBACK_URL,
   PROFILE_FALLBACK_URL,
+  REMOVED_VISIBLE_SKILLS,
   featuredCertifications,
   featuredProjects,
   skillGroups,
@@ -118,8 +120,17 @@ function MainApp({
   }, [prefersReducedMotion]);
 
   const totalSkillsCount = useMemo(() => {
-    const base = skillGroups.reduce((sum, g) => sum + g.skills.length, 0);
-    return Math.max(base, apiSkills.length || 0);
+    const normalize = (v = "") => v.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const names = new Set();
+    skillGroups.forEach((g) => g.skills.forEach((s) => names.add(normalize(s.name))));
+    if (Array.isArray(apiSkills)) {
+      apiSkills.forEach((s) => {
+        if (!s?.name) return;
+        const key = normalize(s.name);
+        if (!REMOVED_VISIBLE_SKILLS.has(key)) names.add(key);
+      });
+    }
+    return names.size;
   }, [apiSkills]);
 
   const totalProjectsCount = Math.max(featuredProjects.length, apiProjects.length || 0);
@@ -130,6 +141,7 @@ function MainApp({
 
   return (
     <div className={`app-shell ${isDark ? "theme-dark" : "theme-light"}`}>
+      <UniverseBackground isDark={isDark} />
       <CustomCursor enabled={isFinePointer && !prefersReducedMotion} />
       <ScrollProgress />
       <Navbar cvUrl={cvUrl} />

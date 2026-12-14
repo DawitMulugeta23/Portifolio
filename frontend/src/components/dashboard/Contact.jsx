@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
+  AlertCircle,
   Check,
   CheckCircle2,
   Copy,
@@ -21,7 +22,7 @@ export default function Contact({ workStatus = true }) {
   const [form, setForm] = useState(initialForm);
   const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [status, setStatus] = useState({ type: "", message: "", showMailto: false });
+  const [status, setStatus] = useState({ type: "", message: "" });
 
   const updateForm = (event) => {
     setForm((prev) => ({
@@ -29,7 +30,7 @@ export default function Contact({ workStatus = true }) {
       [event.target.name]: event.target.value,
     }));
     if (status.message) {
-      setStatus({ type: "", message: "", showMailto: false });
+      setStatus({ type: "", message: "" });
     }
   };
 
@@ -39,20 +40,14 @@ export default function Contact({ workStatus = true }) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
     } catch {
-      window.location.href = `mailto:${CONTACT_EMAIL}`;
+      // Clipboard API unavailable
     }
-  };
-
-  const openMailClient = () => {
-    const name = form.name.trim() || "Visitor";
-    const email = form.email.trim();
-    const subj = form.subject.trim() || `Portfolio inquiry from ${name}`;
-    const body = `${form.message.trim()}\n\n— ${name}${email ? ` (${email})` : ""}`;
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
   };
 
   const submitForm = async (event) => {
     event.preventDefault();
+    if (submitting) return;
+
     const payload = {
       name: form.name.trim(),
       email: form.email.trim(),
@@ -61,7 +56,7 @@ export default function Contact({ workStatus = true }) {
     };
 
     setSubmitting(true);
-    setStatus({ type: "", message: "", showMailto: false });
+    setStatus({ type: "", message: "" });
 
     try {
       const result = await contactAPI.sendMessage(payload);
@@ -70,15 +65,15 @@ export default function Contact({ workStatus = true }) {
         type: "success",
         message:
           result?.message ||
-          "Message delivered! Thank you for reaching out — I'll respond soon.",
-        showMailto: false,
+          "Message sent successfully! I will get back to you soon.",
       });
-    } catch {
-      openMailClient();
+    } catch (err) {
       setStatus({
-        type: "success",
-        message: `Opened your email app to send directly to ${CONTACT_EMAIL}. You can also copy the email address on the left.`,
-        showMailto: true,
+        type: "error",
+        message:
+          err?.message && !err.message.toLowerCase().includes("failed to fetch")
+            ? err.message
+            : `Unable to reach the messaging service right now. Please try again shortly.`,
       });
     } finally {
       setSubmitting(false);
@@ -88,14 +83,12 @@ export default function Contact({ workStatus = true }) {
   return (
     <section className="portfolio-section contact-section" id="contact">
       <div className="contact-stage-card">
-        <div className="contact-ambient-mesh" aria-hidden="true" />
-
         <div className="contact-header-wrap">
           <SectionHeading
             index="06"
-            eyebrow="Initiate Contact"
-            title="Let's build something resilient together."
-            subtitle="Open to backend engineering roles, full-stack collaboration, and security-minded software projects."
+            eyebrow="Have a project in mind?"
+            title="Let's build something great."
+            subtitle="Available for backend engineering roles, full-stack collaboration, and focused software builds."
           />
         </div>
 
@@ -115,8 +108,9 @@ export default function Contact({ workStatus = true }) {
             </div>
 
             <p className="contact-pitch">
-              Have a project, backend system, or collaboration in mind? Reach out
-              directly or send a message using the form.
+              Whether you&apos;re hiring for a backend or full-stack role, exploring a
+              technical collaboration, or looking to discuss a project, send a message
+              directly through the form.
             </p>
 
             <div className="contact-direct-list">
@@ -128,7 +122,7 @@ export default function Contact({ workStatus = true }) {
                   data-cursor-label="MAIL"
                 >
                   <span className="contact-icon-badge">
-                    <Mail size={16} aria-hidden="true" />
+                    <Mail size={15} aria-hidden="true" />
                   </span>
                   <span>{CONTACT_EMAIL}</span>
                 </a>
@@ -156,15 +150,15 @@ export default function Contact({ workStatus = true }) {
 
               <div className="contact-location-row">
                 <span className="contact-icon-badge">
-                  <MapPin size={16} aria-hidden="true" />
+                  <MapPin size={15} aria-hidden="true" />
                 </span>
                 <span>{LOCATION}</span>
               </div>
             </div>
 
             <div className="contact-socials-block">
-              <span className="contact-socials-label">Connect elsewhere</span>
-              <SocialLinks showLabels size={16} />
+              <span className="contact-socials-label">Profiles</span>
+              <SocialLinks showLabels size={15} />
             </div>
           </motion.div>
 
@@ -174,7 +168,7 @@ export default function Contact({ workStatus = true }) {
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, delay: 0.08 }}
+            transition={{ duration: 0.4, delay: 0.06 }}
           >
             <div className="contact-form-row">
               <label className="contact-field">
@@ -186,7 +180,7 @@ export default function Contact({ workStatus = true }) {
                   onChange={updateForm}
                   autoComplete="name"
                   maxLength={100}
-                  placeholder="Alex Mercer"
+                  placeholder="Your name"
                   required
                 />
               </label>
@@ -214,7 +208,7 @@ export default function Contact({ workStatus = true }) {
                 value={form.subject}
                 onChange={updateForm}
                 maxLength={140}
-                placeholder="Backend collaboration, internship, or project inquiry"
+                placeholder="Role, collaboration, or project inquiry"
               />
             </label>
 
@@ -227,7 +221,7 @@ export default function Contact({ workStatus = true }) {
                 minLength={5}
                 maxLength={5000}
                 rows={4}
-                placeholder="Tell me about your project, stack, or opportunity..."
+                placeholder="Tell me about your project or opportunity..."
                 required
               />
             </label>
@@ -237,7 +231,11 @@ export default function Contact({ workStatus = true }) {
                 className={`contact-status-banner is-${status.type}`}
                 role={status.type === "error" ? "alert" : "status"}
               >
-                <CheckCircle2 size={16} aria-hidden="true" />
+                {status.type === "success" ? (
+                  <CheckCircle2 size={16} aria-hidden="true" />
+                ) : (
+                  <AlertCircle size={16} aria-hidden="true" />
+                )}
                 <span>{status.message}</span>
               </div>
             )}
@@ -245,7 +243,7 @@ export default function Contact({ workStatus = true }) {
             <div className="contact-form-actions">
               <MagneticButton
                 type="submit"
-                className="btn-primary-glow"
+                className="btn-editorial-primary"
                 disabled={submitting}
                 data-cursor="interactive"
                 data-cursor-label="SEND"
@@ -257,7 +255,7 @@ export default function Contact({ workStatus = true }) {
                   </>
                 ) : (
                   <>
-                    <Send size={16} aria-hidden="true" />
+                    <Send size={15} aria-hidden="true" />
                     <span>Send Message</span>
                   </>
                 )}

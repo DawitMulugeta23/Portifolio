@@ -13,7 +13,7 @@ export default function Experience() {
         index="04"
         eyebrow="Trajectory"
         title="Education & experience."
-        subtitle="Academic foundation in Computer Science paired with hands-on cybersecurity work."
+        subtitle="Computer Science foundation at Debre Berhan University paired with practical security engineering."
       />
 
       <div className="timeline-container">
@@ -56,6 +56,11 @@ export default function Experience() {
                   </div>
 
                   <h3 className="timeline-title">{item.title}</h3>
+                  {item.organization && (
+                    <span className="mt-1 block font-mono text-xs text-ink-muted">
+                      {item.organization}
+                    </span>
+                  )}
                   <p className="timeline-desc">{item.description}</p>
 
                   <AnimatePresence initial={false}>

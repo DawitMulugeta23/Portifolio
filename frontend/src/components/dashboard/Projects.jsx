@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
@@ -6,6 +7,7 @@ import {
   ChevronRight,
   ExternalLink,
   Layers,
+  Sparkles,
   X,
 } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
@@ -15,7 +17,6 @@ import hrmsImage from "../../assets/hrms.jpg";
 import examImage from "../../assets/images.jpg";
 import videoPostImage from "../../assets/images.png";
 import nightBreachImage from "../../assets/night.png";
-import TiltCard from "../ui/TiltCard";
 import SectionHeading from "./SectionHeading";
 
 const normalized = (text = "") => text.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -28,6 +29,13 @@ function getFallbackAsset(title = "") {
   if (key.includes("exam")) return { banner: examImage, bannerType: "emblem" };
   if (key.includes("video")) return { banner: videoPostImage, bannerType: "emblem" };
   return { banner: "", bannerType: "emblem" };
+}
+
+function getFilterGroup(category = "") {
+  const c = category.toLowerCase();
+  if (c.includes("security")) return "Security";
+  if (c.includes("full-stack") || c.includes("web")) return "Full-Stack";
+  return "Systems";
 }
 
 function ProjectPreview({ project, interactive = true }) {
@@ -71,7 +79,6 @@ function ProjectPreview({ project, interactive = true }) {
   if (bannerType === "emblem" || !currentSlide) {
     return (
       <div className="project-visual-stage is-emblem">
-        <div className="project-stage-grid" aria-hidden="true" />
         <div className="project-emblem-shell">
           {currentSlide ? (
             <img
@@ -81,7 +88,7 @@ function ProjectPreview({ project, interactive = true }) {
               className="project-emblem-img"
             />
           ) : (
-            <Layers size={44} className="project-emblem-fallback" aria-hidden="true" />
+            <Layers size={42} className="project-emblem-fallback" aria-hidden="true" />
           )}
         </div>
         <span className="project-stage-caption">
@@ -100,10 +107,10 @@ function ProjectPreview({ project, interactive = true }) {
           alt={`${project.title} screenshot`}
           loading="lazy"
           className="project-screenshot-img"
-          initial={{ opacity: 0.35, scale: 1.03 }}
+          initial={{ opacity: 0.4, scale: 1.02 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0.35 }}
-          transition={{ duration: 0.4 }}
+          exit={{ opacity: 0.4 }}
+          transition={{ duration: 0.35 }}
         />
       </AnimatePresence>
 
@@ -139,7 +146,7 @@ function ProjectPreview({ project, interactive = true }) {
   );
 }
 
-const FILTER_OPTIONS = ["All", "Security", "Full-Stack", "Backend & Systems", "Live Demo"];
+const FILTER_OPTIONS = ["All", "Full-Stack", "Security", "Systems", "Live Demo"];
 
 export default function Projects({ apiProjects = [] }) {
   const [filter, setFilter] = useState("All");
@@ -164,7 +171,7 @@ export default function Projects({ apiProjects = [] }) {
             existing?.githubUrl ||
             (proj.link && proj.link !== "#" ? proj.link : ""),
           liveUrl: existing?.liveUrl || proj.liveUrl || "",
-          category: existing?.category || "Backend & Systems",
+          category: existing?.category || "Software System",
           index: existing?.index || String(byKey.size + 1).padStart(2, "0"),
         });
       });
@@ -176,7 +183,7 @@ export default function Projects({ apiProjects = [] }) {
   const filteredProjects = useMemo(() => {
     if (filter === "All") return projects;
     if (filter === "Live Demo") return projects.filter((p) => Boolean(p.liveUrl));
-    return projects.filter((p) => p.category === filter);
+    return projects.filter((p) => getFilterGroup(p.category) === filter);
   }, [projects, filter]);
 
   useEffect(() => {
@@ -198,8 +205,8 @@ export default function Projects({ apiProjects = [] }) {
       <SectionHeading
         index="03"
         eyebrow="Selected Works"
-        title="Featured engineering case studies."
-        subtitle="Real applications built with Node.js, FastAPI, React, MongoDB, Java, and MySQL."
+        title="Projects & engineering case studies."
+        subtitle="Production-oriented applications built with Node.js, FastAPI, React, MongoDB, Java, and MySQL."
         action={
           <a
             href="https://github.com/DawitMulugeta23"
@@ -209,9 +216,9 @@ export default function Projects({ apiProjects = [] }) {
             data-cursor="interactive"
             data-cursor-label="GITHUB"
           >
-            <FaGithub size={16} aria-hidden="true" />
-            <span>View GitHub Profile</span>
-            <ArrowUpRight size={15} aria-hidden="true" />
+            <FaGithub size={15} aria-hidden="true" />
+            <span>GitHub Profile</span>
+            <ArrowUpRight size={14} aria-hidden="true" />
           </a>
         }
       />
@@ -232,7 +239,7 @@ export default function Projects({ apiProjects = [] }) {
         ))}
       </div>
 
-      <motion.div layout className="projects-showcase-grid">
+      <motion.div layout className="projects-editorial-list">
         <AnimatePresence mode="popLayout">
           {filteredProjects.map((project, idx) => {
             const tags = Array.isArray(project.tech)
@@ -244,7 +251,7 @@ export default function Projects({ apiProjects = [] }) {
             const githubUrl =
               project.githubUrl ||
               (project.link && project.link !== "#" ? project.link : "");
-            const isHeroFeature = filter === "All" && idx === 0;
+            const isReversed = idx % 2 === 1;
 
             return (
               <motion.article
@@ -252,50 +259,182 @@ export default function Projects({ apiProjects = [] }) {
                 layout
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.97 }}
+                exit={{ opacity: 0, y: 10 }}
                 transition={{ duration: 0.28 }}
-                className={isHeroFeature ? "project-grid-span" : ""}
+                className={`project-case-row ${isReversed ? "is-reversed" : ""}`}
+                data-cursor="project"
+                data-cursor-label="VIEW"
               >
-                <TiltCard
-                  className={`project-showcase-card ${isHeroFeature ? "is-flagship" : ""}`}
-                  maxTilt={3.5}
-                  data-cursor="project"
-                  data-cursor-label="VIEW"
+                <div
+                  className="project-case-media"
+                  onClick={() => setSelectedProject(project)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Inspect ${project.title} details`}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setSelectedProject(project);
+                    }
+                  }}
                 >
-                  <div
-                    className="project-preview-trigger"
-                    onClick={() => setSelectedProject(project)}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Inspect ${project.title} details`}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        setSelectedProject(project);
-                      }
-                    }}
-                  >
-                    <ProjectPreview project={project} />
+                  <ProjectPreview project={project} />
+                </div>
+
+                <div className="project-case-body">
+                  <div className="project-card-meta">
+                    <span className="project-index">
+                      {project.index || String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <span className="project-category-pill">
+                      {project.category || "Software"}
+                    </span>
+                    {project.featured && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-accent-violet/40 bg-accent-violet/10 px-2.5 py-1 font-mono text-[10.5px] font-semibold text-accent-violet">
+                        <Sparkles size={11} aria-hidden="true" />
+                        Featured
+                      </span>
+                    )}
+                    {project.role && (
+                      <span className="project-role-label">{project.role}</span>
+                    )}
                   </div>
 
-                  <div className="project-card-content">
+                  <h3 className="project-case-title">{project.title}</h3>
+                  <p className="project-case-desc">{project.desc}</p>
+
+                  {project.architecture && (
+                    <p className="text-xs leading-relaxed text-ink-quiet">
+                      {project.architecture}
+                    </p>
+                  )}
+
+                  <div className="project-tech-list">
+                    {tags.map((tag) => (
+                      <span className="project-tech-chip" key={tag}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="project-card-actions">
+                    <button
+                      type="button"
+                      className="project-action-details"
+                      onClick={() => setSelectedProject(project)}
+                      data-cursor="interactive"
+                    >
+                      <span>Case Study</span>
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </button>
+
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="project-action-live"
+                        data-cursor="interactive"
+                        data-cursor-label="LIVE"
+                      >
+                        <ExternalLink size={14} aria-hidden="true" />
+                        <span>Live Demo</span>
+                      </a>
+                    )}
+
+                    {githubUrl && (
+                      <a
+                        href={githubUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="project-action-github"
+                        data-cursor="interactive"
+                        data-cursor-label="CODE"
+                      >
+                        <FaGithub size={15} aria-hidden="true" />
+                        <span>GitHub</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </motion.article>
+            );
+          })}
+        </AnimatePresence>
+      </motion.div>
+
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {selectedProject && (
+              <motion.div
+                className="modal-backdrop"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setSelectedProject(null)}
+                role="dialog"
+                aria-modal="true"
+                aria-label={`${selectedProject.title} case study`}
+              >
+                <motion.div
+                  className="project-modal-card"
+                  initial={{ opacity: 0, y: 20, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 12, scale: 0.98 }}
+                  transition={{ duration: 0.22 }}
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    className="modal-close-btn"
+                    onClick={() => setSelectedProject(null)}
+                    aria-label="Close project details"
+                  >
+                    <X size={18} aria-hidden="true" />
+                  </button>
+
+                  <ProjectPreview project={selectedProject} interactive />
+
+                  <div className="project-modal-body">
                     <div className="project-card-meta">
-                      <span className="project-index">
-                        {project.index || String(idx + 1).padStart(2, "0")}
-                      </span>
+                      <span className="project-index">{selectedProject.index || "01"}</span>
                       <span className="project-category-pill">
-                        {project.category || "Software"}
+                        {selectedProject.role || selectedProject.category || "Project"}
                       </span>
-                      {project.featured && (
-                        <span className="project-flagship-badge">Flagship</span>
-                      )}
                     </div>
 
-                    <h3 className="project-card-title">{project.title}</h3>
-                    <p className="project-card-desc">{project.desc}</p>
+                    <h3>{selectedProject.title}</h3>
+                    <p className="project-modal-desc">{selectedProject.desc}</p>
+
+                    {selectedProject.architecture && (
+                      <div className="rounded-xl border border-line bg-surface p-4">
+                        <span className="font-mono text-[10.5px] uppercase tracking-widest text-electric">
+                          Architecture
+                        </span>
+                        <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
+                          {selectedProject.architecture}
+                        </p>
+                      </div>
+                    )}
+
+                    {Array.isArray(selectedProject.highlights) &&
+                      selectedProject.highlights.length > 0 && (
+                        <ul className="project-modal-highlights">
+                          {selectedProject.highlights.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      )}
 
                     <div className="project-tech-list">
-                      {tags.map((tag) => (
+                      {(Array.isArray(selectedProject.tech)
+                        ? selectedProject.tech
+                        : (selectedProject.tech || "")
+                            .split(",")
+                            .map((t) => t.trim())
+                            .filter(Boolean)
+                      ).map((tag) => (
                         <span className="project-tech-chip" key={tag}>
                           {tag}
                         </span>
@@ -303,147 +442,37 @@ export default function Projects({ apiProjects = [] }) {
                     </div>
 
                     <div className="project-card-actions">
-                      <button
-                        type="button"
-                        className="project-action-details"
-                        onClick={() => setSelectedProject(project)}
-                        data-cursor="interactive"
-                      >
-                        <span>Case Study</span>
-                        <ArrowUpRight size={14} aria-hidden="true" />
-                      </button>
-
-                      {project.liveUrl && (
+                      {selectedProject.liveUrl && (
                         <a
-                          href={project.liveUrl}
+                          href={selectedProject.liveUrl}
                           target="_blank"
                           rel="noreferrer"
                           className="project-action-live"
-                          data-cursor="interactive"
-                          data-cursor-label="LIVE"
                         >
-                          <ExternalLink size={14} aria-hidden="true" />
-                          <span>Live Demo</span>
+                          <ExternalLink size={15} aria-hidden="true" />
+                          <span>Open Live Deployment</span>
                         </a>
                       )}
-
-                      {githubUrl && (
+                      {(selectedProject.githubUrl ||
+                        (selectedProject.link && selectedProject.link !== "#")) && (
                         <a
-                          href={githubUrl}
+                          href={selectedProject.githubUrl || selectedProject.link}
                           target="_blank"
                           rel="noreferrer"
                           className="project-action-github"
-                          data-cursor="interactive"
-                          data-cursor-label="CODE"
                         >
                           <FaGithub size={15} aria-hidden="true" />
-                          <span>GitHub</span>
+                          <span>View Source on GitHub</span>
                         </a>
                       )}
                     </div>
                   </div>
-                </TiltCard>
-              </motion.article>
-            );
-          })}
-        </AnimatePresence>
-      </motion.div>
-
-      <AnimatePresence>
-        {selectedProject && (
-          <motion.div
-            className="modal-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedProject(null)}
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${selectedProject.title} case study`}
-          >
-            <motion.div
-              className="project-modal-card"
-              initial={{ opacity: 0, y: 20, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.97 }}
-              transition={{ duration: 0.24 }}
-              onClick={(event) => event.stopPropagation()}
-            >
-              <button
-                type="button"
-                className="modal-close-btn"
-                onClick={() => setSelectedProject(null)}
-                aria-label="Close project details"
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-
-              <ProjectPreview project={selectedProject} interactive />
-
-              <div className="project-modal-body">
-                <div className="project-card-meta">
-                  <span className="project-index">{selectedProject.index || "01"}</span>
-                  <span className="project-category-pill">
-                    {selectedProject.role || selectedProject.category || "Project"}
-                  </span>
-                </div>
-
-                <h3>{selectedProject.title}</h3>
-                <p className="project-modal-desc">{selectedProject.desc}</p>
-
-                {Array.isArray(selectedProject.highlights) &&
-                  selectedProject.highlights.length > 0 && (
-                    <ul className="project-modal-highlights">
-                      {selectedProject.highlights.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  )}
-
-                <div className="project-tech-list">
-                  {(Array.isArray(selectedProject.tech)
-                    ? selectedProject.tech
-                    : (selectedProject.tech || "")
-                        .split(",")
-                        .map((t) => t.trim())
-                        .filter(Boolean)
-                  ).map((tag) => (
-                    <span className="project-tech-chip" key={tag}>
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="project-card-actions">
-                  {selectedProject.liveUrl && (
-                    <a
-                      href={selectedProject.liveUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="project-action-live"
-                    >
-                      <ExternalLink size={15} aria-hidden="true" />
-                      <span>Open Live Deployment</span>
-                    </a>
-                  )}
-                  {(selectedProject.githubUrl ||
-                    (selectedProject.link && selectedProject.link !== "#")) && (
-                    <a
-                      href={selectedProject.githubUrl || selectedProject.link}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="project-action-github"
-                    >
-                      <FaGithub size={15} aria-hidden="true" />
-                      <span>View Source on GitHub</span>
-                    </a>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </AnimatePresence>
     </section>
   );
 }

@@ -1,17 +1,15 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Code2, Cpu, Database, Layers3, Shield, Terminal } from "lucide-react";
-import { skillGroups } from "../../data";
-import TiltCard from "../ui/TiltCard";
+import { Code2, CodeXml, Database, Monitor, Server, Workflow } from "lucide-react";
+import { REMOVED_VISIBLE_SKILLS, skillGroups } from "../../data";
 import SectionHeading from "./SectionHeading";
 
 const groupIcons = {
-  languages: Code2,
-  frontend: Layers3,
-  backend: Cpu,
+  languages: CodeXml,
+  frontend: Monitor,
+  backend: Server,
   databases: Database,
-  devops: Terminal,
-  security: Shield,
+  tools: Workflow,
 };
 
 const normalize = (value = "") => value.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -22,11 +20,10 @@ function classifyCategory(skill, seedIndex) {
 
   const cat = (skill.category || "").toLowerCase();
   if (cat.includes("language") || cat.includes("program")) return "languages";
-  if (cat.includes("front")) return "frontend";
-  if (cat.includes("back") || cat.includes("api")) return "backend";
+  if (cat.includes("front") || cat.includes("css") || cat.includes("html")) return "frontend";
+  if (cat.includes("back") || cat.includes("api") || cat.includes("net")) return "backend";
   if (cat.includes("data") || cat.includes("sql") || cat.includes("mongo")) return "databases";
-  if (cat.includes("security") || cat.includes("linux") || cat.includes("network")) return "security";
-  return "devops";
+  return "tools";
 }
 
 export default function Skills({ apiSkills = [] }) {
@@ -40,7 +37,12 @@ export default function Skills({ apiSkills = [] }) {
       group.skills.forEach((skill) => {
         const key = normalize(skill.name);
         seedIndex.set(key, group.id);
-        seedMeta.set(key, { ...skill, groupId: group.id, groupName: group.name, accent: group.accent });
+        seedMeta.set(key, {
+          ...skill,
+          groupId: group.id,
+          groupName: group.name,
+          accent: group.accent,
+        });
       });
     });
 
@@ -50,6 +52,8 @@ export default function Skills({ apiSkills = [] }) {
       apiSkills.forEach((item) => {
         if (!item?.name) return;
         const key = normalize(item.name);
+        if (REMOVED_VISIBLE_SKILLS.has(key)) return;
+
         const existing = merged.get(key);
         const groupId = classifyCategory(item, seedIndex);
         const groupObj = skillGroups.find((g) => g.id === groupId) || skillGroups[0];
@@ -57,7 +61,6 @@ export default function Skills({ apiSkills = [] }) {
           ...(existing || {}),
           _id: item._id,
           name: existing?.name || item.name,
-          level: item.level || existing?.level || "",
           groupId,
           groupName: groupObj.name,
           accent: groupObj.accent,
@@ -65,7 +68,10 @@ export default function Skills({ apiSkills = [] }) {
       });
     }
 
-    const list = Array.from(merged.values());
+    const list = Array.from(merged.values()).filter(
+      (item) => !REMOVED_VISIBLE_SKILLS.has(normalize(item.name)),
+    );
+
     const cats = skillGroups.map((group) => ({
       ...group,
       count: list.filter((s) => s.groupId === group.id).length,
@@ -83,9 +89,9 @@ export default function Skills({ apiSkills = [] }) {
     <section className="portfolio-section skills-section" id="skills">
       <SectionHeading
         index="02"
-        eyebrow="Technology Universe"
-        title="Tools, runtimes, and infrastructure I build with."
-        subtitle="Organized across languages, frontend, backend APIs, databases, DevOps, and Linux security."
+        eyebrow="Technology Stack"
+        title="Languages, frameworks, and data systems."
+        subtitle="Core technologies I work with across backend services, databases, interfaces, and deployment tooling."
       />
 
       <div className="skills-filter-bar" role="tablist" aria-label="Filter technologies by category">
@@ -97,7 +103,7 @@ export default function Skills({ apiSkills = [] }) {
           onClick={() => setSelectedCategory("all")}
           data-cursor="interactive"
         >
-          <span>All Stack</span>
+          <span>All</span>
           <span className="filter-count">{flattenedSkills.length}</span>
         </button>
 
@@ -122,56 +128,44 @@ export default function Skills({ apiSkills = [] }) {
         })}
       </div>
 
-      <motion.div layout className="skills-universe-grid">
+      <motion.div layout className="skills-editorial-grid">
         <AnimatePresence mode="popLayout">
           {visibleSkills.map((skill) => {
             const Icon = skill.Icon;
             return (
-              <motion.div
+              <motion.article
                 key={skill._id || skill.name}
                 layout
-                initial={{ opacity: 0, scale: 0.94 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.94 }}
-                transition={{ duration: 0.22 }}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.2 }}
+                className="skill-editorial-cell"
+                style={{ "--skill-accent": skill.accent || "#3b82f6" }}
               >
-                <TiltCard
-                  className="tech-universe-card"
-                  maxTilt={7}
-                  style={{ "--tech-accent": skill.accent || "#3b82f6" }}
-                >
-                  <div className="tech-card-head">
-                    <span className="tech-icon-frame">
-                      {skill.image ? (
-                        <img
-                          src={skill.image}
-                          alt={`${skill.name} icon`}
-                          loading="lazy"
-                        />
-                      ) : Icon ? (
-                        <Icon
-                          size={26}
-                          color={skill.color || "#3b82f6"}
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <Code2 size={24} aria-hidden="true" />
-                      )}
-                    </span>
-                    <span className="tech-category-chip">{skill.groupName}</span>
-                  </div>
+                <div className="skill-cell-icon">
+                  {skill.image ? (
+                    <img
+                      src={skill.image}
+                      alt={`${skill.name} icon`}
+                      loading="lazy"
+                    />
+                  ) : Icon ? (
+                    <Icon
+                      size={28}
+                      color={skill.color || "#60a5fa"}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Code2 size={26} aria-hidden="true" />
+                  )}
+                </div>
 
-                  <div className="tech-card-body">
-                    <h3 className="tech-name">{skill.name}</h3>
-                    {skill.level && (
-                      <div className="tech-level-badge" aria-label={`Level: ${skill.level}`}>
-                        <span className="tech-level-dot" />
-                        <span>{skill.level}</span>
-                      </div>
-                    )}
-                  </div>
-                </TiltCard>
-              </motion.div>
+                <div className="skill-cell-meta">
+                  <h3 className="skill-cell-name">{skill.name}</h3>
+                  <span className="skill-cell-category">{skill.groupName}</span>
+                </div>
+              </motion.article>
             );
           })}
         </AnimatePresence>

@@ -1,17 +1,23 @@
 export default function SectionHeading({
-  icon: Icon,
+  index,
+  eyebrow,
   title,
   subtitle,
   action,
 }) {
   return (
-    <div className="section-heading">
-      <div className="section-heading-main">
-        {Icon && <Icon size={20} className="section-heading-icon" aria-hidden="true" />}
-        <h2>{title}</h2>
+    <div className="section-header-block">
+      <div className="section-header-top">
+        {index && <span className="section-index">{index}</span>}
+        {eyebrow && <span className="section-eyebrow">{eyebrow}</span>}
       </div>
-      {subtitle && <p>{subtitle}</p>}
-      {action && <div className="section-heading-action">{action}</div>}
+      <div className="section-header-main">
+        <div className="section-header-copy">
+          <h2 className="section-title">{title}</h2>
+          {subtitle && <p className="section-subtitle">{subtitle}</p>}
+        </div>
+        {action && <div className="section-header-action">{action}</div>}
+      </div>
     </div>
   );
 }

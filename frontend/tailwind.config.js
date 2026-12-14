@@ -4,18 +4,17 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: "#070B1A",
-        panel: "#0B1030",
-        neon: {
-          purple: "#7C3AED",
-          violet: "#8B5CF6",
-          blue: "#3B82F6",
-          cyan: "#22D3EE",
-          green: "#22C55E",
-        },
+        void: "#05070e",
+        graphite: "#0c1120",
+        surface: "#11182b",
+        electric: "#3b82f6",
+        cyan: "#22d3ee",
+        violet: "#8b5cf6",
       },
       fontFamily: {
         sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["Space Grotesk", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
     },
   },

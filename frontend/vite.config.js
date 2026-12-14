@@ -14,6 +14,13 @@ export default defineConfig({
       input: {
         main: "index.html",
       },
+      output: {
+        manualChunks: {
+          "vendor-react": ["react", "react-dom", "react-redux", "@reduxjs/toolkit"],
+          "vendor-three": ["three", "@react-three/fiber", "@react-three/drei"],
+          "vendor-motion": ["framer-motion", "gsap", "lenis"],
+        },
+      },
     },
   },
 });

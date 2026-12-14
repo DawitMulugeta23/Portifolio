@@ -1,132 +1,184 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
+  Check,
   CheckCircle2,
+  Copy,
+  Loader2,
   Mail,
   MapPin,
   Send,
 } from "lucide-react";
-import { FaGithub, FaLinkedin, FaTelegramPlane } from "react-icons/fa";
-import { socialLinks } from "../../data";
+import { CONTACT_EMAIL, LOCATION } from "../../data";
+import { contactAPI } from "../../services/api";
+import MagneticButton from "../ui/MagneticButton";
+import SocialLinks from "../ui/SocialLinks";
 import SectionHeading from "./SectionHeading";
 
-const CONTACT_EMAIL = "dawit.mulugeta@gmail.com";
-const initialForm = { name: "", email: "", message: "" };
-const contactSocials = [
-  {
-    name: "LinkedIn",
-    href: socialLinks.find((social) => social.icon === "linkedin").href,
-    Icon: FaLinkedin,
-  },
-  {
-    name: "GitHub",
-    href: socialLinks.find((social) => social.icon === "github").href,
-    Icon: FaGithub,
-  },
-  {
-    name: "Email",
-    href: `mailto:${CONTACT_EMAIL}`,
-    Icon: Mail,
-  },
-  {
-    name: "Telegram",
-    href: socialLinks.find((social) => social.icon === "telegram").href,
-    Icon: FaTelegramPlane,
-  },
-];
+const initialForm = { name: "", email: "", subject: "", message: "" };
 
-export default function Contact() {
+export default function Contact({ workStatus = true }) {
   const [form, setForm] = useState(initialForm);
-  const [status, setStatus] = useState({ type: "", message: "" });
+  const [submitting, setSubmitting] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState({ type: "", message: "", showMailto: false });
 
   const updateForm = (event) => {
-    setForm((previous) => ({
-      ...previous,
+    setForm((prev) => ({
+      ...prev,
       [event.target.name]: event.target.value,
     }));
     if (status.message) {
-      setStatus((previous) => ({ ...previous, type: "", message: "" }));
+      setStatus({ type: "", message: "", showMailto: false });
     }
   };
 
-  const submitForm = (event) => {
-    event.preventDefault();
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.location.href = `mailto:${CONTACT_EMAIL}`;
+    }
+  };
 
-    const name = form.name.trim();
+  const openMailClient = () => {
+    const name = form.name.trim() || "Visitor";
     const email = form.email.trim();
-    const subject = encodeURIComponent(`Portfolio contact from ${name}`);
-    const body = encodeURIComponent(`${form.message.trim()}\n\n— ${name} (${email})`);
+    const subj = form.subject.trim() || `Portfolio inquiry from ${name}`;
+    const body = `${form.message.trim()}\n\n— ${name}${email ? ` (${email})` : ""}`;
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+  };
 
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+  const submitForm = async (event) => {
+    event.preventDefault();
+    const payload = {
+      name: form.name.trim(),
+      email: form.email.trim(),
+      subject: form.subject.trim() || `Portfolio contact from ${form.name.trim()}`,
+      message: form.message.trim(),
+    };
 
-    setForm(initialForm);
-    setStatus({
-      type: "success",
-      message: `Your email app should open with the message ready to send. If it doesn’t, email me directly at ${CONTACT_EMAIL}.`,
-    });
+    setSubmitting(true);
+    setStatus({ type: "", message: "", showMailto: false });
+
+    try {
+      const result = await contactAPI.sendMessage(payload);
+      setForm(initialForm);
+      setStatus({
+        type: "success",
+        message:
+          result?.message ||
+          "Message delivered! Thank you for reaching out — I'll respond soon.",
+        showMailto: false,
+      });
+    } catch {
+      openMailClient();
+      setStatus({
+        type: "success",
+        message: `Opened your email app to send directly to ${CONTACT_EMAIL}. You can also copy the email address on the left.`,
+        showMailto: true,
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <motion.section
-      className="portfolio-section contact-section"
-      id="contact"
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.5 }}
-    >
-      <article className="contact-panel">
-        <SectionHeading
-          icon={Send}
-          title="Get In Touch"
-          subtitle="Let’s build something secure, useful, and meaningful together."
-        />
-        <div className="contact-content-grid">
-          <div className="contact-envelope-art" aria-hidden="true">
-            <div className="envelope-glow" />
-            <Mail size={82} strokeWidth={1.15} />
-            <span className="envelope-spark envelope-spark-one" />
-            <span className="envelope-spark envelope-spark-two" />
-          </div>
+    <section className="portfolio-section contact-section" id="contact">
+      <div className="contact-stage-card">
+        <div className="contact-ambient-mesh" aria-hidden="true" />
 
-          <div className="contact-info">
-            <p>
-              Let’s work together! Feel free to reach out for collaboration,
-              opportunities, or just a chat.
+        <div className="contact-header-wrap">
+          <SectionHeading
+            index="06"
+            eyebrow="Initiate Contact"
+            title="Let's build something resilient together."
+            subtitle="Open to backend engineering roles, full-stack collaboration, and security-minded software projects."
+          />
+        </div>
+
+        <div className="contact-grid">
+          <motion.div
+            className="contact-details-card"
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.4 }}
+          >
+            <div className="contact-availability">
+              <span className={`hero-status-dot ${workStatus ? "is-live" : "is-busy"}`} />
+              <span>
+                {workStatus ? "Available for opportunities" : "Limited availability"}
+              </span>
+            </div>
+
+            <p className="contact-pitch">
+              Have a project, backend system, or collaboration in mind? Reach out
+              directly or send a message using the form.
             </p>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="contact-info-row">
-              <span className="contact-info-icon"><Mail size={16} aria-hidden="true" /></span>
-              <span>{CONTACT_EMAIL}</span>
-            </a>
-            <div className="contact-info-row">
-              <span className="contact-info-icon"><MapPin size={16} aria-hidden="true" /></span>
-              <span>Addis Ababa, Ethiopia</span>
-            </div>
-            <div className="contact-info-row">
-              <span className="availability-dot is-available" aria-hidden="true" />
-              <span>Available for opportunities</span>
-            </div>
-            <div className="social-links social-links-compact contact-social-links">
-              {contactSocials.map(({ name, href, Icon }) => (
-                <a
-                  key={name}
-                  className="social-link"
-                  href={href}
-                  target={name === "Email" ? undefined : "_blank"}
-                  rel={name === "Email" ? undefined : "noreferrer"}
-                  aria-label={name}
-                  title={name}
-                >
-                  <Icon size={17} aria-hidden="true" />
-                </a>
-              ))}
-            </div>
-          </div>
 
-          <form className="contact-form-full" onSubmit={submitForm}>
-            <div className="contact-input-row">
-              <label>
-                <span>Name</span>
+            <div className="contact-direct-list">
+              <div className="contact-email-box">
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="contact-email-link"
+                  data-cursor="interactive"
+                  data-cursor-label="MAIL"
+                >
+                  <span className="contact-icon-badge">
+                    <Mail size={16} aria-hidden="true" />
+                  </span>
+                  <span>{CONTACT_EMAIL}</span>
+                </a>
+                <button
+                  type="button"
+                  className="contact-copy-btn"
+                  onClick={handleCopyEmail}
+                  aria-label="Copy email address"
+                  data-cursor="interactive"
+                  data-cursor-label={copied ? "COPIED" : "COPY"}
+                >
+                  {copied ? (
+                    <>
+                      <Check size={14} aria-hidden="true" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={14} aria-hidden="true" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="contact-location-row">
+                <span className="contact-icon-badge">
+                  <MapPin size={16} aria-hidden="true" />
+                </span>
+                <span>{LOCATION}</span>
+              </div>
+            </div>
+
+            <div className="contact-socials-block">
+              <span className="contact-socials-label">Connect elsewhere</span>
+              <SocialLinks showLabels size={16} />
+            </div>
+          </motion.div>
+
+          <motion.form
+            className="contact-form-card"
+            onSubmit={submitForm}
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.4, delay: 0.08 }}
+          >
+            <div className="contact-form-row">
+              <label className="contact-field">
+                <span>Your Name</span>
                 <input
                   type="text"
                   name="name"
@@ -134,12 +186,13 @@ export default function Contact() {
                   onChange={updateForm}
                   autoComplete="name"
                   maxLength={100}
-                  placeholder="Your name"
+                  placeholder="Alex Mercer"
                   required
                 />
               </label>
-              <label>
-                <span>Email</span>
+
+              <label className="contact-field">
+                <span>Email Address</span>
                 <input
                   type="email"
                   name="email"
@@ -147,12 +200,25 @@ export default function Contact() {
                   onChange={updateForm}
                   autoComplete="email"
                   maxLength={254}
-                  placeholder="you@example.com"
+                  placeholder="you@domain.com"
                   required
                 />
               </label>
             </div>
-            <label>
+
+            <label className="contact-field">
+              <span>Subject</span>
+              <input
+                type="text"
+                name="subject"
+                value={form.subject}
+                onChange={updateForm}
+                maxLength={140}
+                placeholder="Backend collaboration, internship, or project inquiry"
+              />
+            </label>
+
+            <label className="contact-field">
               <span>Message</span>
               <textarea
                 name="message"
@@ -161,27 +227,45 @@ export default function Contact() {
                 minLength={5}
                 maxLength={5000}
                 rows={4}
-                placeholder="Tell me about your idea…"
+                placeholder="Tell me about your project, stack, or opportunity..."
                 required
               />
             </label>
+
             {status.message && (
-              <p
-                className={`contact-form-status contact-form-status-${status.type}`}
+              <div
+                className={`contact-status-banner is-${status.type}`}
                 role={status.type === "error" ? "alert" : "status"}
               >
-                {status.type === "success" && <CheckCircle2 size={15} aria-hidden="true" />}
-                {status.message}
-              </p>
+                <CheckCircle2 size={16} aria-hidden="true" />
+                <span>{status.message}</span>
+              </div>
             )}
-            <button className="button-primary contact-submit" type="submit">
-              <Send size={15} aria-hidden="true" />
-              Send Message
-              <span aria-hidden="true">→</span>
-            </button>
-          </form>
+
+            <div className="contact-form-actions">
+              <MagneticButton
+                type="submit"
+                className="btn-primary-glow"
+                disabled={submitting}
+                data-cursor="interactive"
+                data-cursor-label="SEND"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 size={16} className="spin" aria-hidden="true" />
+                    <span>Sending...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send size={16} aria-hidden="true" />
+                    <span>Send Message</span>
+                  </>
+                )}
+              </MagneticButton>
+            </div>
+          </motion.form>
         </div>
-      </article>
-    </motion.section>
+      </div>
+    </section>
   );
 }

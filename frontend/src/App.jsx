@@ -2,6 +2,8 @@ import "./App.css";
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
 
+import SceneBackground from "./components/SceneBackground";
+import ScrollProgress from "./components/ScrollProgress";
 import About from "./components/dashboard/About";
 import Certifications from "./components/dashboard/Certifications";
 import Contact from "./components/dashboard/Contact";
@@ -24,6 +26,8 @@ const MainApp = () => {
 
   return (
     <div className={`app-shell ${isDark ? "theme-dark" : "theme-light"}`}>
+      <SceneBackground isDark={isDark} />
+      <ScrollProgress />
       <Sidebar />
       <div className="dashboard-main">
         <Hero />

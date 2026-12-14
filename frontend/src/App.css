@@ -3227,3 +3227,222 @@ a.certification-card:hover {
     width: 240px;
   }
 }
+
+/* ---------- Animated three.js backdrop and motion layer ---------- */
+
+.dashboard-main {
+  position: relative;
+  z-index: 1;
+}
+
+.scene-background {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scene-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0.9;
+  transition: opacity 320ms ease;
+}
+
+.theme-light .scene-canvas {
+  opacity: 0.55;
+}
+
+.scene-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.5;
+  will-change: transform;
+}
+
+.scene-glow-a {
+  top: -12%;
+  left: 18%;
+  width: 46vw;
+  height: 46vw;
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.5), transparent 68%);
+  animation: sceneDriftA 22s ease-in-out infinite alternate;
+}
+
+.scene-glow-b {
+  right: -8%;
+  bottom: -18%;
+  width: 40vw;
+  height: 40vw;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.34), transparent 70%);
+  animation: sceneDriftB 26s ease-in-out infinite alternate;
+}
+
+.theme-light .scene-glow {
+  opacity: 0.28;
+}
+
+.scene-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.55) 0.5px, transparent 0.5px);
+  background-size: 3px 3px;
+}
+
+.scroll-progress {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: rgba(120, 130, 175, 0.14);
+}
+
+.scroll-progress-bar {
+  display: block;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, #8b5cf6, #3b82f6 55%, #22d3ee);
+  box-shadow: 0 0 12px rgba(124, 58, 237, 0.65);
+}
+
+.hero-name span {
+  background-image: linear-gradient(
+    100deg,
+    #8b5cf6 4%,
+    #682be4 34%,
+    #3b82f6 58%,
+    #22d3ee 78%,
+    #8b5cf6 96%
+  );
+  background-size: 220% 100%;
+  animation: heroNameFlow 10s ease-in-out infinite;
+}
+
+.hero-section::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 32%,
+    rgba(139, 92, 246, 0.12) 48%,
+    transparent 62%
+  );
+  background-size: 260% 100%;
+  animation: heroSheen 12s linear infinite;
+}
+
+.skill-group-card,
+.featured-project-card,
+.dashboard-card {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease,
+    border-color 260ms ease;
+}
+
+.skill-group-card:hover,
+.featured-project-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(139, 92, 246, 0.5);
+  box-shadow:
+    0 18px 40px rgba(5, 9, 25, 0.5),
+    0 0 0 1px rgba(139, 92, 246, 0.24),
+    0 0 34px rgba(34, 211, 238, 0.16);
+}
+
+.button-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.button-primary::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  transform: translateX(-120%);
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.42),
+    transparent
+  );
+  transition: transform 560ms ease;
+}
+
+.button-primary:hover::after {
+  transform: translateX(120%);
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus {
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+}
+
+@keyframes sceneDriftA {
+  from {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(5%, 6%, 0) scale(1.14);
+  }
+}
+
+@keyframes sceneDriftB {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.06);
+  }
+  to {
+    transform: translate3d(-6%, -5%, 0) scale(0.94);
+  }
+}
+
+@keyframes heroNameFlow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes heroSheen {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: -260% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-glow,
+  .hero-name span,
+  .hero-section::after {
+    animation: none;
+  }
+
+  .skill-group-card:hover,
+  .featured-project-card:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .scene-glow-a,
+  .scene-glow-b {
+    width: 80vw;
+    height: 80vw;
+  }
+}

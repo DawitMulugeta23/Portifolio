@@ -189,11 +189,11 @@
   height: 100vh;
   height: 100dvh;
   width: auto;
-  max-width: 34vw;
+  max-width: 39vw;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  opacity: 0.42;
+  opacity: 0.44;
   -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 44%, transparent 98%);
   mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 44%, transparent 98%);
 }
@@ -408,7 +408,7 @@
 }
 
 .hero-soc-screen.is-events {
-  bottom: 13%;
+  top: 13%;
   right: 22%;
   width: 172px;
   animation: socFloatB 8.2s ease-in-out infinite;
@@ -541,13 +541,13 @@
   background: rgba(239, 68, 68, 0.55);
 }
 
-/* Dedicated Circular Central SOC Radar */
+/* Dedicated Circular Central SOC Radar positioned horizontally centered at bottom */
 .hero-soc-radar-wrap {
   position: absolute;
   left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: clamp(270px, 46vmin, 540px);
+  bottom: clamp(14px, 3vh, 34px);
+  transform: translateX(-50%);
+  width: clamp(250px, 42vmin, 480px);
   aspect-ratio: 1 / 1;
   border-radius: 999px;
   pointer-events: none;
@@ -804,12 +804,12 @@
   }
 
   .hero-heritage-right {
-    max-width: 30vw;
-    opacity: 0.32;
+    max-width: 34vw;
+    opacity: 0.34;
   }
 
   .hero-soc-radar-wrap {
-    width: clamp(250px, 44vmin, 420px);
+    width: clamp(230px, 40vmin, 380px);
   }
 
   .hero-soc-rack,
@@ -831,7 +831,7 @@
 
   .hero-heritage-right {
     right: -14px;
-    max-width: 32vw;
+    max-width: 36vw;
     opacity: 0.22;
   }
 
@@ -840,7 +840,8 @@
   }
 
   .hero-soc-radar-wrap {
-    width: clamp(220px, 58vw, 320px);
+    bottom: 12px;
+    width: clamp(200px, 52vw, 290px);
   }
 
   .hero-soc-topology {

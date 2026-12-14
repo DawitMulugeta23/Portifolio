@@ -1601,8 +1601,7 @@
 }
 
 .project-modal-card,
-.cert-modal-card,
-.cv-modal-card {
+.cert-modal-card {
   position: relative;
   width: min(760px, 100%);
   max-height: 90vh;
@@ -1611,58 +1610,6 @@
   border: 1px solid var(--border);
   background: var(--bg-elevated);
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
-}
-
-.cv-modal-card {
-  width: min(940px, 100%);
-  max-height: 94vh;
-}
-
-.cv-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 18px 22px;
-  border-bottom: 1px solid var(--border);
-}
-
-.cv-modal-header h3 {
-  margin: 4px 0 0;
-  font-family: "Space Grotesk", sans-serif;
-  font-size: clamp(18px, 2vw, 22px);
-  color: var(--text);
-}
-
-.cv-modal-close {
-  position: static;
-  flex-shrink: 0;
-}
-
-.cv-modal-image-wrap,
-.cv-modal-pdf-wrap {
-  padding: clamp(12px, 2vw, 20px);
-  display: flex;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.cv-modal-pdf {
-  width: 100%;
-  height: min(78vh, 860px);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: #ffffff;
-}
-
-.cv-modal-image {
-  width: 100%;
-  max-width: 780px;
-  height: auto;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: #ffffff;
-  user-select: none;
 }
 
 .modal-close-btn {

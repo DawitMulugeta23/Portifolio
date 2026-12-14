@@ -1,9 +1,8 @@
-import { Suspense, lazy, useState } from "react";
-import { ArrowDown, ArrowUpRight, Eye, Mail } from "lucide-react";
+import { Suspense, lazy } from "react";
+import { ArrowDown, ArrowUpRight, FileText, Mail } from "lucide-react";
 import { CV_FALLBACK_URL, portfolioStackBadges } from "../../data";
 import useMediaCapabilities from "../../hooks/useMediaCapabilities";
 import HeroSceneFallback from "../3d/HeroSceneFallback";
-import CvPreviewModal from "../ui/CvPreviewModal";
 import MagneticButton from "../ui/MagneticButton";
 import SocialLinks from "../ui/SocialLinks";
 
@@ -15,7 +14,6 @@ export default function Hero({
   cvUrl = CV_FALLBACK_URL,
 }) {
   const { isMobile, isTablet, prefersReducedMotion } = useMediaCapabilities();
-  const [cvOpen, setCvOpen] = useState(false);
   const resolvedCvUrl = cvUrl || CV_FALLBACK_URL;
 
   const scrollTo = (id) => {
@@ -80,13 +78,15 @@ export default function Hero({
               </MagneticButton>
 
               <MagneticButton
-                type="button"
+                as="a"
+                href={resolvedCvUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="btn-editorial-ghost"
-                onClick={() => setCvOpen(true)}
                 data-cursor="interactive"
                 data-cursor-label="CV"
               >
-                <Eye size={15} aria-hidden="true" />
+                <FileText size={15} aria-hidden="true" />
                 <span>View CV</span>
               </MagneticButton>
             </div>
@@ -140,12 +140,6 @@ export default function Hero({
           <ArrowDown size={13} className="hero-scroll-arrow" aria-hidden="true" />
         </button>
       </div>
-
-      <CvPreviewModal
-        open={cvOpen}
-        onClose={() => setCvOpen(false)}
-        cvUrl={resolvedCvUrl}
-      />
     </section>
   );
 }

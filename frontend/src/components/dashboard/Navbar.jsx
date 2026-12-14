@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Eye, Menu, Moon, Sun, X } from "lucide-react";
+import { FileText, Menu, Moon, Sun, X } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import demLogo from "../../assets/nightbreach_gui_assets/branding/dem_logo.png";
 import { CV_FALLBACK_URL, navigationItems } from "../../data";
 import { setActiveSection, toggleDarkMode } from "../../features/navSlice";
-import CvPreviewModal from "../ui/CvPreviewModal";
 import SocialLinks from "../ui/SocialLinks";
 
 function ThemeSwitch() {
@@ -37,7 +36,6 @@ export default function Navbar({ cvUrl = CV_FALLBACK_URL }) {
   const dispatch = useDispatch();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [cvOpen, setCvOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -201,29 +199,22 @@ export default function Navbar({ cvUrl = CV_FALLBACK_URL }) {
               </nav>
 
               <div className="nav-mobile-footer">
-                <button
-                  type="button"
+                <a
+                  href={resolvedCvUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="nav-mobile-cv"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setCvOpen(true);
-                  }}
+                  onClick={() => setMenuOpen(false)}
                 >
-                  <Eye size={16} aria-hidden="true" />
+                  <FileText size={16} aria-hidden="true" />
                   <span>View CV</span>
-                </button>
+                </a>
                 <SocialLinks size={18} />
               </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-
-      <CvPreviewModal
-        open={cvOpen}
-        onClose={() => setCvOpen(false)}
-        cvUrl={resolvedCvUrl}
-      />
     </>
   );
 }

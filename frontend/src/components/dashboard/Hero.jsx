@@ -28,7 +28,7 @@ export default function Hero({
     const centerY = rect.top + rect.height * 0.5;
     const rootFontSize =
       parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16;
-    const radiusPx = 10 * rootFontSize;
+    const radiusPx = 12 * rootFontSize;
     const dist = Math.hypot(event.clientX - centerX, event.clientY - centerY);
 
     if (dist <= radiusPx) {

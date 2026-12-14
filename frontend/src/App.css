@@ -187,9 +187,7 @@
   right: 0;
   top: 2.5rem;
   bottom: 0;
-  width: auto;
-  min-width: 48vw;
-  max-width: 74vw;
+  width: 50vw;
   height: calc(100vh - 2.5rem);
   height: calc(100dvh - 2.5rem);
   padding: 0;
@@ -207,10 +205,9 @@
   height: 100%;
   width: auto;
   max-width: 100%;
+  aspect-ratio: 408 / 616;
   object-fit: contain;
   display: block;
-  transform: scale(1.12);
-  transform-origin: right bottom;
   filter: drop-shadow(0 0 12px rgba(217, 119, 6, 0.16));
 }
 
@@ -513,9 +510,7 @@
     right: 0;
     top: 2.5rem;
     bottom: 0;
-    width: auto;
-    min-width: 44vw;
-    max-width: 66vw;
+    width: 56vw;
     height: calc(100vh - 2.5rem);
     height: calc(100dvh - 2.5rem);
     opacity: 0.3;
@@ -541,9 +536,7 @@
     right: 0;
     top: 2.5rem;
     bottom: 0;
-    width: auto;
-    min-width: 40vw;
-    max-width: 60vw;
+    width: 54vw;
     height: calc(100vh - 2.5rem);
     height: calc(100dvh - 2.5rem);
     opacity: 0.2;

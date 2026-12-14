@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 
 // Pure isometric projection helper for historically accurate Bete Giyorgis blueprint geometry
-function isoPoint(x, z, y, cx = 225, cy = 452) {
-  const px = cx + (x - z) * 13.8;
-  const py = cy + (x + z) * 7.1 - y * 26.5;
+function isoPoint(x, z, y, cx = 228, cy = 505) {
+  const px = cx + (x - z) * 13.0;
+  const py = cy + (x + z) * 6.8 - y * 31.0;
   return [Number(px.toFixed(1)), Number(py.toFixed(1))];
 }
 
@@ -37,8 +37,8 @@ function pointsToPath(pts, close = true) {
 function buildBeteGiyorgisBlueprint() {
   const L = 5.6;
   const W = 2.35;
-  const roofY = 10.4;
-  const bodyBaseY = 2.1;
+  const roofY = 12.2;
+  const bodyBaseY = 2.4;
 
   // Nested concentric Greek crosses carved into the flat monolithic roof
   const roofOuter = pointsToPath(
@@ -83,16 +83,16 @@ function buildBeteGiyorgisBlueprint() {
   // Three stepped cruciform plinth tiers descending to courtyard floor
   const plinthPaths = [0, 1, 2].map((tier) => {
     const expand = 0.45 * (tier + 1);
-    const y = bodyBaseY - 0.7 * tier;
+    const y = bodyBaseY - 0.8 * tier;
     const pVerts = crossVertices(L + expand, W + expand);
     const segs = visibleBottomPairs.map(([a, b]) => {
-      const p1 = isoPoint(pVerts[a][0], pVerts[a][1], y - 0.7);
-      const p2 = isoPoint(pVerts[b][0], pVerts[b][1], y - 0.7);
+      const p1 = isoPoint(pVerts[a][0], pVerts[a][1], y - 0.8);
+      const p2 = isoPoint(pVerts[b][0], pVerts[b][1], y - 0.8);
       return `M ${p1[0]} ${p1[1]} L ${p2[0]} ${p2[1]}`;
     });
     const risers = [0, 1, 2, 3, 4, 11].map((idx) => {
       const pTop = isoPoint(pVerts[idx][0], pVerts[idx][1], y);
-      const pBot = isoPoint(pVerts[idx][0], pVerts[idx][1], y - 0.7);
+      const pBot = isoPoint(pVerts[idx][0], pVerts[idx][1], y - 0.8);
       return `M ${pTop[0]} ${pTop[1]} L ${pBot[0]} ${pBot[1]}`;
     });
     return [...segs, ...risers].join(" ");
@@ -130,14 +130,14 @@ function buildBeteGiyorgisBlueprint() {
     windowPaths.push(pointsToPath([u1, u2, u3, uPeak, u4]));
   };
 
-  addWindowOnZFace(L, 0, 2.75, 5.75);
-  addWindowOnZFace(W, -3.9, 2.75, 5.75);
-  addWindowOnXFace(L, 0, 2.75, 5.75);
-  addWindowOnXFace(W, 3.9, 2.75, 5.75);
+  addWindowOnZFace(L, 0, 3.2, 6.7);
+  addWindowOnZFace(W, -3.9, 3.2, 6.7);
+  addWindowOnXFace(L, 0, 3.2, 6.7);
+  addWindowOnXFace(W, 3.9, 3.2, 6.7);
 
   // Surrounding sunken volcanic rock-cut courtyard trench walls
   const pitSize = 7.6;
-  const pitTop = 11.1;
+  const pitTop = 12.9;
   const pitCorners = [
     isoPoint(-pitSize, -pitSize, pitTop),
     isoPoint(pitSize, -pitSize, pitTop),
@@ -379,7 +379,7 @@ export default function HeroHeritageSocBg() {
       <div className="hero-heritage-right">
         <svg
           className="hero-lalibela-svg"
-          viewBox="12 28 426 540"
+          viewBox="24 -2 408 616"
           fill="none"
           preserveAspectRatio="xMaxYMax meet"
           xmlns="http://www.w3.org/2000/svg"
@@ -389,12 +389,12 @@ export default function HeroHeritageSocBg() {
             <path
               pathLength="100"
               className="sketch-line d3"
-              d="M44 32 H422 M96 542 H422 M36 564 H422 M408 32 V564"
+              d="M46 6 H416 M96 588 H416 M36 610 H416 M404 6 V610"
             />
             <path
               pathLength="100"
               className="sketch-line d4"
-              d="M178 564 l10 -10 l10 10 l10 -10 l10 10 M282 564 l10 -10 l10 10 l10 -10 l10 10"
+              d="M178 610 l10 -10 l10 10 l10 -10 l10 10 M282 610 l10 -10 l10 10 l10 -10 l10 10"
             />
             <path pathLength="100" className="sketch-line d2" d={lalibela.trenchOutline} />
           </g>

@@ -8,8 +8,8 @@ import MagneticButton from "../ui/MagneticButton";
 import SocialLinks from "../ui/SocialLinks";
 
 const HeroScene = lazy(() => import("../3d/HeroScene"));
-const MOBILE_EMBLEM_DURATION_MS = 2500;
-const MOBILE_EMBLEM_INTERVAL_MS = 5 * 60 * 1000;
+const MOBILE_EMBLEM_DURATION_MS = 2000;
+const MOBILE_EMBLEM_INTERVAL_MS = 2.5 * 60 * 1000;
 
 export default function Hero({
   isDark = true,

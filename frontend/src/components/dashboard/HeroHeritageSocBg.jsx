@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import useMediaCapabilities from "../../hooks/useMediaCapabilities";
 
 // Pure isometric projection helper for historically accurate Bete Giyorgis blueprint geometry
 function isoPoint(x, z, y, cx = 228, cy = 505) {
@@ -270,6 +271,7 @@ export function HeroGlobeRadar() {
 }
 
 export default function HeroHeritageSocBg() {
+  const { isMobile } = useMediaCapabilities();
   const lalibela = useMemo(() => buildBeteGiyorgisBlueprint(), []);
 
   return (
@@ -277,107 +279,109 @@ export default function HeroHeritageSocBg() {
       {/* ===================================================================
           LEFT HALF (50%): Full-Height Axum Hawult Architectural Line Art
           =================================================================== */}
-      <div className="hero-heritage-left">
-        <svg
-          className="hero-axum-svg"
-          viewBox="17 38 303 614"
-          fill="none"
-          preserveAspectRatio="xMinYMid meet"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          {/* Secondary recessed Aksumite stele on far left */}
-          <g className="heritage-stroke-secondary">
-            <path
-              pathLength="100"
-              className="sketch-line d2"
-              d="M36 604 L46 218 A 20 24 0 0 1 86 218 L96 604 Z"
-            />
-            <path
-              pathLength="100"
-              className="sketch-line d3"
-              d="M24 604 H108 M18 620 H114 M43 278 H89 M42 342 H90 M40 408 H92 M39 476 H93"
-            />
-            <circle cx="66" cy="212" r="6" pathLength="100" className="sketch-line d4" />
-          </g>
+      {!isMobile && (
+        <div className="hero-heritage-left">
+          <svg
+            className="hero-axum-svg"
+            viewBox="17 38 303 614"
+            fill="none"
+            preserveAspectRatio="xMinYMid meet"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {/* Secondary recessed Aksumite stele on far left */}
+            <g className="heritage-stroke-secondary">
+              <path
+                pathLength="100"
+                className="sketch-line d2"
+                d="M36 604 L46 218 A 20 24 0 0 1 86 218 L96 604 Z"
+              />
+              <path
+                pathLength="100"
+                className="sketch-line d3"
+                d="M24 604 H108 M18 620 H114 M43 278 H89 M42 342 H90 M40 408 H92 M39 476 H93"
+              />
+              <circle cx="66" cy="212" r="6" pathLength="100" className="sketch-line d4" />
+            </g>
 
-          {/* Primary Great Axum Stele (Hawult) spanning full viewport height */}
-          <g className="heritage-stroke-primary">
-            <path
-              pathLength="100"
-              className="sketch-line d1"
-              d="M142 608 L160 66 A 36 42 0 0 1 232 66 L250 608 Z"
-            />
-            <path
-              pathLength="100"
-              className="sketch-line d2"
-              d="M153 602 L169 75 M239 602 L223 75"
-            />
-            <circle cx="196" cy="58" r="11.5" pathLength="100" className="sketch-line d3" />
-            <circle cx="196" cy="58" r="5.5" pathLength="100" className="sketch-line d4" />
+            {/* Primary Great Axum Stele (Hawult) spanning full viewport height */}
+            <g className="heritage-stroke-primary">
+              <path
+                pathLength="100"
+                className="sketch-line d1"
+                d="M142 608 L160 66 A 36 42 0 0 1 232 66 L250 608 Z"
+              />
+              <path
+                pathLength="100"
+                className="sketch-line d2"
+                d="M153 602 L169 75 M239 602 L223 75"
+              />
+              <circle cx="196" cy="58" r="11.5" pathLength="100" className="sketch-line d3" />
+              <circle cx="196" cy="58" r="5.5" pathLength="100" className="sketch-line d4" />
 
-            {/* Aksumite stepped offering plinth (meqdem) */}
-            <path
-              pathLength="100"
-              className="sketch-line d2"
-              d="M124 608 H268 V626 H124 Z M106 626 H286 V646 H106 Z"
-            />
+              {/* Aksumite stepped offering plinth (meqdem) */}
+              <path
+                pathLength="100"
+                className="sketch-line d2"
+                d="M124 608 H268 V626 H124 Z M106 626 H286 V646 H106 Z"
+              />
 
-            {/* False Aksumite doorway portal at base */}
-            <path
-              pathLength="100"
-              className="sketch-line d3"
-              d="M170 608 V534 H222 V608 M178 608 V542 H214 V608 M196 542 V608"
-            />
+              {/* False Aksumite doorway portal at base */}
+              <path
+                pathLength="100"
+                className="sketch-line d3"
+                d="M170 608 V534 H222 V608 M178 608 V542 H214 V608 M196 542 V608"
+              />
 
-            {/* Stacked architectural stories */}
-            {[480, 420, 360, 300, 240, 180, 122].map((y, idx) => {
-              const halfSpan = 48 - idx * 2.5;
-              const leftX = 196 - halfSpan;
-              const rightX = 196 + halfSpan;
-              return (
-                <g key={y}>
-                  <path
-                    pathLength="100"
-                    className={`sketch-line d${(idx % 3) + 2}`}
-                    d={`M ${leftX - 5} ${y} H ${rightX + 5} M ${leftX - 5} ${y + 7} H ${rightX + 5}`}
-                  />
-                  <rect
-                    x={leftX - 7}
-                    y={y - 1}
-                    width="6"
-                    height="9"
-                    pathLength="100"
-                    className="sketch-line d4"
-                  />
-                  <rect
-                    x={rightX + 1}
-                    y={y - 1}
-                    width="6"
-                    height="9"
-                    pathLength="100"
-                    className="sketch-line d4"
-                  />
-                  {idx < 6 && (
+              {/* Stacked architectural stories */}
+              {[480, 420, 360, 300, 240, 180, 122].map((y, idx) => {
+                const halfSpan = 48 - idx * 2.5;
+                const leftX = 196 - halfSpan;
+                const rightX = 196 + halfSpan;
+                return (
+                  <g key={y}>
                     <path
                       pathLength="100"
-                      className="sketch-line d3"
-                      d={`M ${196 - halfSpan * 0.58} ${y - 35} h 14 v 25 h -14 z M ${
-                        196 + halfSpan * 0.58 - 14
-                      } ${y - 35} h 14 v 25 h -14 z`}
+                      className={`sketch-line d${(idx % 3) + 2}`}
+                      d={`M ${leftX - 5} ${y} H ${rightX + 5} M ${leftX - 5} ${y + 7} H ${rightX + 5}`}
                     />
-                  )}
-                </g>
-              );
-            })}
+                    <rect
+                      x={leftX - 7}
+                      y={y - 1}
+                      width="6"
+                      height="9"
+                      pathLength="100"
+                      className="sketch-line d4"
+                    />
+                    <rect
+                      x={rightX + 1}
+                      y={y - 1}
+                      width="6"
+                      height="9"
+                      pathLength="100"
+                      className="sketch-line d4"
+                    />
+                    {idx < 6 && (
+                      <path
+                        pathLength="100"
+                        className="sketch-line d3"
+                        d={`M ${196 - halfSpan * 0.58} ${y - 35} h 14 v 25 h -14 z M ${
+                          196 + halfSpan * 0.58 - 14
+                        } ${y - 35} h 14 v 25 h -14 z`}
+                      />
+                    )}
+                  </g>
+                );
+              })}
 
-            <path
-              pathLength="100"
-              className="sketch-line d4"
-              d="M22 646 H318 M68 646 l10 -10 l10 10 l10 -10 l10 10 M238 646 l10 -10 l10 10 l10 -10 l10 10"
-            />
-          </g>
-        </svg>
-      </div>
+              <path
+                pathLength="100"
+                className="sketch-line d4"
+                d="M22 646 H318 M68 646 l10 -10 l10 10 l10 -10 l10 10 M238 646 l10 -10 l10 10 l10 -10 l10 10"
+              />
+            </g>
+          </svg>
+        </div>
+      )}
 
       {/* ===================================================================
           RIGHT SIDE: Full-Height Lalibela Bete Giyorgis Architectural Line Art
@@ -387,7 +391,7 @@ export default function HeroHeritageSocBg() {
           className="hero-lalibela-svg"
           viewBox="24 -2 408 616"
           fill="none"
-          preserveAspectRatio="xMaxYMax meet"
+          preserveAspectRatio={isMobile ? "xMidYMid slice" : "xMaxYMax meet"}
           xmlns="http://www.w3.org/2000/svg"
         >
           {/* Full-height Lalibela rock-cut canyon strata & architectural elevation lines */}

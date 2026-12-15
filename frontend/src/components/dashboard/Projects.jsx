@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -272,45 +271,37 @@ export default function Projects() {
                     ))}
                   </div>
 
-                  <div className="project-card-actions">
-                    <button
-                      type="button"
-                      className="project-action-details"
-                      onClick={() => setSelectedProject(project)}
-                      data-cursor="interactive"
-                    >
-                      <span>Case Study</span>
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </button>
+                  {(project.liveUrl || githubUrl) && (
+                    <div className="project-card-actions">
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="project-action-live"
+                          data-cursor="interactive"
+                          data-cursor-label="LIVE"
+                        >
+                          <ExternalLink size={14} aria-hidden="true" />
+                          <span>Live Demo</span>
+                        </a>
+                      )}
 
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="project-action-live"
-                        data-cursor="interactive"
-                        data-cursor-label="LIVE"
-                      >
-                        <ExternalLink size={14} aria-hidden="true" />
-                        <span>Live Demo</span>
-                      </a>
-                    )}
-
-                    {githubUrl && (
-                      <a
-                        href={githubUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="project-action-github"
-                        data-cursor="interactive"
-                        data-cursor-label="CODE"
-                      >
-                        <FaGithub size={15} aria-hidden="true" />
-                        <span>GitHub</span>
-                      </a>
-                    )}
-                  </div>
+                      {githubUrl && (
+                        <a
+                          href={githubUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="project-action-github"
+                          data-cursor="interactive"
+                          data-cursor-label="CODE"
+                        >
+                          <FaGithub size={15} aria-hidden="true" />
+                          <span>GitHub</span>
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </div>
               </motion.article>
             );

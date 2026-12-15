@@ -141,26 +141,24 @@ export default function Hero({
             </div>
           </div>
 
-          {!isMobile && (
-            <div className="hero-stage" aria-label="Interactive 3D digital sculpture">
-              <div
-                className="hero-stage-frame"
-                onPointerMove={handleGlobePointerMove}
-                onPointerLeave={handleGlobePointerLeave}
-              >
-                <HeroGlobeRadar />
-                <Suspense fallback={<HeroSceneFallback />}>
-                  <HeroScene
-                    isDark={isDark}
-                    isMobile={isMobile}
-                    isTablet={isTablet}
-                    reducedMotion={prefersReducedMotion}
-                  />
-                </Suspense>
-                <HeroTerminalFrame />
-              </div>
+          <div className="hero-stage" aria-label="Interactive 3D digital sculpture">
+            <div
+              className="hero-stage-frame"
+              onPointerMove={handleGlobePointerMove}
+              onPointerLeave={handleGlobePointerLeave}
+            >
+              <HeroGlobeRadar />
+              <Suspense fallback={<HeroSceneFallback />}>
+                <HeroScene
+                  isDark={isDark}
+                  isMobile={isMobile}
+                  isTablet={isTablet}
+                  reducedMotion={prefersReducedMotion}
+                />
+              </Suspense>
+              <HeroTerminalFrame />
             </div>
-          )}
+          </div>
         </div>
 
         <div

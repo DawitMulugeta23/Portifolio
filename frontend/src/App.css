@@ -569,11 +569,9 @@
     position: fixed;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(
-      ellipse 95% 85% at 50% 42%,
-      rgba(4, 6, 12, 0.16) 0%,
-      rgba(4, 6, 12, 0.56) 100%
-    );
+    background: radial-gradient(ellipse 95% 85% at 50% 42%,
+        rgba(4, 6, 12, 0.16) 0%,
+        rgba(4, 6, 12, 0.56) 100%);
   }
 
   .hero-lalibela-svg {
@@ -589,11 +587,9 @@
   }
 
   .theme-light .hero-heritage-right::after {
-    background: radial-gradient(
-      ellipse 95% 85% at 50% 42%,
-      rgba(248, 250, 252, 0.2) 0%,
-      rgba(241, 245, 249, 0.54) 100%
-    );
+    background: radial-gradient(ellipse 95% 85% at 50% 42%,
+        rgba(248, 250, 252, 0.2) 0%,
+        rgba(241, 245, 249, 0.54) 100%);
   }
 }
 
@@ -3581,11 +3577,13 @@
 
   .hero-stage {
     position: relative;
+    right: auto;
     left: auto;
     top: auto;
     transform: none;
     width: 100%;
     max-width: 100%;
+    z-index: 2;
   }
 
   .terminal-lalibela-dock {
@@ -3593,8 +3591,10 @@
   }
 
   .hero-stage-frame {
-    width: min(100%, clamp(340px, 66vw, 31rem));
+    width: clamp(260px, 46vw, 390px);
+    height: auto;
     aspect-ratio: 1 / 1;
+    flex-shrink: 0;
   }
 
   .about-editorial-layout,
@@ -3622,8 +3622,37 @@
     --nav-height: 64px;
   }
 
+  .hero-container {
+    padding: 20px 0 24px;
+    gap: 18px;
+  }
+
+  .hero-layout {
+    gap: 20px;
+  }
+
   .hero-stage {
-    display: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 4px auto 0;
+  }
+
+  .hero-stage-frame {
+    width: clamp(165px, 52vw, 270px);
+    height: auto;
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+  }
+
+  .hero-globe-radar {
+    width: min(84cqw, 84cqh);
+    opacity: 0.68;
+  }
+
+  .theme-light .hero-globe-radar {
+    opacity: 0.5;
   }
 
   .about-metrics-strip {

@@ -885,7 +885,7 @@
 }
 
 .nav-actions {
-  display: flex;
+  display: none;
   align-items: center;
   gap: 12px;
   flex-shrink: 0;
@@ -1086,6 +1086,10 @@
 @media (max-width: 1023px) {
   .nav-links-desktop {
     display: none;
+  }
+
+  .nav-actions {
+    display: flex;
   }
 
   .nav-menu-toggle {

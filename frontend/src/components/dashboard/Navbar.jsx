@@ -1,35 +1,11 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { FileText, Menu, Moon, Sun, X } from "lucide-react";
+import { FileText, Menu, X } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import demLogo from "../../assets/nightbreach_gui_assets/branding/dem_logo.png";
 import { CV_FALLBACK_URL, navigationItems } from "../../data";
-import { setActiveSection, toggleDarkMode } from "../../features/navSlice";
+import { setActiveSection } from "../../features/navSlice";
 import SocialLinks from "../ui/SocialLinks";
-
-function ThemeSwitch() {
-  const darkMode = useSelector((state) => state.nav.darkMode);
-  const dispatch = useDispatch();
-
-  return (
-    <button
-      type="button"
-      className="nav-theme-switch"
-      onClick={() => dispatch(toggleDarkMode())}
-      role="switch"
-      aria-checked={darkMode}
-      aria-label={`Switch to ${darkMode ? "light" : "dark"} theme`}
-      title={`Switch to ${darkMode ? "light" : "dark"} mode`}
-      data-cursor="interactive"
-    >
-      <span className="nav-theme-track">
-        <span className={`nav-theme-thumb ${darkMode ? "is-dark" : "is-light"}`}>
-          {darkMode ? <Moon size={12} aria-hidden="true" /> : <Sun size={12} aria-hidden="true" />}
-        </span>
-      </span>
-    </button>
-  );
-}
 
 export default function Navbar({ cvUrl = CV_FALLBACK_URL }) {
   const activeSection = useSelector((state) => state.nav.activeSection);
@@ -149,7 +125,6 @@ export default function Navbar({ cvUrl = CV_FALLBACK_URL }) {
           </nav>
 
           <div className="nav-actions">
-            <ThemeSwitch />
             <button
               type="button"
               className="nav-menu-toggle"

@@ -1,6 +1,5 @@
 import "./App.css";
 import { useEffect, useMemo } from "react";
-import { useSelector } from "react-redux";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -30,18 +29,17 @@ import useMediaCapabilities from "./hooks/useMediaCapabilities";
 gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
-  const isDark = useSelector((state) => state.nav.darkMode);
+  const isDark = true;
   const { isFinePointer, prefersReducedMotion } = useMediaCapabilities();
 
   useEffect(() => {
-    const theme = isDark ? "dark" : "light";
-    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.theme = "dark";
     try {
-      window.localStorage.setItem("portfolio-theme", theme);
+      window.localStorage.setItem("portfolio-theme", "dark");
     } catch {
       // Ignore storage errors
     }
-  }, [isDark]);
+  }, []);
 
   useEffect(() => {
     if (prefersReducedMotion) return undefined;

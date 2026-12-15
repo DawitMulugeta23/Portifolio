@@ -1,23 +1,14 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-const getStoredDarkMode = () => {
-  if (typeof window === 'undefined') return true;
-  try {
-    return window.localStorage.getItem('portfolio-theme') !== 'light';
-  } catch {
-    return true;
-  }
-};
-
 export const navSlice = createSlice({
   name: 'nav',
   initialState: {
     activeSection: 'home',
-    darkMode: getStoredDarkMode(),
+    darkMode: true,
   },
   reducers: {
     setActiveSection: (state, action) => { state.activeSection = action.payload; },
-    toggleDarkMode: (state) => { state.darkMode = !state.darkMode; },
+    toggleDarkMode: (state) => { state.darkMode = true; },
   },
 });
 

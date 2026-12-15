@@ -3,18 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Redirecting...</title>
+    <title>Dawit Mulugeta | Redirecting...</title>
     <script>
       (function () {
-        var repoBase = "/Portifolio/";
         var pathname = window.location.pathname || "/";
-        var basePath = pathname.startsWith(repoBase) ? repoBase : "/";
-        var path = pathname.slice(basePath.length).replace(/^\/+/, "");
-        window.location.replace(basePath + (path ? "#/" + path : ""));
+        var path = pathname.replace(/^\/+/, "");
+        window.location.replace("/" + (path ? "#/" + path : ""));
       })();
     </script>
   </head>
   <body>
-    <p>Redirecting to application...</p>
+    <p>Redirecting to Dawit Mulugeta...</p>
   </body>
 </html>

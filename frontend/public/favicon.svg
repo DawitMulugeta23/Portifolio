@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Dawit Mulugeta DM monogram">
+  <defs>
+    <radialGradient id="bgCosmic" cx="32%" cy="22%" r="85%">
+      <stop offset="0%" stop-color="#132046" />
+      <stop offset="50%" stop-color="#080e22" />
+      <stop offset="100%" stop-color="#040712" />
+    </radialGradient>
+    <radialGradient id="violetGlow" cx="18%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="cyanGlow" cx="84%" cy="84%" r="58%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.30" />
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.82" />
+      <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.78" />
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.90" />
+    </linearGradient>
+    <linearGradient id="letterDGrad" x1="15%" y1="10%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="55%" stop-color="#bfdbfe" />
+      <stop offset="100%" stop-color="#60a5fa" />
+    </linearGradient>
+    <linearGradient id="letterMGrad" x1="15%" y1="10%" x2="90%" y2="95%">
+      <stop offset="0%" stop-color="#e0f2fe" />
+      <stop offset="50%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#2563eb" />
+    </linearGradient>
+    <linearGradient id="accentBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8b5cf6" />
+      <stop offset="50%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#22d3ee" />
+    </linearGradient>
+  </defs>
+
+  <!-- Deep cosmic rounded tile -->
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bgCosmic)" />
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#violetGlow)" />
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#cyanGlow)" />
+
+  <!-- Crisp gradient rim -->
+  <rect x="19" y="19" width="474" height="474" rx="105" fill="none" stroke="url(#rimGrad)" stroke-width="6" />
+  <rect x="36" y="36" width="440" height="440" rx="88" fill="none" stroke="#93c5fd" stroke-opacity="0.16" stroke-width="2" />
+
+  <!-- Solid vector D monogram (evenodd outer + inner counter) -->
+  <path
+    fill="url(#letterDGrad)"
+    fill-rule="evenodd"
+    d="M 80 148 H 146 C 204 148 232 184 232 248 C 232 312 204 348 146 348 H 80 Z
+       M 118 186 V 310 H 146 C 178 310 194 290 194 248 C 194 206 178 186 146 186 Z"
+  />
+
+  <!-- Solid vector M monogram -->
+  <path
+    fill="url(#letterMGrad)"
+    d="M 258 348 V 148 H 296 L 345 232 L 394 148 H 432 V 348 H 394 V 214 L 354 282 H 336 L 296 214 V 348 Z"
+  />
+
+  <!-- Cosmic accent bar -->
+  <rect x="136" y="384" width="240" height="10" rx="5" fill="url(#accentBarGrad)" />
+</svg>

@@ -15,8 +15,10 @@ import MagneticButton from "../ui/MagneticButton";
 import SocialLinks from "../ui/SocialLinks";
 import SectionHeading from "./SectionHeading";
 
-const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
-const initialForm = { name: "", email: "", subject: "", message: "", honey: "" };
+const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+const EMAIL_SUBJECT = "New Portfolio Contact Message — Dawit Mulugeta";
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const initialForm = { name: "", email: "", subject: "", message: "", botcheck: false };
 
 export default function Contact({ workStatus = true }) {
   const [form, setForm] = useState(initialForm);
@@ -25,9 +27,10 @@ export default function Contact({ workStatus = true }) {
   const [status, setStatus] = useState({ type: "", message: "" });
 
   const updateForm = (event) => {
+    const { name, type, value, checked } = event.target;
     setForm((prev) => ({
       ...prev,
-      [event.target.name]: event.target.value,
+      [name]: type === "checkbox" ? checked : value,
     }));
     if (status.message) {
       setStatus({ type: "", message: "" });
@@ -46,33 +49,70 @@ export default function Contact({ workStatus = true }) {
 
   const submitForm = async (event) => {
     event.preventDefault();
-    if (submitting || form.honey) return;
+    if (submitting || form.botcheck) return;
 
     const name = form.name.trim();
     const email = form.email.trim();
-    const subject = form.subject.trim() || `Portfolio contact from ${name}`;
+    const customSubject = form.subject.trim();
     const message = form.message.trim();
+
+    if (!name || !email || !message) {
+      setStatus({
+        type: "error",
+        message: "Please fill in your name, email address, and message.",
+      });
+      return;
+    }
+
+    if (!EMAIL_PATTERN.test(email)) {
+      setStatus({
+        type: "error",
+        message: "Please enter a valid email address.",
+      });
+      return;
+    }
+
+    if (message.length < 5) {
+      setStatus({
+        type: "error",
+        message: "Please write a message of at least 5 characters.",
+      });
+      return;
+    }
+
+    const accessKey = (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || "").trim();
+    if (!accessKey) {
+      setStatus({
+        type: "error",
+        message: `Contact service is not configured yet. Please email me directly at ${CONTACT_EMAIL}.`,
+      });
+      return;
+    }
+
+    const formData = new FormData(event.currentTarget);
+    formData.set("access_key", accessKey);
+    formData.set("name", name);
+    formData.set("email", email);
+    formData.set("replyto", email);
+    formData.set(
+      "subject",
+      customSubject ? `${EMAIL_SUBJECT} — ${customSubject}` : EMAIL_SUBJECT,
+    );
+    formData.set("message", message);
+    if (!formData.has("botcheck")) {
+      formData.set("botcheck", "");
+    }
 
     setSubmitting(true);
     setStatus({ type: "", message: "" });
 
     try {
-      const response = await fetch(FORMSUBMIT_ENDPOINT, {
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify({
-          name,
-          email,
-          _replyto: email,
-          _subject: subject,
-          message,
-          _template: "table",
-          _captcha: "false",
-          _honey: form.honey,
-        }),
+        body: formData,
       });
 
       const result = await response.json().catch(() => ({}));
@@ -194,9 +234,9 @@ export default function Contact({ workStatus = true }) {
             transition={{ duration: 0.4, delay: 0.06 }}
           >
             <input
-              type="text"
-              name="honey"
-              value={form.honey}
+              type="checkbox"
+              name="botcheck"
+              checked={form.botcheck}
               onChange={updateForm}
               tabIndex={-1}
               autoComplete="off"

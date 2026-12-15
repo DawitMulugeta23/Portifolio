@@ -91,7 +91,7 @@ export default function Contact({ workStatus = true }) {
 
     const formData = new FormData(event.currentTarget);
     formData.set("access_key", accessKey);
-    formData.set("from_name", EMAIL_SUBJECT);
+    formData.set("from_name", "Dawit Mulugeta");
     formData.set("name", name);
     formData.set("email", email);
     formData.set("replyto", email);

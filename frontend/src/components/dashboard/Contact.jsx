@@ -16,7 +16,7 @@ import SocialLinks from "../ui/SocialLinks";
 import SectionHeading from "./SectionHeading";
 
 const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
-const EMAIL_SUBJECT = "New Portfolio Contact Message — Dawit Mulugeta";
+const EMAIL_SUBJECT = "From Your Portfolio";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const initialForm = { name: "", email: "", subject: "", message: "", botcheck: false };
 
@@ -95,10 +95,8 @@ export default function Contact({ workStatus = true }) {
     formData.set("name", name);
     formData.set("email", email);
     formData.set("replyto", email);
-    formData.set(
-      "subject",
-      customSubject ? `${EMAIL_SUBJECT} — ${customSubject}` : EMAIL_SUBJECT,
-    );
+    formData.set("subject", EMAIL_SUBJECT);
+    formData.set("Subject", customSubject || "Not provided");
     formData.set("message", message);
     if (!formData.has("botcheck")) {
       formData.set("botcheck", "");

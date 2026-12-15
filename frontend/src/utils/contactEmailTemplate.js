@@ -28,14 +28,14 @@ export function formatMessageHtml(message = "") {
 export function renderContactEmailHtml({
   name = "",
   email = "",
-  subject = "New Portfolio Contact Message — Dawit Mulugeta",
+  subject = "From Your Portfolio",
   message = "",
   receivedAt = new Date(),
 } = {}) {
   const safeName = escapeHtml(String(name).trim() || "Visitor");
   const cleanEmail = String(email).trim();
   const safeEmail = escapeHtml(cleanEmail);
-  const cleanSubject = String(subject).trim() || "New Portfolio Contact Message — Dawit Mulugeta";
+  const cleanSubject = String(subject).trim() || "From Your Portfolio";
   const safeSubject = escapeHtml(cleanSubject);
 
   const formattedDate =

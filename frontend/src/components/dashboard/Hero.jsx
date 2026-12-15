@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, FileText, Mail } from "lucide-react";
 import { CV_FALLBACK_URL, portfolioStackBadges } from "../../data";
 import useMediaCapabilities from "../../hooks/useMediaCapabilities";
@@ -8,6 +8,8 @@ import MagneticButton from "../ui/MagneticButton";
 import SocialLinks from "../ui/SocialLinks";
 
 const HeroScene = lazy(() => import("../3d/HeroScene"));
+const MOBILE_EMBLEM_DURATION_MS = 2500;
+const MOBILE_EMBLEM_INTERVAL_MS = 5 * 60 * 1000;
 
 export default function Hero({
   isDark = true,
@@ -19,7 +21,7 @@ export default function Hero({
   const mobileEmblemTimerRef = useRef(null);
   const resolvedCvUrl = cvUrl || CV_FALLBACK_URL;
 
-  const triggerMobileEmblem = () => {
+  const triggerMobileEmblem = useCallback(() => {
     if (mobileEmblemTimerRef.current) {
       window.clearTimeout(mobileEmblemTimerRef.current);
     }
@@ -27,8 +29,8 @@ export default function Hero({
     mobileEmblemTimerRef.current = window.setTimeout(() => {
       setShowMobileEmblem(false);
       mobileEmblemTimerRef.current = null;
-    }, 3000);
-  };
+    }, MOBILE_EMBLEM_DURATION_MS);
+  }, []);
 
   useEffect(() => {
     if (!isMobile) {
@@ -41,14 +43,16 @@ export default function Hero({
     }
 
     triggerMobileEmblem();
+    const intervalId = window.setInterval(triggerMobileEmblem, MOBILE_EMBLEM_INTERVAL_MS);
 
     return () => {
+      window.clearInterval(intervalId);
       if (mobileEmblemTimerRef.current) {
         window.clearTimeout(mobileEmblemTimerRef.current);
         mobileEmblemTimerRef.current = null;
       }
     };
-  }, [isMobile]);
+  }, [isMobile, triggerMobileEmblem]);
 
   const scrollTo = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });

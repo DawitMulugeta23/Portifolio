@@ -61,7 +61,7 @@ export default function HeroScene({
         }}
         frameloop="always"
       >
-        <fog attach="fog" args={[isDark ? "#05070e" : "#f4f6fb", 10, 21]} />
+        <fog attach="fog" args={[isDark ? "#05070e" : "#dce2ea", 10, 21]} />
 
         <ambientLight intensity={isDark ? 0.55 : 1.05} />
         <directionalLight

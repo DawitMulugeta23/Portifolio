@@ -79,10 +79,10 @@ const NEBULA_FRAGMENT_SHADER = `
     // Keep central content axis calm so text contrast remains crisp
     float centerMask = 1.0 - 0.38 * exp(-pow((uv.x - 0.5) * 2.4, 2.0));
 
-    vec3 deepNavy = uIsDark > 0.5 ? vec3(0.016, 0.038, 0.11) : vec3(0.84, 0.89, 0.98);
-    vec3 darkBlue = uIsDark > 0.5 ? vec3(0.055, 0.16, 0.44) : vec3(0.56, 0.72, 0.96);
-    vec3 cosmicViolet = uIsDark > 0.5 ? vec3(0.22, 0.10, 0.44) : vec3(0.67, 0.60, 0.94);
-    vec3 restrainedCyan = uIsDark > 0.5 ? vec3(0.045, 0.28, 0.42) : vec3(0.48, 0.79, 0.93);
+    vec3 deepNavy = uIsDark > 0.5 ? vec3(0.016, 0.038, 0.11) : vec3(0.76, 0.81, 0.89);
+    vec3 darkBlue = uIsDark > 0.5 ? vec3(0.055, 0.16, 0.44) : vec3(0.38, 0.54, 0.86);
+    vec3 cosmicViolet = uIsDark > 0.5 ? vec3(0.22, 0.10, 0.44) : vec3(0.55, 0.47, 0.85);
+    vec3 restrainedCyan = uIsDark > 0.5 ? vec3(0.045, 0.28, 0.42) : vec3(0.24, 0.62, 0.78);
 
     vec3 color = mix(deepNavy, darkBlue, cloud * 0.92);
     color = mix(color, cosmicViolet, smoothstep(0.45, 0.88, n2) * 0.72);

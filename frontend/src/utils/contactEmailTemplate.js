@@ -1,4 +1,6 @@
 export const PORTFOLIO_URL = "https://dawitmulugeta.pro.et/";
+export const EMAIL_TITLE = "From Your Portfolio";
+export const EMAIL_BRAND_LABEL = "DAWIT MULEGETA | PORTFOLIO";
 
 export function escapeHtml(value = "") {
   return String(value)
@@ -12,14 +14,14 @@ export function escapeHtml(value = "") {
 export function formatMessageHtml(message = "") {
   const normalized = String(message).replace(/\r\n?/g, "\n").trim();
   if (!normalized) {
-    return '<p style="margin:0;font-size:15px;line-height:1.7;color:#94a3b8;">No message content provided.</p>';
+    return '<p style="margin:0;font-size:15px;line-height:1.72;color:#475569;">No message content provided.</p>';
   }
 
   return normalized
     .split(/\n{2,}/)
     .map((paragraph) => {
       const safeLines = escapeHtml(paragraph).replace(/\n/g, "<br />");
-      return `<p style="margin:0 0 12px 0;font-size:15px;line-height:1.7;color:#e2e8f0;word-break:break-word;">${safeLines}</p>`;
+      return `<p style="margin:0 0 12px 0;font-size:15px;line-height:1.72;color:#080D1C;word-break:break-word;">${safeLines}</p>`;
     })
     .join("")
     .replace(/margin:0 0 12px 0;([^>]*>[^<]*(?:<br \/>[^<]*)*<\/p>)$/, "margin:0;$1");
@@ -28,14 +30,14 @@ export function formatMessageHtml(message = "") {
 export function renderContactEmailHtml({
   name = "",
   email = "",
-  subject = "From Your Portfolio",
+  subject = "Not provided",
   message = "",
   receivedAt = new Date(),
 } = {}) {
   const safeName = escapeHtml(String(name).trim() || "Visitor");
   const cleanEmail = String(email).trim();
   const safeEmail = escapeHtml(cleanEmail);
-  const cleanSubject = String(subject).trim() || "From Your Portfolio";
+  const cleanSubject = String(subject).trim() || "Not provided";
   const safeSubject = escapeHtml(cleanSubject);
 
   const formattedDate =
@@ -57,31 +59,27 @@ export function renderContactEmailHtml({
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="dark light" />
-  <meta name="supported-color-schemes" content="dark light" />
-  <title>You've Received a New Message! — Dawit Mulugeta</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="supported-color-schemes" content="light dark" />
+  <title>${EMAIL_TITLE}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#05070e;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#05070e" style="width:100%;background-color:#05070e;background-image:radial-gradient(circle at 20% 0%,#0f1a38 0%,#05070e 60%);">
+<body style="margin:0;padding:0;background-color:#080D1C;color:#080D1C;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#080D1C" style="width:100%;background-color:#080D1C;background-image:radial-gradient(circle at 18% 0%,#1E293B 0%,#080D1C 62%);">
     <tr>
       <td align="center" style="padding:32px 16px;">
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#0b1120" style="max-width:600px;width:100%;background-color:#0b1120;border:1px solid #1e293b;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(2,6,23,0.65);">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#FFFFFF" style="max-width:600px;width:100%;background-color:#FFFFFF;border-radius:18px;overflow:hidden;border:1px solid #C4B5FD;box-shadow:0 22px 52px rgba(8,13,28,0.45);">
           <tr>
-            <td height="4" bgcolor="#22d3ee" style="height:4px;line-height:4px;font-size:1px;background-color:#22d3ee;background-image:linear-gradient(90deg,#22d3ee 0%,#3b82f6 52%,#8b5cf6 100%);">&nbsp;</td>
-          </tr>
-          <tr>
-            <td style="padding:32px 32px 24px 32px;border-bottom:1px solid #172036;background-color:#0b1120;background-image:linear-gradient(180deg,#0f172a 0%,#0b1120 100%);">
+            <td bgcolor="#2563EB" style="padding:32px 32px 28px 32px;background-color:#2563EB;background-image:linear-gradient(135deg,#080D1C 0%,#2563EB 45%,#8B5CF6 78%,#22D3EE 100%);">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
                 <tr>
-                  <td style="padding-bottom:18px;">
+                  <td style="padding-bottom:16px;">
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                       <tr>
-                        <td align="center" valign="middle" width="38" height="38" bgcolor="#111d3a" style="width:38px;height:38px;border-radius:10px;background-color:#111d3a;background-image:linear-gradient(135deg,#1d4ed8 0%,#7c3aed 100%);border:1px solid #38bdf8;font-size:14px;font-weight:700;color:#ffffff;text-align:center;">
+                        <td align="center" valign="middle" width="38" height="38" bgcolor="#080D1C" style="width:38px;height:38px;border-radius:10px;background-color:#080D1C;border:1.5px solid #22D3EE;font-size:14px;font-weight:700;color:#FFFFFF;text-align:center;">
                           DM
                         </td>
                         <td valign="middle" style="padding-left:12px;">
-                          <div style="font-size:15px;font-weight:700;color:#f8fafc;line-height:1.2;">Dawit Mulugeta</div>
-                          <div style="font-size:11px;font-weight:600;color:#22d3ee;letter-spacing:0.14em;text-transform:uppercase;margin-top:3px;line-height:1.2;">PORTFOLIO CONTACT</div>
+                          <span style="display:inline-block;padding:5px 11px;border-radius:999px;background-color:#080D1C;border:1px solid #C4B5FD;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#22D3EE;line-height:1.2;">${EMAIL_BRAND_LABEL}</span>
                         </td>
                       </tr>
                     </table>
@@ -89,35 +87,38 @@ export function renderContactEmailHtml({
                 </tr>
                 <tr>
                   <td>
-                    <h1 style="margin:0;font-size:25px;font-weight:700;line-height:1.25;color:#f8fafc;">You&#39;ve Received a New Message!</h1>
-                    <p style="margin:8px 0 0 0;font-size:14px;line-height:1.55;color:#94a3b8;">A visitor submitted an inquiry through your portfolio contact form.</p>
+                    <h1 style="margin:0;font-size:28px;font-weight:800;line-height:1.2;letter-spacing:-0.02em;color:#FFFFFF;">${EMAIL_TITLE}</h1>
+                    <p style="margin:8px 0 0 0;font-size:14px;line-height:1.55;color:#C4B5FD;">You received a direct contact inquiry submitted through your website.</p>
                   </td>
                 </tr>
               </table>
             </td>
           </tr>
           <tr>
-            <td style="padding:24px 32px 12px 32px;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#0f172a" style="width:100%;background-color:#0f172a;border:1px solid #1e293b;border-radius:12px;">
+            <td height="4" bgcolor="#22D3EE" style="height:4px;line-height:4px;font-size:1px;background-color:#22D3EE;background-image:linear-gradient(90deg,#22D3EE 0%,#2563EB 50%,#8B5CF6 100%);">&nbsp;</td>
+          </tr>
+          <tr>
+            <td bgcolor="#FFFFFF" style="padding:28px 32px 14px 32px;background-color:#FFFFFF;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#F8FAFC" style="width:100%;background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;">
                 <tr>
                   <td style="padding:18px 20px;">
-                    <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#60a5fa;padding-bottom:12px;border-bottom:1px solid #1e293b;">Sender Details</div>
-                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:12px;">
+                    <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#2563EB;padding-bottom:10px;border-bottom:1px solid #E2E8F0;">Sender Information</div>
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:10px;">
                       <tr>
-                        <td width="118" valign="top" style="width:118px;padding:6px 10px 6px 0;font-size:12px;font-weight:600;color:#94a3b8;">Sender Name</td>
-                        <td valign="top" style="padding:6px 0;font-size:14px;font-weight:600;color:#f8fafc;word-break:break-word;">${safeName}</td>
+                        <td width="118" valign="top" style="width:118px;padding:6px 10px 6px 0;font-size:12px;font-weight:700;color:#475569;">Full Name</td>
+                        <td valign="top" style="padding:6px 0;font-size:14px;font-weight:700;color:#080D1C;word-break:break-word;">${safeName}</td>
                       </tr>
                       <tr>
-                        <td width="118" valign="top" style="width:118px;padding:6px 10px 6px 0;font-size:12px;font-weight:600;color:#94a3b8;">Email Address</td>
-                        <td valign="top" style="padding:6px 0;font-size:14px;word-break:break-all;"><a href="mailto:${encodeURIComponent(cleanEmail)}" style="color:#38bdf8;text-decoration:none;font-weight:500;">${safeEmail}</a></td>
+                        <td width="118" valign="top" style="width:118px;padding:6px 10px 6px 0;font-size:12px;font-weight:700;color:#475569;">Email Address</td>
+                        <td valign="top" style="padding:6px 0;font-size:14px;word-break:break-all;"><a href="mailto:${encodeURIComponent(cleanEmail)}" style="color:#2563EB;text-decoration:none;font-weight:600;">${safeEmail}</a></td>
                       </tr>
                       <tr>
-                        <td width="118" valign="top" style="width:118px;padding:6px 10px 6px 0;font-size:12px;font-weight:600;color:#94a3b8;">Subject</td>
-                        <td valign="top" style="padding:6px 0;font-size:14px;font-weight:500;color:#e2e8f0;word-break:break-word;">${safeSubject}</td>
+                        <td width="118" valign="top" style="width:118px;padding:6px 10px 6px 0;font-size:12px;font-weight:700;color:#475569;">Subject</td>
+                        <td valign="top" style="padding:6px 0;font-size:14px;font-weight:600;color:#080D1C;word-break:break-word;">${safeSubject}</td>
                       </tr>
                       <tr>
-                        <td width="118" valign="top" style="width:118px;padding:6px 10px 2px 0;font-size:12px;font-weight:600;color:#94a3b8;">Received</td>
-                        <td valign="top" style="padding:6px 0 2px 0;font-size:13px;color:#cbd5e1;">${escapeHtml(formattedDate)}</td>
+                        <td width="118" valign="top" style="width:118px;padding:6px 10px 2px 0;font-size:12px;font-weight:700;color:#475569;">Received</td>
+                        <td valign="top" style="padding:6px 0 2px 0;font-size:13px;color:#334155;">${escapeHtml(formattedDate)}</td>
                       </tr>
                     </table>
                   </td>
@@ -126,11 +127,11 @@ export function renderContactEmailHtml({
             </td>
           </tr>
           <tr>
-            <td style="padding:12px 32px 24px 32px;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#070b16" style="width:100%;background-color:#070b16;border:1px solid #1e293b;border-left:3px solid #22d3ee;border-radius:12px;">
+            <td bgcolor="#FFFFFF" style="padding:10px 32px 26px 32px;background-color:#FFFFFF;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#FFFFFF" style="width:100%;background-color:#FFFFFF;border:1px solid #C4B5FD;border-left:4px solid #8B5CF6;border-radius:14px;">
                 <tr>
                   <td style="padding:20px 22px;">
-                    <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#a78bfa;margin-bottom:10px;">Message</div>
+                    <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#8B5CF6;margin-bottom:10px;">Message</div>
                     ${messageBlocks}
                   </td>
                 </tr>
@@ -138,24 +139,24 @@ export function renderContactEmailHtml({
             </td>
           </tr>
           <tr>
-            <td style="padding:0 32px 32px 32px;">
+            <td bgcolor="#FFFFFF" style="padding:0 32px 32px 32px;background-color:#FFFFFF;">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td style="padding-right:12px;">
-                    <a href="${replyHref}" style="display:inline-block;padding:13px 22px;border-radius:999px;background-color:#2563eb;background-image:linear-gradient(135deg,#2563eb 0%,#7c3aed 100%);color:#ffffff;font-size:14px;font-weight:600;line-height:1.2;text-decoration:none;border:1px solid #38bdf8;">Reply to Sender</a>
+                    <a href="${replyHref}" style="display:inline-block;padding:13px 24px;border-radius:999px;background-color:#2563EB;background-image:linear-gradient(135deg,#2563EB 0%,#8B5CF6 62%,#22D3EE 100%);color:#FFFFFF;font-size:14px;font-weight:700;line-height:1.2;text-decoration:none;border:1px solid #2563EB;">Reply to Sender</a>
                   </td>
                   <td>
-                    <a href="${PORTFOLIO_URL}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:13px 22px;border-radius:999px;background-color:#0f172a;color:#e2e8f0;font-size:14px;font-weight:600;line-height:1.2;text-decoration:none;border:1px solid #334155;">Visit My Portfolio</a>
+                    <a href="${PORTFOLIO_URL}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:13px 22px;border-radius:999px;background-color:#FFFFFF;color:#080D1C;font-size:14px;font-weight:700;line-height:1.2;text-decoration:none;border:1.5px solid #2563EB;">Visit My Portfolio</a>
                   </td>
                 </tr>
               </table>
             </td>
           </tr>
           <tr>
-            <td bgcolor="#070b16" style="padding:22px 32px;background-color:#070b16;border-top:1px solid #172036;">
-              <div style="font-size:14px;font-weight:700;color:#f8fafc;line-height:1.4;">Dawit Mulugeta</div>
-              <div style="font-size:12px;color:#94a3b8;line-height:1.5;padding-top:2px;">Full-Stack Developer &amp; Backend Engineer &bull; <a href="${PORTFOLIO_URL}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;text-decoration:none;">dawitmulugeta.pro.et</a></div>
-              <div style="font-size:12px;color:#64748b;line-height:1.5;padding-top:10px;">Thank you for connecting with me.</div>
+            <td bgcolor="#080D1C" style="padding:24px 32px;background-color:#080D1C;border-top:2px solid #22D3EE;">
+              <div style="font-size:15px;font-weight:700;color:#FFFFFF;line-height:1.4;">Dawit Mulugeta</div>
+              <div style="font-size:12px;color:#C4B5FD;line-height:1.55;padding-top:3px;">Full-Stack Developer &amp; Backend Engineer &bull; <a href="${PORTFOLIO_URL}" target="_blank" rel="noopener noreferrer" style="color:#22D3EE;text-decoration:none;font-weight:600;">dawitmulugeta.pro.et</a></div>
+              <div style="font-size:12px;color:#94A3B8;line-height:1.5;padding-top:10px;">Thank you for connecting with me.</div>
             </td>
           </tr>
         </table>

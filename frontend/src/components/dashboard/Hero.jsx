@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, FileText, Mail } from "lucide-react";
 import { CV_FALLBACK_URL, portfolioStackBadges } from "../../data";
 import useMediaCapabilities from "../../hooks/useMediaCapabilities";
@@ -15,7 +15,40 @@ export default function Hero({
   cvUrl = CV_FALLBACK_URL,
 }) {
   const { isMobile, isTablet, prefersReducedMotion } = useMediaCapabilities();
+  const [showMobileEmblem, setShowMobileEmblem] = useState(false);
+  const mobileEmblemTimerRef = useRef(null);
   const resolvedCvUrl = cvUrl || CV_FALLBACK_URL;
+
+  const triggerMobileEmblem = () => {
+    if (mobileEmblemTimerRef.current) {
+      window.clearTimeout(mobileEmblemTimerRef.current);
+    }
+    setShowMobileEmblem(true);
+    mobileEmblemTimerRef.current = window.setTimeout(() => {
+      setShowMobileEmblem(false);
+      mobileEmblemTimerRef.current = null;
+    }, 3000);
+  };
+
+  useEffect(() => {
+    if (!isMobile) {
+      if (mobileEmblemTimerRef.current) {
+        window.clearTimeout(mobileEmblemTimerRef.current);
+        mobileEmblemTimerRef.current = null;
+      }
+      setShowMobileEmblem(false);
+      return undefined;
+    }
+
+    triggerMobileEmblem();
+
+    return () => {
+      if (mobileEmblemTimerRef.current) {
+        window.clearTimeout(mobileEmblemTimerRef.current);
+        mobileEmblemTimerRef.current = null;
+      }
+    };
+  }, [isMobile]);
 
   const scrollTo = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -146,6 +179,7 @@ export default function Hero({
               className="hero-stage-frame"
               onPointerMove={handleGlobePointerMove}
               onPointerLeave={handleGlobePointerLeave}
+              onClick={isMobile ? triggerMobileEmblem : undefined}
             >
               <HeroGlobeRadar />
               <Suspense fallback={<HeroSceneFallback />}>
@@ -157,6 +191,14 @@ export default function Hero({
                 />
               </Suspense>
               <HeroTerminalFrame />
+              {isMobile && (
+                <div
+                  className={`hero-globe-mobile-badge ${showMobileEmblem ? "is-visible" : ""}`}
+                  aria-hidden="true"
+                >
+                  <span>D🌹E</span>
+                </div>
+              )}
             </div>
           </div>
         </div>

@@ -1419,12 +1419,44 @@
     inset 0 0 20px rgba(37, 99, 235, 0.04);
 }
 
-.hero-stage-frame> :not(.hero-globe-radar):not(.hero-terminal-frame) {
+.hero-stage-frame> :not(.hero-globe-radar):not(.hero-terminal-frame):not(.hero-globe-mobile-badge) {
   position: relative;
   z-index: 1;
   width: 100% !important;
   height: 100% !important;
   max-width: 100% !important;
+}
+
+.hero-globe-mobile-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  border: 1px solid rgba(96, 165, 250, 0.65);
+  background: rgba(11, 15, 28, 0.88);
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.25);
+  backdrop-filter: blur(8px);
+  color: #f8fafc;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.9);
+  transition: opacity 280ms ease, transform 280ms ease;
+}
+
+.hero-globe-mobile-badge.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
 }
 
 /* Futuristic Computer Display Bezel & Corner Frame (ultra-subtle 5-10% opacity, no text) */

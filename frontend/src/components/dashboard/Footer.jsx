@@ -1,4 +1,4 @@
-import { ArrowUp, Zap } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import demLogo from "../../assets/nightbreach_gui_assets/branding/dem_logo.png";
 import { navigationItems } from "../../data";
 import SocialLinks from "../ui/SocialLinks";
@@ -30,10 +30,6 @@ export default function Footer() {
           <p className="footer-copyright">
             @2019E.C Dawit Mulugeta. All rights reserved.
           </p>
-          <span className="footer-tagline">
-            Built with <Zap size={13} className="footer-zap" aria-hidden="true" /> for a
-            resilient digital web.
-          </span>
         </div>
 
         <nav className="hidden items-center gap-4 lg:flex" aria-label="Footer navigation">
